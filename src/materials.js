@@ -172,7 +172,18 @@ export function plantMaterial(p, leaves, poly = false) {
     side: T.DoubleSide,
     vertexColors: true,
     flatShading: poly && (p.style === 'Low poly' || p.style === 'Cubism'),
-    roughness: p.style === 'Porcelain' ? 0.19 : p.style === 'Clay' ? 0.98 : leaves ? 0.72 : 1,
+    roughness:
+      p.style === 'Stained glass'
+        ? leaves
+          ? 0.27
+          : 0.47
+        : p.style === 'Porcelain'
+          ? 0.19
+          : p.style === 'Clay'
+            ? 0.98
+            : leaves
+              ? 0.72
+              : 1,
     metalness: 0,
     map: poly
       ? null

@@ -176,7 +176,7 @@ function foliageMesh(p, model, poly, detailed) {
   const shrub = p.id === 'shrub',
     scale = p.size / 100
   const rounded = ['Cartoon', 'Porcelain', 'Clay'].includes(p.style)
-  const crown = p.style === 'Cubism' ? block : rounded ? round : ico
+  const crown = p.style === 'Cubism' ? block : p.style === 'Stained glass' ? bud : rounded ? round : ico
   if (poly && model.sprays.length && amount) {
     for (const { c, rx, ry, rz, shade } of model.sprays) {
       const rank = random()

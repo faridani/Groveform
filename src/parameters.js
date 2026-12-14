@@ -1,7 +1,15 @@
 // Shared by the editor, project loader, procedural generators and JSON CLI.
 export const healthStates = ['Healthy', 'Semi-healthy', 'Sick']
 export const stress = (p) => (p.health === 'Sick' ? 1 : p.health === 'Semi-healthy' ? 0.47 : 0)
-export const modelStyles = ['Natural', 'Low poly', 'Cartoon', 'Cubism', 'Clay', 'Porcelain']
+export const modelStyles = [
+  'Natural',
+  'Low poly',
+  'Cartoon',
+  'Cubism',
+  'Clay',
+  'Porcelain',
+  'Stained glass',
+]
 export const vectorStyles = ['Illustration', 'Ink', 'Cut paper']
 export const isVector = (style) => vectorStyles.includes(style)
 export const isSolid = (style) => modelStyles.includes(style) && style !== 'Natural'

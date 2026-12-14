@@ -51,7 +51,7 @@ For a single job with all three dimensions, run `node tools/cli.mjs generate --i
 | `--maturity`, `--lift`, `--lean` | Growth stage in percent, crown lift from −60 to 60, and lean in degrees. Young models have thinner trunks and fewer branches at the specified height. |
 | `--droop`, `--variation` | Outer branch sag and per-leaf color variation in percent. |
 | `--bloom`, `--bloomsize`, `--accent` | Flower, fruit or seed head density and size in percent plus an optional hex color. Check `accents` in `list` and choose a season with the desired features. |
-| `--style`, `--detail` | natural, low-poly, cartoon, cubism, clay or porcelain. Use viewport or high detail. High detail requires natural style. |
+| `--style`, `--detail` | natural, low-poly, cartoon, cubism, clay, porcelain or stained-glass. Use viewport or high detail. High detail requires natural style. |
 | `--vector` | Add an SVG with illustration, ink or cut-paper. Default none. |
 | `--sprites`, `--framesize` | Use isometric or pixel-art for an eight-angle PNG. Default none. Frames are 256 px by default. Use multiples of 64 up to 1024. |
 | `--animation` | static (default), wind, shake or die. Each animated asset carries one baked morph clip. Read `durationSeconds` in the manifest for its exact duration. |
@@ -70,7 +70,7 @@ Each model has a `manifest.json` with the effective parameters, animation, detai
 
 Copy the entire `Unity` subfolder into its own asset directory, including the adjacent `textures` folder. Import the FBX with **Convert Units** and check that one unit represents one metre. For motion, enable **Import BlendShapes** and import the animation. See [Unity model import settings](https://docs.unity3d.com/6000.0/Documentation/Manual/FBXImporter-Model.html).
 
-For natural foliage, use a two-sided shader, multiply the base texture by vertex color and clip on base texture alpha at 0.36. Treat NormalGL as a normal map. The green channel of Bark_ORM carries roughness. For stylized meshes, use vertex colors directly. Cartoon lighting and porcelain highlights need an equivalent shader in the engine. Material setup varies by render pipeline.
+For natural foliage, use a two-sided shader, multiply the base texture by vertex color and clip on base texture alpha at 0.36. Treat NormalGL as a normal map. The green channel of Bark_ORM carries roughness. For stylized meshes, use vertex colors directly. Stained glass uses opaque colored panes and modeled lead seams. Its backlighting, cartoon lighting and porcelain highlights need an equivalent shader in the engine. Material setup varies by render pipeline.
 
 ## Unreal Engine
 

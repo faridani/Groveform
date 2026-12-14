@@ -106,6 +106,7 @@ try {
     'Cubism',
     'Clay',
     'Porcelain',
+    'Stained glass',
     'Low poly',
     'Pixel art',
     'Ink',

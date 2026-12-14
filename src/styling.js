@@ -1,4 +1,4 @@
-import { Color, SRGBColorSpace } from 'three'
+import { BufferAttribute, BufferGeometry, Color, SRGBColorSpace, Vector2, Vector3 } from 'three'
 
 const terra = new Color('#d79c72'),
   iron = new Color('#a05a3b')
@@ -9,10 +9,100 @@ const base = new Color(),
   hsl = {}
 const clamp = (x) => Math.min(1, Math.max(0, x))
 
+const lead = new Color('#14212b')
+const copper = new Color('#a96738')
+
+// Each triangle becomes an inset pane and three narrow strips of lead.
+// Duplicate the inner corners to keep the metal/glass boundary sharp.
+// Coincident vertices share UVs and fall anchors so the seams stay closed
+// in wind, during shedding, and when the motion is baked into a game clip.
+function stainedGlass(source, p, leaves) {
+  const { position, color, uv, fall } = source.attributes
+  if (!leaves) {
+    for (let i = 0; i < color.count; i++) {
+      base.fromBufferAttribute(color, i)
+      tint.copy(lead).lerp(copper, 0.12 + 0.38 * Math.abs(Math.sin(uv.getX(i) * 16)))
+      tint.lerp(base, 0.18)
+      color.setXYZ(i, tint.r, tint.g, tint.b)
+    }
+    return source
+  }
+
+  const corners = source.index.array
+  const vertices = corners.length * 3
+  const mesh = new BufferGeometry()
+  const output = {}
+  for (const key of ['position', 'uv', 'color', 'fall']) {
+    const width = source.attributes[key].itemSize
+    output[key] = new BufferAttribute(new Float32Array(vertices * width), width)
+    mesh.setAttribute(key, output[key])
+  }
+  const indices = new (vertices >= 65535 ? Uint32Array : Uint16Array)(corners.length * 7)
+  const center = new Vector3(),
+    point = new Vector3()
+  const middle = new Vector2(),
+    texel = new Vector2()
+  let cursor = 0
+  for (let face = 0; face < corners.length; face += 3) {
+    center.set(0, 0, 0)
+    middle.set(0, 0)
+    base.setRGB(0, 0, 0)
+    for (let j = 0; j < 3; j++) {
+      const index = corners[face + j]
+      center.add(point.fromBufferAttribute(position, index))
+      middle.add(texel.fromBufferAttribute(uv, index))
+      base.add(tint.fromBufferAttribute(color, index))
+    }
+    center.multiplyScalar(1 / 3)
+    middle.multiplyScalar(1 / 3)
+    base.multiplyScalar(1 / 3).getHSL(hsl, SRGBColorSpace)
+    // Keep the plant's seasonal hue, including pale and white flowers.
+    const variation = Math.sin(face * 13.73 + p.seed * 0.31 + fall.getW(corners[face]) * 83)
+    tint.setHSL(
+      hsl.h + 0.092 * variation,
+      Math.min(1, 0.1 + hsl.s * 1.48),
+      clamp(0.19 + 0.65 * hsl.l + 0.1 * variation),
+      SRGBColorSpace,
+    )
+    const first = face * 3
+    for (let j = 0; j < 3; j++) {
+      const index = corners[face + j]
+      const outer = first + j
+      const inner = outer + 3
+      const pane = inner + 3
+      point.fromBufferAttribute(position, index).lerp(center, 0.071)
+      texel.fromBufferAttribute(uv, index).lerp(middle, 0.071)
+      output.position.copyAt(outer, position, index)
+      output.uv.copyAt(outer, uv, index)
+      output.position.setXYZ(inner, point.x, point.y, point.z)
+      output.position.copyAt(pane, output.position, inner)
+      output.uv.setXY(inner, texel.x, texel.y)
+      output.uv.copyAt(pane, output.uv, inner)
+      for (const k of [outer, inner, pane]) output.fall.copyAt(k, fall, index)
+      output.color.setXYZ(outer, lead.r, lead.g, lead.b)
+      output.color.setXYZ(inner, lead.r, lead.g, lead.b)
+      const light = 0.86 + 0.13 * j
+      output.color.setXYZ(pane, clamp(tint.r * light), clamp(tint.g * light), clamp(tint.b * light))
+
+      const next = first + ((j + 1) % 3)
+      indices.set([outer, next, inner, next, next + 3, inner], cursor)
+      cursor += 6
+    }
+    indices.set([first + 6, first + 7, first + 8], cursor)
+    cursor += 3
+  }
+  mesh.setIndex(new BufferAttribute(indices, 1))
+  mesh.computeVertexNormals()
+  mesh.computeBoundingBox()
+  source.dispose()
+  return mesh
+}
+
 // Stylization is baked into geometry and vertex color so mesh exports keep
 // their shape and palette even when the receiving engine changes shaders.
 export function finishSurface(geometry, p, leaves) {
   const style = p.style
+  if (style === 'Stained glass') return stainedGlass(geometry, p, leaves)
   if (!['Cartoon', 'Clay', 'Cubism', 'Porcelain'].includes(style)) return geometry
   const cubist = style === 'Cubism'
   if (cubist) {
@@ -66,6 +156,16 @@ export function finishSurface(geometry, p, leaves) {
 }
 
 export function surfaceLamps(style, leaf) {
+  if (style === 'Stained glass' && leaf)
+    return `
+    float glass = smoothstep(.025,.10,max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)));
+    vec3 lightAxis = normalize(vec3(-.46,.69,.58));
+    float gleam = pow(max(0.,dot(normal,lightAxis)),32.);
+    float edge = pow(1.-abs(normal.z),3.);
+    vec3 pane = diffuseColor.rgb*(.92+.41*abs(normal.z)) + outgoingLight*.32;
+    pane += vec3(.53,.71,.85)*gleam+vec3(.11,.14,.15)*edge;
+    outgoingLight = mix(diffuseColor.rgb*.84,pane,glass);
+  `
   if (style === 'Cartoon')
     return `
     float lit = dot(normal,normalize(vec3(-.56,.77,.42)));
