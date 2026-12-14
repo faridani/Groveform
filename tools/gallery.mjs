@@ -304,6 +304,54 @@ try {
   }
   comparison('ginkgo-updraft', 648)
 
+  // Track the same leaves at each time step, changing only their glide ratio.
+  for (const glide of [0, 68]) {
+    const title = 'Leaf glide ' + glide + '%'
+    await plant({
+      id: 'maple',
+      season: 'Autumn',
+      options: {
+        seed: 813,
+        height: 5,
+        width: 0.92,
+        branches: 6,
+        size: 145,
+        fullness: 40,
+        gradient: 72,
+        gradientcolor: '#ffba22',
+        shed: 85,
+        gravity: 0.85,
+        drag: 95,
+        updraft: 0.5,
+        litter: true,
+        glide,
+      },
+      zoom: 0.55,
+      labels: [title],
+      active: title,
+    })
+    await advance([0.35, 0.46])
+    await capture(4)
+    await page.evaluate(() => window.gallery.effect('shake'))
+    for (let i = 0; i < 45; i++) {
+      await advance()
+      await capture(i === 44 ? 6 : 1)
+    }
+  }
+  encode(
+    'maple-glide',
+    [0, 54].flatMap((start) => [
+      '-framerate',
+      '25/2',
+      '-start_number',
+      String(start),
+      '-i',
+      join(frames, '%d.png'),
+    ]),
+    '[0:v][1:v]hstack=inputs=2,trim=end_frame=54,scale=624:432:flags=lanczos,' + palette,
+  )
+  number = 0
+
   // Replay Test bend at half speed, with the same plant and push on both sides.
   for (const shaketravel of [0, 260]) {
     const title = 'Shake travel ' + shaketravel + ' ms'

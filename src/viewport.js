@@ -4,7 +4,7 @@ import { motionUniforms, loadBark } from './materials.js'
 import { illustration, animateSVG } from './illustration.js'
 import { byID } from './catalog.js'
 import { voxelResolution } from './voxel.js'
-import { clipDuration, motionSettings, kick, tau } from './physics.js'
+import { clipDuration, motionSettings, kick, tau, writeFallPose } from './physics.js'
 
 // Limit sprites to a small set of tones. A one-pixel contour separates
 // distant foliage from the ground and keeps tiny silhouettes readable.
@@ -298,6 +298,7 @@ export class Viewport {
     m.flightParams.value.set(settings.gravity, settings.drag, settings.meters, settings.flutter)
     m.keepLitter.value = p.litter ? 1 : 0
     m.updraft.value = settings.updraft
+    m.leafGlide.value = settings.glide
     m.groundSlide.value = settings.slide
     m.groundBounce.value = settings.bounce
     m.shakeWave.value.set(settings.travel, settings.force, settings.decay, settings.omega)
@@ -340,7 +341,22 @@ export class Viewport {
     }
   }
   svg() {
-    return new XMLSerializer().serializeToString(this.flat.querySelector('svg'))
+    let svg = this.flat.querySelector('svg')
+    if (this.settings.glide && this.m.loss.value) {
+      // Include detached layers outside the original drawing. Resize a
+      // copy so exporting a gliding leaf never changes the live camera.
+      const box = svg.getBBox()
+      const frame = svg.viewBox.baseVal
+      const x = Math.min(frame.x, Math.floor(box.x - 10))
+      const y = Math.min(frame.y, Math.floor(box.y - 10))
+      const w = Math.max(frame.x + frame.width, Math.ceil(box.x + box.width + 10)) - x
+      const h = Math.max(frame.y + frame.height, Math.ceil(box.y + box.height + 10)) - y
+      svg = svg.cloneNode(true)
+      svg.setAttribute('viewBox', [x, y, w, h].join(' '))
+      svg.setAttribute('width', w)
+      svg.setAttribute('height', h)
+    }
+    return new XMLSerializer().serializeToString(svg)
   }
   // Use the current viewing direction, with no editor grid or UI.
   async capture(size, turns = 1) {
@@ -386,6 +402,37 @@ export class Viewport {
           }
         }
         span = extent * 2.24
+      }
+      // Geometry bounds only see the attached leaves. Project the current
+      // glide positions through every sprite angle using one shared scale.
+      if (this.settings.glide && this.m.loss.value) {
+        const pose = []
+        for (const mesh of tree.children) {
+          const { position, fall } = mesh.geometry.attributes
+          if (!fall) continue
+          for (let i = 0; i < fall.count; i++) {
+            if (fall.getW(i) >= this.m.loss.value) continue
+            const old = fall.getW(i) < this.m.previousLoss.value
+            if (old && !this.settings.litter) continue
+            writeFallPose(
+              pose,
+              0,
+              this.settings,
+              fall,
+              i,
+              position.getX(i),
+              position.getY(i),
+              position.getZ(i),
+              old ? Infinity : this.m.lifetime.value,
+              false,
+            )
+            const radius = Math.hypot(pose[0] - center.x, pose[2] - center.z)
+            const projected =
+              Math.abs(pose[1] - center.y) * Math.cos(this.pitch) +
+              radius * Math.abs(Math.sin(this.pitch))
+            span = Math.max(span, 2.24 * Math.max(radius, projected))
+          }
+        }
       }
       Object.assign(cam, { top: span / 2, bottom: -span / 2, left: -span / 2, right: span / 2 })
       cam.updateProjectionMatrix()

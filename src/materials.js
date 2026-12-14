@@ -229,6 +229,7 @@ export function motionUniforms() {
     windResponse: { value: new T.Vector4(1, 0, 1, 0) },
     flightParams: { value: new T.Vector4(9.81, 0.5, 5, 1) },
     updraft: { value: 0 },
+    leafGlide: { value: 0 },
     keepLitter: { value: 0 },
     groundSlide: { value: 0 },
     groundBounce: { value: 0 },
@@ -243,7 +244,7 @@ export function motionUniforms() {
 // Match physics.js in the shadow and color passes. For very short falls,
 // expand the distance near zero to avoid cancellation in single precision.
 const risingAir = `
-  uniform float updraft;
+  uniform float updraft, leafGlide;
   float distanceInAir(float u, float r) {
     if (u < .04) return .5*(1.-r*r)*u*u*(1.-2.*r*u/3.+(3.*r*r-1.)*u*u/6.);
     return (1.-r)*u + log(.5*(1.+r+(1.-r)*exp(-2.*u)));
@@ -328,29 +329,41 @@ export function addMotion(mesh, uniforms, leaf, style) {
           float swirl=.028*air*sin(15.*f)*sin(3.14159265*f);
           vec2 shift=f*air*vec2(.13*sin(29.*fall.w),.12*cos(88.*fall.w))
             +drift*driftAxis+vec2(swirl,-.72*swirl);
+          vec2 arc=vec2(0.), exitDir=vec2(0.);
+          if(leafGlide>0.){
+            float turn=.5*3.14159265*sin(37.*fall.w)*f;
+            float mid=83.*fall.w+turn;
+            float chord=leafGlide*max(0.,fall.y)*f;
+            if(abs(turn)>.0001) chord*=sin(turn)/turn;
+            arc=chord*vec2(cos(mid),sin(mid));
+            if(f>=1.&&groundSlide>0.) exitDir=vec2(cos(mid+turn),sin(mid+turn));
+          }
           float hop=0.;
           if(f>=1.&&(groundSlide>0.||groundBounce>0.)){
             float height=max(.0001,fall.y*flightParams.z);
-            float contact, duration;
+            float contact, hitSpeed;
             if(ratio>0.){
               float hit=contactInAir(k*height,ratio);
               contact=hit/rate;
-              duration=2.*groundBounce*speedInAir(hit,ratio)/rate;
+              hitSpeed=sqrt(g/k)*speedInAir(hit,ratio);
             }else{
               bool freeFall=k*height<.0001;
               contact=freeFall?sqrt(2.*height/g):acosh(exp(k*height))/rate;
               float travelHeight=freeFall?2.*height:(1.-exp(-2.*k*height))/k;
-              duration=2.*groundBounce*sqrt(travelHeight/g);
+              hitSpeed=sqrt(travelHeight*g);
             }
+            float duration=2.*groundBounce*hitSpeed/g;
             float since=fall.w<previousLoss?100.:max(0.,elapsed-contact);
             float airTime=min(duration,since);
             hop=.5*g*airTime*(duration-airTime)/flightParams.z;
-            float speed=groundSlide*length(shift)*flightParams.z/contact;
+            vec2 momentum=shift+exitDir*(leafGlide*hitSpeed*contact/flightParams.z);
+            float speed=groundSlide*length(momentum)*flightParams.z/contact;
             float stopTime=min(groundSlide,min(contact,speed/(.08*g)));
             float dt=min(stopTime,since-airTime);
-            float glide=stopTime>0.?dt*(1.-.5*dt/stopTime):0.;
-            shift*=1.+groundSlide*(airTime+glide)/contact;
+            float skid=stopTime>0.?dt*(1.-.5*dt/stopTime):0.;
+            shift+=momentum*(groundSlide*(airTime+skid)/contact);
           }
+          shift+=arc;
           if(shakeWave.x>0.) shift+=windAxis.xy*kickAt(releaseTime,level)*stemHeight*stemHeight*(1.-f);
           float spin=f*(4.+9.*flightParams.y+fall.w*11.);
           float a=cos(spin), b=sin(spin);

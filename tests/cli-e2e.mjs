@@ -41,6 +41,7 @@ try {
       gradient: -78,
       gradientcolor: '#fa7b35',
       drag: 80,
+      glide: 71,
       litter: true,
       slide: 77,
     }
@@ -58,6 +59,7 @@ try {
     assert.equal(manifest.parameters.gradient, -78)
     assert.equal(manifest.parameters.gradientcolor, '#fa7b35')
     assert.equal(manifest.parameters.slide, 77)
+    assert.equal(manifest.parameters.glide, 71)
     assert.equal(manifest.mesh.animationCount, 1)
     assert.equal(manifest.mesh.warnings, 0)
     assert.equal(manifest.mesh.voxel, undefined)
@@ -132,6 +134,25 @@ try {
   assert.equal(sprites.readUInt32BE(16), orchard.framesize * 4)
   assert.equal(sprites.readUInt32BE(20), orchard.framesize * 2)
   folders.push(orchardModel.folder)
+  // A spreading carpet of leaves can exceed the original canopy's frame.
+  const glide = JSON.parse(await readFile('Examples/glide.json', 'utf8'))
+  const carpet = generate({
+    ...glide,
+    animation: 'static',
+    target: 'unreal',
+    loss: 0.85,
+    glide: 100,
+    slide: 78,
+    bounce: 65,
+  }).models[0]
+  const drawing = await readFile(join(carpet.folder, carpet.files.vector), 'utf8')
+  const [left, , width] = drawing
+    .match(/viewBox="([^"]+)"/)[1]
+    .split(' ')
+    .map(Number)
+  const litter = [...drawing.matchAll(/translate\(([^,()]+),0\) scale\(/g)].map((m) => Number(m[1]))
+  assert(litter.length > 0 && Math.max(...litter) - Math.min(...litter) > 1500)
+  assert(litter.every((x) => left < x && x < left + width))
   const result = spawnSync(
     blender,
     [

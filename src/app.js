@@ -344,6 +344,14 @@ function syncPhysics() {
         ? 'Wave speed ' + speed + ' m/s · Halfway at ' + p.shaketravel / 2 + ' ms'
         : 'Raise shake force and flexibility to send a wave.'
   }
+  const glide = $('glideInfo')
+  glide.hidden = !p.glide
+  if (p.glide) {
+    const distance = (motionSettings(p).glide * p.height).toFixed(2)
+    glide.textContent = p.drag
+      ? 'Glide from canopy top · ' + distance + ' m along the arc'
+      : 'Raise air resistance to let leaves glide.'
+  }
   $('litter').checked = p.litter
   $('groundFields').hidden = !p.litter
   for (const button of all('[data-weather]')) {
@@ -541,6 +549,8 @@ function setup() {
     '<p class="note" id="travelInfo" hidden></p>',
   )
   for (const id of ['shaketravel', 'n-shaketravel']) $(id).setAttribute('aria-describedby', 'travelInfo')
+  $('glide').parentElement.insertAdjacentHTML('afterend', '<p class="note" id="glideInfo" hidden></p>')
+  for (const id of ['glide', 'n-glide']) $(id).setAttribute('aria-describedby', 'glideInfo')
   writeFields(Object.keys(groundParameters), 'groundFields')
   setupProperties()
   listenFields()

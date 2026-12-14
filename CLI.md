@@ -75,8 +75,9 @@ For a single job with all three dimensions, run `node tools/cli.mjs generate --i
 | `--shaketravel` | Base-to-tip shake delay from 0 to 300 milliseconds in steps of 10. Defaults to 0. Use `--animation shake --shaketravel 260 --force 170` for a wave up the stems. Requires nonzero force and flexibility. The [foxglove example](Examples/shake-travel.json) demonstrates the extra release delay. |
 | `--gravity`, `--drag`, `--litter` | Downward acceleration from 0.4 to 2 g, drag from 0 to 100 percent and a boolean to keep fallen foliage. Shake and death clips last at least 3.4 s and extend for slower falls. |
 | `--updraft` | Rising air speed from 0 to 1.5 m/s in steps of 0.05. Defaults to 0. Try `--animation shake --drag 92 --updraft 1.35` for a longer descent and gentler impact. Zero drag disables this effect. Read `durationSeconds` for the adjusted clip length. |
-| `--bounce` | Ground bounce from 0 to 100 percent. Defaults to 0. Use `--animation shake --litter true --bounce 85 --slide 50` for one rebound followed by a glide. Ignored when litter is off. |
-| `--slide` | Sideways speed retained after landing, from 0 to 100 percent. Defaults to 0. Use `--animation shake --litter true --slide 80` for a short glide before the leaves stop. Ignored when litter is off. |
+| `--glide` | Leaf glide from 0 to 100 percent, default 0. Each metre of descent adds up to one metre of curved horizontal travel. Multiply the glide and drag fractions to get the ratio. Works during Shake and Die even with wind off. Set `--litter true` to keep the landing pattern. Try the [Japanese maple example](Examples/glide.json). |
+| `--bounce` | Ground bounce from 0 to 100 percent. Defaults to 0. Use `--animation shake --litter true --bounce 85 --slide 50` for one rebound followed by a slide. Ignored when litter is off. |
+| `--slide` | Sideways speed retained after landing, from 0 to 100 percent. Defaults to 0. Use `--animation shake --litter true --slide 80` for a short skid before the leaves stop. Ignored when litter is off. |
 | `--dead`, `--loss` | Initial state, a boolean and the fraction of canopy already removed from 0 to 1. |
 | `--target`, `--out` | unity, unreal or both (default). Output root defaults to `generated`. Each folder is named `<species>-<seed>`. |
 

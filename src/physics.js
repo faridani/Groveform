@@ -56,6 +56,7 @@ export function motionSettings(p, meters = p.height, event) {
     travel: travelTime(p, event),
     gravity: p.gravity * 9.81,
     drag: p.drag / 100,
+    glide: ((p.glide ?? 0) * p.drag) / 10000,
     updraft: p.updraft ?? 0,
     drift: p.windOn ? p.wind / 100 : 0,
     litter: p.litter,
@@ -127,40 +128,44 @@ export function dropTime(height, g, k, updraft = 0) {
 // After contact, integrate a single short ballistic rebound. Even at the
 // highest setting, at least three quarters of the normal energy is lost.
 const restitution = (p) => (p.litter ? (p.bounce ?? 0) / 200 : 0)
-function hopDuration(height, gravity, k, coefficient, updraft = 0, contact = 0) {
-  if (!coefficient) return 0
+function impactSpeed(height, gravity, k, updraft = 0, contact = 0) {
   if (updraft && k) {
     const rate = Math.sqrt(gravity * k)
-    return (2 * coefficient * speedInAir(contact * rate, updraft * Math.sqrt(k / gravity))) / rate
+    return Math.sqrt(gravity / k) * speedInAir(contact * rate, updraft * Math.sqrt(k / gravity))
   }
   const distance = k ? -Math.expm1(-2 * k * height) / k : 2 * height
-  return 2 * coefficient * Math.sqrt(distance / gravity)
+  return Math.sqrt(distance * gravity)
 }
 
 export function clipDuration(p, clip) {
   if (clip === 'wind') return secondsPerLoop(p)
   if (!['shake', 'die'].includes(clip)) return 0
-  const fall = dropTime(p.height, 9.81 * p.gravity, p.drag / 100, p.updraft)
   // Maximum drag bounds the fall. Light drag in still air bounds the rebound.
-  const hop = hopDuration(p.height, 9.81 * p.gravity, (0.52 * p.drag) / 100, restitution(p))
+  const g = 9.81 * p.gravity
+  const fall = dropTime(p.height, g, p.drag / 100, p.updraft)
+  const hop = (2 * restitution(p) * impactSpeed(p.height, g, (0.52 * p.drag) / 100)) / g
   const tail = Math.max(3.4, fall + hop + 0.97 + retainedSpeed(p))
   return Math.ceil((tail + travelTime(p, clip)) * 30) / 30
 }
 
 // Retained lateral speed carries the leaf through the hop. Ground
 // friction starts at the second contact and brakes the remaining slide.
-function groundMotion(s, elapsed, height, drag, offsetX, offsetZ) {
+function groundMotion(s, elapsed, height, drag, offsetX, offsetZ, exitX, exitZ) {
   const contact = dropTime(height, s.gravity, drag, s.updraft)
   const since = Math.max(0, elapsed - contact)
-  const duration = hopDuration(height, s.gravity, drag, s.bounce, s.updraft, contact)
+  const impact = impactSpeed(height, s.gravity, drag, s.updraft, contact)
+  const duration = (2 * s.bounce * impact) / s.gravity
   const airTime = Math.min(duration, since)
   const hop = (0.5 * s.gravity * airTime * (duration - airTime)) / s.meters
-  const speed = (s.slide * Math.hypot(offsetX, offsetZ) * s.meters) / contact
+  // Carry the tangent velocity of the glide through contact.
+  const carry = s.glide ? (s.glide * impact * contact) / s.meters : 0
+  const speed =
+    (s.slide * Math.hypot(offsetX + exitX * carry, offsetZ + exitZ * carry) * s.meters) / contact
   const stop = Math.min(s.slide, contact, speed / (0.08 * s.gravity))
   const time = Math.min(stop, since - airTime)
-  const glide = stop ? time * (1 - (0.5 * time) / stop) : 0
-  const travel = 1 + (s.slide * (airTime + glide)) / contact
-  return { hop, travel }
+  const skid = stop ? time * (1 - (0.5 * time) / stop) : 0
+  const travel = 1 + (s.slide * (airTime + skid)) / contact
+  return { hop, travel, runout: carry * (travel - 1) }
 }
 export function flight(s, rank, cy, t) {
   const elapsed = Math.max(0, t - releaseTime(s, rank, cy))
@@ -187,16 +192,43 @@ export function flight(s, rank, cy, t) {
   const offsetX = f * 0.13 * Math.sin(29 * rank) * air + gust * dx + swirl
   const offsetZ = f * 0.12 * Math.cos(88 * rank) * air + gust * dz - swirl * 0.72
   const spin = f * (4 + 9 * s.drag + rank * 11)
+  // A rotating glide direction adds horizontal path length proportional
+  // to height lost. Integrating the tangent gives the chord at its middle
+  // heading, including the straight-line limit for a leaf with zero bank.
+  let glideX = 0,
+    glideZ = 0,
+    exitX = 0,
+    exitZ = 0
+  if (s.glide && f) {
+    const half = 0.5 * Math.PI * Math.sin(37 * rank) * f
+    const mid = 83 * rank + half
+    const chord = s.glide * Math.max(0, cy) * f * (half ? Math.sin(half) / half : 1)
+    glideX = Math.cos(mid) * chord
+    glideZ = Math.sin(mid) * chord
+    if (f === 1 && s.slide) {
+      exitX = Math.cos(mid + half)
+      exitZ = Math.sin(mid + half)
+    }
+  }
   let hop = 0,
     travel = 1
   if (f === 1 && (s.bounce || s.slide)) {
-    const ground = groundMotion(s, elapsed, distance, k, offsetX, offsetZ)
+    const ground = groundMotion(s, elapsed, distance, k, offsetX, offsetZ, exitX, exitZ)
     hop = ground.hop
     travel = ground.travel
+    glideX += exitX * ground.runout
+    glideZ += exitZ * ground.runout
   }
   // Flatten at each contact and open slightly during the rebound.
   const settle = smooth((f - 0.83) / 0.17) * (1 - clamp((hop * s.meters) / distance))
-  return { fraction, offsetX: offsetX * travel, offsetZ: offsetZ * travel, spin, settle, hop }
+  return {
+    fraction,
+    offsetX: offsetX * travel + glideX,
+    offsetZ: offsetZ * travel + glideZ,
+    spin,
+    settle,
+    hop,
+  }
 }
 
 // Write either a position or a morph offset. All vertices of a single leaf

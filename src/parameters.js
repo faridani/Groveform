@@ -211,6 +211,15 @@ export const fallParameters = {
     '%',
     'Slow the descent, increase drift and let leaves tumble.',
   ],
+  glide: [
+    0,
+    100,
+    1,
+    0,
+    'Leaf glide',
+    '%',
+    'Let falling leaves bank along different curved paths. At full air resistance, 100% adds one metre of horizontal travel per metre of descent.',
+  ],
   updraft: [
     0,
     1.5,

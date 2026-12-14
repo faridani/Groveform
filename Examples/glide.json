@@ -1,0 +1,22 @@
+{
+  "species": "maple",
+  "seed": 813,
+  "season": "autumn",
+  "height": 5,
+  "width": 0.92,
+  "branches": 6,
+  "size": 145,
+  "fullness": 40,
+  "gradient": 72,
+  "gradientcolor": "#ffba22",
+  "animation": "shake",
+  "shed": 85,
+  "gravity": 0.85,
+  "drag": 95,
+  "updraft": 0.5,
+  "glide": 68,
+  "litter": true,
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}

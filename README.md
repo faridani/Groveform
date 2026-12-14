@@ -168,9 +168,15 @@ Raise **Updraft** to keep falling leaves airborne longer during Shake or Die. Ri
 
 ![The same ginkgo 2.4 seconds after a shake with updrafts of 0, 0.75 and 1.5 metres per second](docs/gallery/ginkgo-updraft.png)
 
+Raise **Leaf glide** to make leaves fan out on curved paths during Shake or Die. Leaves near the crown travel farther because they have more height to lose. A leaf falling 5 m at 75% glide and 80% air resistance traces a 3 m horizontal arc before wind drift. The curve can bring it closer to the tree again. Glide leaves the fall time unchanged and works with the wind off.
+
+![Two identical autumn maples shake together. The leaves on the right glide farther out before settling.](docs/gallery/maple-glide.gif)
+
+Run `node tools/cli.mjs generate --input Examples/glide.json` to export the [Japanese maple on the right](Examples/glide.json). Add `--animation static --loss 0.85 --out generated/glide-rest` to save its final carpet of leaves as a still model, SVG and isometric sprite sheet.
+
 Enable **Keep fallen leaves** and raise **Ground bounce** for a single rebound after Shake or Die. Higher drops produce faster impacts, while air resistance limits the rebound. At 100%, a leaf springs upward at half its impact speed. Set it to 0% for a soft landing. The editor calculates each impact continuously. GLB and FBX clips sample 15 falling poses when bounce is enabled, so very short rebounds can be less visible in an exported clip.
 
-Raise **Ground slide** to let leaves glide along the floor after landing. At 0% they stop moving sideways on contact. Higher values preserve more of their sideways speed through the bounce before friction brings them to rest. Set this before exporting a Shake or Die clip to include the slide and the final resting positions.
+Raise **Ground slide** to keep leaves moving along the floor in the direction they were heading at impact. At 0% they stop moving sideways on contact. Higher values preserve more of their sideways speed through the bounce before friction brings them to rest. Set this before exporting a Shake or Die clip to include the slide and the final resting positions.
 
 ## Choose an export
 
