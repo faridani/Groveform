@@ -104,6 +104,15 @@ export const shapeParameters = {
     '%',
     'Bend stems left or right halfway up, keeping the base and top joint in place. Measured as a percentage of the stem height.',
   ],
+  leafwidth: [
+    40,
+    200,
+    1,
+    100,
+    'Leaf width',
+    '%',
+    'Widen or narrow leaf blades while keeping their length and attachment. Stylized crowns change width more gently.',
+  ],
   droop: [0, 100, 1, 0, 'Droop', '%', 'Bow outer branches and curl leaf tips downward.'],
   variation: [
     0,

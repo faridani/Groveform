@@ -202,6 +202,19 @@ export function showBloom(rank, density) {
 // used as leaf origins. Moving a shared point twice tears a shoot apart.
 export function shapeGrowth(plant, p) {
   dressFlowers(plant, p)
+  const breadth = (p.leafwidth ?? 100) / 100
+  if (breadth !== 1) {
+    for (const blade of plant.blades) {
+      if (blade.part === 'leaf') blade.side = blade.side.clone().multiplyScalar(breadth)
+    }
+    // Simplified crowns stand in for groups of leaves. Distribute the change
+    // in area over both horizontal axes after generating the woody shoots.
+    const radius = Math.sqrt(breadth)
+    for (const spray of plant.sprays) {
+      spray.rx *= radius
+      spray.rz *= radius
+    }
+  }
   const lift = (p.lift || 0) / 100
   const strain = stress(p)
   const slope = Math.tan(((p.lean || 0) * Math.PI) / 180)

@@ -78,7 +78,13 @@ Use **Stem bow** in Structure to curve the middle of a stem while keeping its ba
 
 The animation varies the slider on the same three plants. Each export keeps the chosen curve as its rest shape. Run `node tools/cli.mjs generate --input Examples/stem-bow.json` for the [coconut palm at +24%](Examples/stem-bow.json) with a wind loop, a screen print and eight isometric views.
 
-Under **Foliage**, increase **Variegation** to add cream leaf margins and pale patches to stylized tree crowns. Try it at 85% on a Calla Lily. Keeping the same seed lets you adjust the intensity without moving the pattern or changing the flowers.
+Under **Foliage**, use **Leaf width** to turn narrow blades into broad leaves. Set it to **50%** to halve the current width, **100%** to restore it or **200%** to double it. Leaf length, branch positions and flower size stay fixed. On stylized trees, the leaf clusters spread out gradually. Prickly Pear has its own **Pad width** setting.
+
+![Leaf width sweeping from 40% to 200% on a Mosaic banana plant, a Natural blue agave and an isometric lotus](docs/gallery/leaf-width.gif)
+
+Run `node tools/cli.mjs generate --input Examples/leaf-width.json` for the [blue agave at 165%](Examples/leaf-width.json) with a wind loop, a Mosaic SVG and an isometric sprite sheet.
+
+Increase **Variegation** to add cream leaf margins and pale patches to stylized tree crowns. Try it at 85% on a Calla Lily. Keeping the same seed lets you adjust the intensity without moving the pattern or changing the flowers.
 
 Use **Leaf gradient** to blend a second color into the upper leaves with a positive value or the lower leaves with a negative value. Move the slider away from zero to reveal the color swatch. **Use gold** restores the default tint. A leaf keeps its color when it sways or falls, and blossoms, fruit and bark keep their own colors. The [Silver Birch example](Examples/gradient.json) turns the top of a green summer canopy orange.
 

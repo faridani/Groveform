@@ -45,6 +45,7 @@ For a single job with all three dimensions, run `node tools/cli.mjs generate --i
 | `--season` | spring, summer (default), autumn or winter. Deciduous winter models have bare branches. |
 | `--height`, `--width` | Height in metres, in steps of 0.05. Width is a proportion of height, so 1.2 means a nominal spread of 120%. |
 | `--girth`, `--size` | Thickness and leaf size as percentages of species defaults. |
+| `--leafwidth` | Multiply the current blade width by a whole percentage from 40 to 200. Defaults to 100. Leaf length and flower size stay fixed. Simplified tree crowns scale their horizontal area. Prickly Pear uses `--size` for its pads. Try the [agave job](Examples/leaf-width.json) with `--leafwidth 55` for thin blades. |
 | `--branches`, `--twist`, `--fullness` | Number of primary branches, stems or fronds, then twist and foliage density in percent. |
 | `--color`, `--bark` | Leaf and stem colors. Quote six-digit hex values such as `"#528638"`. |
 | `--health` | healthy, semi-healthy or sick. Affects canopy density, leaf color and wilt. |

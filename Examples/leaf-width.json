@@ -1,0 +1,11 @@
+{
+  "species": "agave",
+  "seed": 5241,
+  "style": "natural",
+  "leafwidth": 165,
+  "animation": "wind",
+  "wind": 37,
+  "vector": "mosaic",
+  "sprites": "isometric",
+  "target": "both"
+}

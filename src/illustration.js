@@ -242,7 +242,8 @@ export function illustration(p, rig) {
     // A quadratic control point contributes half its offset at midspan.
     const pivotX = mid.x + arcX
     mid.x += arcX * (paper ? 1 : 2)
-    const breadth = Math.max(side.length(), 0.006)
+    const minWidth = part === 'leaf' ? 0.006 * ((p.leafwidth ?? 100) / 100) : 0.006
+    const breadth = Math.max(side.length(), minWidth)
     const a = Math.atan2(tip.y - base.y, tip.x - base.x)
     const left = mid.clone(),
       right = mid.clone()

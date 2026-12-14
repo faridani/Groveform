@@ -489,6 +489,7 @@ function sync() {
   $('label-girth').textContent = plant ? 'Stem thickness' : 'Trunk thickness'
   $('label-width').textContent = plant ? 'Spread' : 'Crown width'
   $('label-size').textContent = sp.kind === 'opuntia' ? 'Pad width' : controls.size[0]
+  $('leafwidth').parentElement.hidden = sp.kind === 'opuntia'
   $('label-branches').textContent =
     sp.form?.unit || (plant ? 'Stems' : p.id === 'palm' ? 'Fronds' : 'Branches')
   $('twist').parentElement.hidden = ['agave', 'grass', 'fern'].includes(p.id)
@@ -551,7 +552,10 @@ function setup() {
   writeFields(['tilesize'], 'mosaicFields')
   for (const id of ['tilesize', 'n-tilesize']) $(id).setAttribute('aria-describedby', 'mosaicInfo')
   writeFields(['bloom', 'bloomsize'], 'blooms')
-  writeFields(['fullness', 'size', 'droop', 'variation', 'variegation', 'gradient'], 'foliage')
+  writeFields(
+    ['fullness', 'size', 'leafwidth', 'droop', 'variation', 'variegation', 'gradient'],
+    'foliage',
+  )
   writeFields(['direction'], 'heading')
   writeFields(
     [

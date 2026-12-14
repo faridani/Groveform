@@ -159,13 +159,16 @@ function lotus({
     const group = cluster()
     const radius = leafSize * rand(0.78, 1.12) * (1 - 0.18 * t)
     const tilt = rand(0.16, 0.54)
+    // Each pad has one downhill axis. Stretch its rim across that axis
+    // so the blade can become oval while its slope and stalk stay fixed.
+    const transverse = radial(a + tau / 4, (p.leafwidth ?? 100) / 100 - 1)
     const shade = rand(0.78, 1.12)
     for (let k = 0; k < 48; k++) {
       const angle = a + (tau * k) / 48
       const wave = 0.048 * Math.sin(5 * angle + a) + 0.024 * Math.sin(9 * angle)
       const reach = radius * (1 + wave)
       const rise = radius * (0.23 + wave * 1.32 - tilt * Math.cos(angle - a))
-      leaf(
+      const rim = leaf(
         base,
         angle,
         reach,
@@ -176,6 +179,7 @@ function lotus({
         'leaf',
         group,
       )
+      rim.addScaledVector(transverse, reach * Math.sin(angle - a))
     }
   }
 

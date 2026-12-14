@@ -278,6 +278,23 @@ try {
   }
   comparison('calla-spiral', 606)
 
+  // Three synchronized studies of the same control, 40 frames per plant.
+  function triptych(name) {
+    encode(
+      name,
+      [0, 40, 80].flatMap((start) => [
+        '-framerate',
+        '10',
+        '-start_number',
+        String(start),
+        '-i',
+        join(frames, '%d.png'),
+      ]),
+      '[0:v][1:v][2:v]hstack=inputs=3,trim=end_frame=40,scale=810:-2:flags=lanczos,' + palette,
+    )
+    number = 0
+  }
+
   // Keep the world scale fixed while sweeping Stem bow in three views.
   for (const [id, mode, style, width, name] of [
     ['poppy', '2D', 'Screen print', 1.02, 'Poppy'],
@@ -311,19 +328,29 @@ try {
       await capture()
     }
   }
-  encode(
-    'stem-bow',
-    [0, 40, 80].flatMap((start) => [
-      '-framerate',
-      '10',
-      '-start_number',
-      String(start),
-      '-i',
-      join(frames, '%d.png'),
-    ]),
-    '[0:v][1:v][2:v]hstack=inputs=3,trim=end_frame=40,scale=810:-2:flags=lanczos,' + palette,
-  )
-  number = 0
+  triptych('stem-bow')
+
+  for (const [id, mode, style, zoom, name] of [
+    ['banana', '2D', 'Mosaic', 1.25, 'Banana'],
+    ['agave', '3D', 'Natural', 1.13, 'Agave'],
+    ['lotus', '2.5D', 'Low poly', 1.03, 'Lotus'],
+  ]) {
+    for (let i = 0; i < 40; i++) {
+      const leafwidth = Math.round(120 - 80 * Math.cos((i * Math.PI) / 20))
+      const title = name + ' · ' + leafwidth + '%'
+      await plant({
+        id,
+        mode,
+        style,
+        zoom,
+        options: { seed: 5241, leafwidth },
+        labels: [title],
+        active: title,
+      })
+      await capture()
+    }
+  }
+  triptych('leaf-width')
 
   for (const gradient of [-100, 0, 100]) {
     const title = 'Leaf gradient ' + (gradient > 0 ? '+' : '') + gradient + '%'
