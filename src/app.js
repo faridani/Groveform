@@ -365,6 +365,17 @@ function syncPhysics() {
         ? 'Raise wind strength and flexibility to tilt the crown.'
         : 'Watch the outer tips. As one side dips, the other rises.'
   }
+  const roots = $('rootSwayInfo')
+  roots.hidden = !p.rootsway
+  if (p.rootsway) {
+    const { root } = motionSettings(p)
+    if (!p.windOn || !root) roots.textContent = 'Turn on Wind and raise its strength to rock the plant.'
+    else {
+      const angle = ((Math.atan(root.bound) * 180) / Math.PI).toFixed(1)
+      const heading = (Math.round((Math.atan2(root.z, root.x) * 180) / Math.PI) + 360) % 360
+      roots.textContent = 'Base tilt up to ' + angle + '° toward ' + heading + '°'
+    }
+  }
   const info = $('inertiaInfo')
   info.hidden = !p.inertia
   if (p.inertia) {
@@ -662,6 +673,7 @@ function setup() {
       'shear',
       'torsion',
       'crowntilt',
+      'rootsway',
       'flexibility',
       'inertia',
       'flutter',
@@ -686,6 +698,11 @@ function setup() {
     '<p class="note" id="tiltInfo" hidden></p>',
   )
   for (const id of ['crowntilt', 'n-crowntilt']) $(id).setAttribute('aria-describedby', 'tiltInfo')
+  $('rootsway').parentElement.insertAdjacentHTML(
+    'afterend',
+    '<p class="note" id="rootSwayInfo" hidden title="Upper bound on the angle from root sway alone. The net wind direction weights pressure by height above the ground."></p>',
+  )
+  for (const id of ['rootsway', 'n-rootsway']) $(id).setAttribute('aria-describedby', 'rootSwayInfo')
   $('inertia').parentElement.insertAdjacentHTML(
     'afterend',
     '<p class="note" id="inertiaInfo" hidden></p>',
@@ -909,7 +926,7 @@ function setExport() {
         label + ' · ' + Number(clipDuration(p, id).toFixed(2)) + ' seconds'
     }
     const canShed = !p.dead && p.loss < 1 && hasShedParts(p)
-    const canBlow = p.wind > 0 && (p.flexibility || (p.flutter && canShed))
+    const canBlow = p.wind > 0 && (p.flexibility || p.rootsway || (p.flutter && canShed))
     $('clip').value = p.windOn && canBlow ? 'wind' : 'static'
     for (const opt of $('clip').options)
       opt.disabled = opt.value === 'wind' ? !canBlow : ['shake', 'die'].includes(opt.value) && !canShed

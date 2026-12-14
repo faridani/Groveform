@@ -832,6 +832,14 @@ try {
     )
     number = 0
   }
+  await windComparison('spruce', 'rootsway', 'Root sway', '%', 100, {
+    seed: 4281,
+    direction: 340,
+    gusts: 48,
+    flexibility: 52,
+    flutter: 38,
+    veer: 30,
+  })
   await windComparison('acacia', 'crowntilt', 'Crown tilt', '%', 100, {
     seed: 4281,
     width: 1.64,

@@ -25,6 +25,8 @@ import {
   flight,
   kick,
   releaseTime,
+  releaseSway,
+  rootRotation,
   windBend,
   windExposure,
   windFrame,
@@ -612,7 +614,8 @@ export function animateSVG(element, m, s, rig) {
   const angle = (dx, motion = sway) => (dx * (motion * 3.15)) / (1 + s.shear) + s.dx * impact.value * 57
   const push = angle(s.dx)
   const shift = (push * Math.PI) / 180
-  const tilt = s.tilt && s.flex && breeze.value ? windFrame(s, a) : null
+  const root = s.root && breeze.value ? rootRotation(s.root, a) : null
+  const tilt = root || (s.tilt && s.flex && breeze.value) ? windFrame(s, a) : null
   const sample = {}
   function project(pt) {
     const h = Math.max(0, pt.y)
@@ -621,6 +624,7 @@ export function animateSVG(element, m, s, rig) {
     const heading = windHeading(s, pt.y)
     const time = clockAt(pt, heading)
     let x = (pt.z ?? 0) * windTwist(s, pt.y, breeze.value, time) + wave + steady
+    if (root) x += h * root.x
     if (s.veer || travelling) {
       const local = (angle(Math.cos(heading), travelling ? swayAt(time) : sway) * Math.PI) / 180
       x += pt.y * (Math.tan(local) - Math.tan(shift))
@@ -650,7 +654,7 @@ export function animateSVG(element, m, s, rig) {
     const old = rank < previousLoss.value
     const cy = Math.max(0.001, -Number(y) / 1000)
     const release = releaseTime(s, rank, cy)
-    if (rank < loss.value && (old || !s.travel || lifetime.value >= release)) {
+    if (rank < loss.value && (old || (!root && !s.travel) || lifetime.value >= release)) {
       const {
         fraction: f,
         hop,
@@ -665,8 +669,22 @@ export function animateSVG(element, m, s, rig) {
       }
       node.removeAttribute('display')
       const size = 1 - settle * (s.litter ? 0.5 : 1)
-      const height = Number(y) * (1 - f) - 1000 * hop
-      const steady = breeze.value && s.pressure ? windBend(s, cy).x : 0
+      let height = Number(y) * (1 - f) - 1000 * hop
+      let steady = breeze.value && s.pressure ? windBend(s, cy).x : 0
+      if (root && f < 1) {
+        const joint = rig?.layers[node.dataset.j]
+        const offset = releaseSway(
+          s,
+          a,
+          lifetime.value - release,
+          f,
+          Number(x) / 1000,
+          cy,
+          joint?.base?.z ?? 0,
+        )
+        height -= 1000 * offset.y
+        steady += offset.x
+      }
       node.setAttribute(
         'transform',
         `translate(${Number(x) + (offsetX + wave + steady) * 1000 + height * shift * f},${height}) scale(${size} ${size * (1 - 0.92 * settle)}) rotate(${spin * 57.2958}) translate(${-x},${-y})`,

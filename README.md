@@ -270,6 +270,12 @@ Turn on **Wind** and raise **Crown tilt** in the Physics tab. Watch the wide bra
 
 Run `node tools/cli.mjs generate --input Examples/crown-tilt.json` to export this [four-second loop](Examples/crown-tilt.json) for both engines, with a vector illustration and eight isometric views. The tilt uses the existing wind morph targets. It leaves the resting shape and leaf flutter unchanged.
 
+**Root sway** lets the whole plant rock where the stem meets the soil. Turn on **Wind**, set **Flexibility** and **Leaf flutter** to 0%, then raise **Root sway** to see that motion on its own. The base stays in place and the top travels farthest. Wind higher up has more leverage, so **Wind shear** and **Wind veer** affect the angle and direction shown under the slider.
+
+![Two Blue Spruces in the same wind. The tree on the left has fixed roots and the one on the right rocks at the base.](docs/gallery/spruce-rootsway.gif)
+
+Run `node tools/cli.mjs generate --input Examples/root-sway.json` to export the [Blue Spruce example](Examples/root-sway.json) as a four-second wind loop for Unity and Unreal, an SVG and eight isometric views. During a live Shake, leaves detach from the swaying plant and settle in their usual resting positions. Earlier projects start at 0% root sway.
+
 Raise **Branch inertia** to make a heavy canopy follow the wind with a delay. A damped spring model softens quick gusts more than the main sway. The readout shows the delay in seconds and the percentage of the original sway amplitude that remains. Faster wind and more flexible stems increase the effect. Leaf flutter stays independent. Set inertia to 0% to restore the original motion.
 
 ![Two identical Crimson Bottlebrush shrubs in synchronized wind loops at 0% and 85% branch inertia](docs/gallery/bottlebrush-inertia.gif)

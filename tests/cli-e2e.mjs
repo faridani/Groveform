@@ -36,6 +36,7 @@ try {
       windload: 84,
       windtravel: 940,
       crowntilt: 91,
+      rootsway: 73,
       shaketravel: 230,
       veer: -83,
       windon: true,
@@ -62,6 +63,7 @@ try {
     assert.equal(manifest.parameters.windload, 84)
     assert.equal(manifest.parameters.windtravel, 940)
     assert.equal(manifest.parameters.crowntilt, 91)
+    assert.equal(manifest.parameters.rootsway, 73)
     assert.equal(manifest.parameters.shaketravel, 230)
     assert.equal(manifest.parameters.veer, -83)
     assert.equal(manifest.parameters.windOn, true)
@@ -83,10 +85,12 @@ try {
     const saved = JSON.parse(await readFile(join(model.folder, project), 'utf8'))
     assert.equal(saved.plant.rebounds, 3)
     assert.equal(saved.plant.crowntilt, 91)
+    assert.equal(saved.plant.rootsway, 73)
     const data = await readFile(join(model.folder, unreal))
     const baked = JSON.parse(data.toString('utf8', 20, 20 + data.readUInt32LE(12)))
     assert.equal(baked.nodes.find((n) => n.extras?.groveform).extras.groveform.rebounds, 3)
     assert.equal(baked.nodes.find((n) => n.extras?.groveform).extras.groveform.crowntilt, 91)
+    assert.equal(baked.nodes.find((n) => n.extras?.groveform).extras.groveform.rootsway, 73)
     const foliage = baked.nodes.find((n) => n.name === 'Foliage')
     const count = baked.meshes[foliage.mesh].primitives[0].targets.length
     assert(animation === 'wind' ? count <= 6 : count >= 30)

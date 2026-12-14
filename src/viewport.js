@@ -319,6 +319,11 @@ export class Viewport {
     m.windVeer.value = settings.veer
     m.waveNumber.value = settings.waveNumber
     m.crownTilt.value.set(settings.tilt, settings.tiltBound)
+    const root = settings.root
+    if (root && p.windOn) {
+      m.rootSway.value.set(root.x, root.z, 2 * root.bound, tau / settings.period)
+      m.rootModes.value.fromArray(root.modes)
+    } else m.rootSway.value.set(0, 0, 0, 0)
     if (settings.pressure) m.windForces.value.set(settings.pressure)
     else m.windForces.value.fill(0)
     m.windResponse.value.set(
@@ -382,7 +387,7 @@ export class Viewport {
       this.p.style === 'Art Deco' ||
       this.vectorRig.roots ||
       this.settings.pressure ||
-      ((this.settings.waveNumber || this.settings.tilt) && this.m.breeze.value) ||
+      ((this.settings.waveNumber || this.settings.tilt || this.settings.root) && this.m.breeze.value) ||
       ((this.settings.glide || this.settings.carry || this.settings.rebounds > 1) && this.m.loss.value)
     ) {
       // Fit bent stems and detached layers on a copy so an export
@@ -428,7 +433,9 @@ export class Viewport {
       const center = box.getCenter(new T.Vector3())
       let span = Math.max(bounds.x, bounds.z, bounds.y) * 1.24
       const sample =
-        this.settings.tilt && this.m.breeze.value ? windFrame(this.settings, this.m.clock.value) : null
+        (this.settings.tilt || this.settings.root) && this.m.breeze.value
+          ? windFrame(this.settings, this.m.clock.value)
+          : null
       if (turns > 1 || this.settings.pressure || sample) {
         // Keep the same root pixel throughout an atlas and include the
         // steady deflection applied by the shader in each direction.
@@ -483,6 +490,7 @@ export class Viewport {
               position.getZ(i),
               old ? Infinity : this.m.lifetime.value,
               false,
+              this.m.breeze.value ? this.m.clock.value : undefined,
             )
             const radius = Math.hypot(pose[0] - center.x, pose[2] - center.z)
             const projected =

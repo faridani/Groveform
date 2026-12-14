@@ -247,6 +247,15 @@ export const windParameters = {
     '%',
     'Let branches rise and dip as the stem sways. Tips farther from the center move more. Turn on Wind to preview.',
   ],
+  rootsway: [
+    0,
+    100,
+    1,
+    0,
+    'Root sway',
+    '%',
+    'Rock the whole plant about its base in wind. Softer anchorage lets the trunk move even at zero branch flexibility. Wind shear and veer change the turning force.',
+  ],
   inertia: [
     0,
     100,

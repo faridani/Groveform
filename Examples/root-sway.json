@@ -1,0 +1,15 @@
+{
+  "species": "spruce",
+  "seed": 4281,
+  "animation": "wind",
+  "wind": 100,
+  "direction": 340,
+  "gusts": 48,
+  "flexibility": 52,
+  "flutter": 38,
+  "veer": 30,
+  "rootsway": 100,
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}

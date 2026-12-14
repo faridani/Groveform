@@ -295,6 +295,8 @@ export function motionUniforms() {
     windVeer: { value: 0 },
     waveNumber: { value: 0 },
     crownTilt: { value: new T.Vector2() },
+    rootSway: { value: new T.Vector4() },
+    rootModes: { value: new T.Vector4() },
     windForces: { value: new Float32Array(3 * windStations) },
     shakeWave: { value: new T.Vector4() },
     windResponse: { value: new T.Vector4(1, 0, 1, 0) },
@@ -337,6 +339,14 @@ const risingAir = `
 // The first station is above ground whenever a steady load is active.
 const steadyWind = `
   uniform vec3 windForces[${windStations}];
+  uniform vec4 rootSway, rootModes;
+  vec3 rootShift(vec3 pt, float phase) {
+    if(rootSway.z==0. || pt.y<=0.) return vec3(0.);
+    vec4 waves=vec4(sin(phase),cos(phase),sin(2.*phase),cos(2.*phase));
+    vec2 slope=rootSway.xy*dot(rootModes,waves);
+    float lever=pt.y/sqrt(pt.y*pt.y+rootSway.z*rootSway.z*dot(pt.xz,pt.xz));
+    return vec3(pt.y*slope.x,-lever*dot(pt.xz,slope),pt.y*slope.y);
+  }
   // xy is displacement, zw its derivative with respect to growth height.
   vec4 windBend(float h) {
     vec4 bend=vec4(0.);
@@ -383,6 +393,7 @@ export function addMotion(mesh, uniforms, leaf, style) {
       float slope=crownTilt.x/(stemHeight*sqrt(1.+dot(position.xz,position.xz)*limit*limit));
       transformed.y-=slope*dot(position.xz,flow*along+orthogonal*crossSway);
     }
+    transformed+=rootShift(position,clock);
     if(windProfile.z>0.){
       float lag=1.1*level;
       float twist=windProfile.z*breeze*level*localSpeed*localSpeed*
@@ -497,6 +508,11 @@ export function addMotion(mesh, uniforms, leaf, style) {
           transformed.x=fall.x+shift.x+rel.x*extent;
           transformed.y=max(ground,fall.y*(1.-f)+hop+(rel.y*ct-rel.z*st)*(1.-settle));
           transformed.z=fall.z+shift.y+mix(rel.y*st+rel.z*ct,rel.z+.42*rel.y,settle)*extent;
+          if(rootSway.z>0. && f<1.){
+            vec3 released=rootShift(position,clock-elapsed*rootSway.w);
+            transformed.xz+=released.xz*(1.-smoothstep(0.,1.,f));
+            transformed.y=max(ground,transformed.y+released.y*(1.-f));
+          }
         }
       }`
         : ''

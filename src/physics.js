@@ -76,6 +76,7 @@ export function motionSettings(p, meters = p.height, event) {
   const peak = Math.hypot(0.055, 0.016) * settings.sway.gain + 0.04 * settings.gusts * settings.gust.gain
   settings.tiltBound = 2 * settings.tilt * settings.wind * flex * peak
   settings.pressure = windPressure(settings, p.windOn || event === 'wind' ? p.windload : 0)
+  settings.root = rootResponse(settings, p.rootsway)
   return settings
 }
 // Wind speed follows a power profile relative to the measured canopy top.
@@ -107,6 +108,69 @@ const stations = [
   [0.9662347571, 0.0856622462],
 ]
 export const windStations = stations.length
+
+// Model the anchorage as a rotational spring. Integrate the turning
+// moment of wind pressure over a uniform stem, weighting each force by
+// its height above the soil. A uniform full wind gives unit moment.
+function rootResponse(s, percent) {
+  if (!percent || !s.wind) return null
+  let x = 0,
+    z = 0
+  for (const [level, weight] of stations) {
+    const y = level / s.inverseHeight
+    const exposure = windExposure(s, y)
+    const angle = windHeading(s, y, exposure)
+    const moment = 2 * weight * level * (s.wind * exposure) ** 2
+    x += moment * Math.cos(angle)
+    z += moment * Math.sin(angle)
+  }
+  // At full compliance the natural period is 1.6 s. Resolve both
+  // damped harmonics at the shared pivot, independent of branch flex.
+  const compliance = percent / 100
+  const ratio = (1.6 * Math.sqrt(compliance)) / s.period
+  const sway = branchResponse(ratio)
+  const gust = branchResponse(2 * ratio)
+  const a = 0.16 * compliance * sway.gain
+  const b = 0.064 * compliance * s.gusts * gust.gain
+  return {
+    x,
+    z,
+    bound: Math.hypot(x, z) * (a + b),
+    modes: [
+      a * Math.cos(sway.lag),
+      -a * Math.sin(sway.lag),
+      b * Math.cos(gust.lag),
+      -b * Math.sin(gust.lag),
+    ],
+  }
+}
+
+// All joints use one angle. The two components are slopes along X and Z.
+export function rootRotation(root, clock) {
+  const [a, b, c, d] = root.modes
+  const angle =
+    a * Math.sin(clock) + b * Math.cos(clock) + c * Math.sin(2 * clock) + d * Math.cos(2 * clock)
+  return { x: angle * root.x, z: angle * root.z }
+}
+
+function rootLever(bound, x, h, z) {
+  return h > 0 ? h / Math.sqrt(h * h + 4 * bound * bound * (x * x + z * z)) : 0
+}
+
+// During a live shake, the plant keeps rocking. Sample its angle at
+// release so a falling leaf starts in place and never follows later gusts.
+// Fade the offset into the same resting litter that a saved project loads.
+export function releaseSway(s, clock, elapsed, f, x, y, z) {
+  const { x: rx, z: rz } = rootRotation(s.root, clock - (tau * Math.max(0, elapsed)) / s.period)
+  const h = Math.max(0, y)
+  const fade = 1 - smooth(f)
+  return {
+    x: rx * h * fade,
+    z: rz * h * fade,
+    y: -rootLever(s.root.bound, x, h, z) * (rx * x + rz * z) * (1 - f),
+  }
+}
+
 function windPressure(s, percent) {
   if (!percent || !s.wind || !s.flex) return null
   // A uniformly loaded stem at unit flexibility reaches 15% of its
@@ -353,7 +417,7 @@ export function flight(s, rank, cy, t) {
 
 // Write either a position or a morph offset. All vertices of a single leaf
 // tumble around the same attachment center, then flatten above the soil.
-export function writeFallPose(out, i, s, fall, j, x, y, z, t, delta = true) {
+export function writeFallPose(out, i, s, fall, j, x, y, z, t, delta = true, windClock) {
   const rank = fall.getW(j),
     cx = fall.getX(j),
     cy = fall.getY(j),
@@ -381,6 +445,12 @@ export function writeFallPose(out, i, s, fall, j, x, y, z, t, delta = true) {
     s.dz * shake +
     ((v * st + w * ct) * (1 - settle) + (w + 0.42 * v) * settle) * scale -
     (delta ? z : 0)
+  if (s.root && windClock !== undefined && f < 1) {
+    const offset = releaseSway(s, windClock, t - releaseTime(s, rank, cy), f, x, y, z)
+    out[i] += offset.x
+    out[i + 1] = Math.max(restY - (delta ? y : 0), out[i + 1] + offset.y)
+    out[i + 2] += offset.z
+  }
   if (s.pressure) {
     // At release a leaf inherits the bend along its surface. As it
     // turns, carry only the offset of its pivot. Morph targets are
@@ -469,6 +539,15 @@ export function windMode(out, i, s, mode, x, y, z, tip, rank) {
   out[i] = moveX + z * twist
   out[i + 1] = up
   out[i + 2] = moveZ - x * twist
+  if (s.root && mode < 4 && h > 0) {
+    // Small-angle rotation around the soil contact. Ease the vertical
+    // lever arm near the ground, reserving half the height for crown tilt.
+    const { x: rx, z: rz, modes, bound } = s.root
+    const scale = rootLever(bound, x, h, z)
+    out[i] += h * rx * modes[mode]
+    out[i + 1] -= scale * (x * rx + z * rz) * modes[mode]
+    out[i + 2] += h * rz * modes[mode]
+  }
 }
 export function windWeight(s, mode, t) {
   const phase = ((t * tau) / s.period) * windHarmonic(mode)

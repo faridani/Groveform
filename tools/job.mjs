@@ -245,8 +245,13 @@ export function plan(input = {}, flags = {}) {
   if (p.seed + count - 1 > limits.seed[1]) throw Error('The last seed would be above ' + limits.seed[1])
   if (['die', 'shake'].includes(animation) && (!hasShedParts(p) || p.loss === 1))
     throw Error('Shedding clips require a live plant with foliage')
-  if (animation === 'wind' && !p.flexibility && (!p.flutter || !hasShedParts(p) || p.loss === 1))
-    throw Error('Wind needs flexible branches or live leaves with flutter')
+  if (
+    animation === 'wind' &&
+    !p.flexibility &&
+    !p.rootsway &&
+    (!p.flutter || !hasShedParts(p) || p.loss === 1)
+  )
+    throw Error('Wind needs flexible branches, root sway or live leaves with flutter')
   if (animation === 'wind' && p.wind === 0)
     throw Error('Select a nonzero wind strength to export a wind loop')
   return { target, count, out, animation, detail, vector, sprites, framesize, plant: p }

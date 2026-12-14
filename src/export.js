@@ -141,7 +141,7 @@ export function motionTracks(mesh, p, clip, meters = p.height) {
   if (clip === 'wind') {
     for (let mode = 0; mode < 6; mode++) {
       if (mode >= 4 && (!fall || !s.flutter || originalLoss >= 1)) continue
-      if ((mode < 4 && !s.flex) || (mode >= 2 && mode < 4 && !s.gusts)) continue
+      if (mode < 4 && ((!s.flex && !s.root) || (mode >= 2 && !s.gusts))) continue
       add(
         'Breeze_' + mode,
         (a, i, x, y, z, j) => windMode(a, i, s, mode, x, y, z, uv.getY(j), fall?.getW(j) ?? 0),
