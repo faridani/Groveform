@@ -230,6 +230,7 @@ function setLibrary() {
             beadsize: p.beadsize,
             tilesize: p.tilesize,
             coilspacing: p.coilspacing,
+            fanrays: p.fanrays,
             mode: p.mode,
             health: p.health,
             ...weatherOf(p),
@@ -472,6 +473,7 @@ function fieldValues() {
   $('beadSettings').hidden = p.style !== 'Beadwork'
   $('mosaicSettings').hidden = p.style !== 'Mosaic'
   $('quillingSettings').hidden = p.style !== 'Quilling'
+  $('decoSettings').hidden = p.style !== 'Art Deco'
   syncPhysics()
 }
 function listenFields() {
@@ -617,6 +619,8 @@ function setup() {
   writeFields(['coilspacing'], 'quillingFields')
   for (const id of ['coilspacing', 'n-coilspacing'])
     $(id).setAttribute('aria-describedby', 'quillingInfo')
+  writeFields(['fanrays'], 'decoFields')
+  for (const id of ['fanrays', 'n-fanrays']) $(id).setAttribute('aria-describedby', 'decoInfo')
   writeFields(['bloom', 'bloomsize'], 'blooms')
   writeFields(
     ['fullness', 'size', 'leafwidth', 'droop', 'variation', 'variegation', 'gradient'],

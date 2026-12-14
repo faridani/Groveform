@@ -1,0 +1,16 @@
+{
+  "species": "echeveria",
+  "seed": 4281,
+  "width": 1.02,
+  "season": "summer",
+  "style": "stained-glass",
+  "vector": "art-deco",
+  "fanrays": 8,
+  "sprites": "isometric",
+  "animation": "wind",
+  "windon": true,
+  "wind": 72,
+  "windtravel": 540,
+  "crowntilt": 50,
+  "target": "both"
+}

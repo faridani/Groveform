@@ -7,6 +7,7 @@ import { embroidery, seam, sewnCanopy } from './embroidery.js'
 import { cyanotype, cyanSpray, cyanVeins } from './cyanotype.js'
 import { mosaic } from './mosaic.js'
 import { quilling } from './quilling.js'
+import { artDeco } from './art-deco.js'
 import { spatheRims, lotusPads } from './herbs.js'
 import { floweringHeart, drawHeart } from './hearts.js'
 import { drawBrush } from './bottlebrush.js'
@@ -32,6 +33,11 @@ import {
 } from './physics.js'
 import { rng, leafAmount, byID } from './catalog.js'
 
+const fittedStyles = new Map([
+  ['Mosaic', mosaic],
+  ['Quilling', quilling],
+  ['Art Deco', artDeco],
+])
 const q = (n) => Math.round(n * 1000)
 const pair = (p) => q(p.x) + ',' + q(-p.y)
 const tint = (hex, m) => '#' + new Color(hex).multiplyScalar(m).getHexString()
@@ -94,7 +100,7 @@ export function illustration(p, rig) {
     ink = p.style === 'Ink',
     print = p.style === 'Screen print',
     cyan = p.style === 'Cyanotype',
-    fitted = p.style === 'Mosaic' ? mosaic(p) : p.style === 'Quilling' ? quilling(p) : null,
+    fitted = fittedStyles.get(p.style)?.(p),
     sewn = p.style === 'Embroidery' ? embroidery() : null,
     watercolor = p.style === 'Watercolor'
   const foliageColor = (hex, m, rank) =>

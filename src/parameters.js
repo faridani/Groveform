@@ -27,6 +27,7 @@ export const vectorStyles = [
   'Cyanotype',
   'Mosaic',
   'Quilling',
+  'Art Deco',
 ]
 export const isVector = (style) => vectorStyles.includes(style)
 export const isSolid = (style) => modelStyles.includes(style) && style !== 'Natural'
@@ -347,6 +348,15 @@ export const groundParameters = {
 }
 export const dynamics = { ...windParameters, ...fallParameters, ...groundParameters }
 const styleParameters = {
+  fanrays: [
+    3,
+    13,
+    1,
+    7,
+    'Fan rays',
+    '',
+    'Art Deco only. Set the number of rays in a fan and the chevrons on broad leaves.',
+  ],
   coilspacing: [
     50,
     200,

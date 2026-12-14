@@ -1,6 +1,6 @@
 # Groveform
 
-Groveform is a procedural plant editor with [64 tree and plant presets](Examples/Plant%20library.png) and 23 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [64 tree and plant presets](Examples/Plant%20library.png) and 24 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -12,7 +12,7 @@ Groveform is a procedural plant editor with [64 tree and plant presets](Examples
 | **Lavender · Wind** | **Apple tree · Shake** | **Jacaranda · Die** |
 | ![Lavender stems swaying in the wind](docs/gallery/lavender-wind.gif) | ![A shake dislodges part of an apple tree canopy](docs/gallery/apple-shake.gif) | ![Jacaranda foliage turns brown and falls away to reveal bare branches](docs/gallery/jacaranda-die.gif) |
 | **Japanese maple · Render styles** | **Silver birch · Plant health** | **Corn poppy · Bloom controls** |
-| ![Maple in Natural, Cartoon, Cubism, Voxel, Snowcap, Layered wood, Clay, Porcelain, Stained glass, Wirework, Origami, Beadwork, Low poly, Pixel art, Ink, Cut paper, Watercolor, Screen print, Embroidery, Cyanotype, Mosaic, Quilling and Illustration styles](docs/gallery/maple-styles.gif) | ![A birch progressing through healthy, semi-healthy and sick states](docs/gallery/birch-health.gif) | ![Corn poppy with changing flower density, petal sizes and colors](docs/gallery/poppy-blooms.gif) |
+| ![Maple in Natural, Cartoon, Cubism, Voxel, Snowcap, Layered wood, Clay, Porcelain, Stained glass, Wirework, Origami, Beadwork, Low poly, Pixel art, Ink, Cut paper, Watercolor, Screen print, Embroidery, Cyanotype, Mosaic, Quilling, Art Deco and Illustration styles](docs/gallery/maple-styles.gif) | ![A birch progressing through healthy, semi-healthy and sick states](docs/gallery/birch-health.gif) | ![Corn poppy with changing flower density, petal sizes and colors](docs/gallery/poppy-blooms.gif) |
 
 The first corn poppy GIF comes from the original 11.7-second screen recording. The other eight animations use Groveform's renderer.
 
@@ -172,6 +172,7 @@ The [dandelion example](Examples/dandelion.json) exports a 30 cm plant with five
 | Cyanotype | Botanical sun prints with pale veins and translucent leaflets on indigo paper. The paper stays still as the plant sways. The [sword fern example](Examples/cyanotype.json) pairs a print with a 3D wind loop. |
 | Mosaic | Glazed tiles form rings in tree crowns and follow the veins of leaves and petals. Bark and fruit use a broken stone pattern. Adjust **Tile size** from 50% to 200%. |
 | Quilling | Rolled paper forms the canopy. Narrow strips curl along leaves and petals, with smaller scrolls in bark and fruit. Export a transparent PNG or an editable SVG. |
+| Art Deco | Gold rays divide scalloped fans. Chevrons follow broad leaves and petals, and diamond patterns decorate bark and fruit. Export a transparent PNG or editable SVG. |
 
 ![Sword fern, sunflower and lemon tree rendered as Cyanotype sun prints](docs/gallery/cyanotype.png)
 
@@ -184,6 +185,12 @@ In **Quilling**, lower **Coil spacing** toward 50% for tightly wound paper. Rais
 ![Blue spruce at 85% coil spacing, weeping willow at 130% and corn poppy at 75% swaying in the Quilling style](docs/gallery/quilling.gif)
 
 Run `node tools/cli.mjs generate --input Examples/quilling.json` to make the [willow in the center](Examples/quilling.json). The job pairs a still Quilling SVG with an Origami 3D model, a four-second wind loop for Unity and Unreal, and eight isometric views.
+
+Choose **Art Deco** in 2D and adjust **Fan rays** from 3 to 13. Try 5 for bold silhouettes or 11 for finer gold lines. The fans point down on willows and form peaked tiers on evergreens. Wind and Shake move each fan as one piece.
+
+![Art Deco plants swaying in the wind. A Japanese maple with five rays, an Echeveria with eight and an autumn ginkgo with eleven.](docs/gallery/art-deco.gif)
+
+Run `node tools/cli.mjs generate --input Examples/art-deco.json` for the [Echeveria in the center](Examples/art-deco.json). The job makes an Art Deco SVG and a separate Stained glass model with eight isometric views and a four-second wind loop for Unity and Unreal.
 
 Choose **Voxel** to reveal **Block size**. Try **50%** for fine petals or **200%** for larger blocks and fewer triangles. **100%** restores the original grid. The readout shows the number of blocks in the plant’s height and the fitted edge length in centimeters. Changing block size keeps your seed and target height.
 

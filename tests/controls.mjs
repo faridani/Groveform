@@ -52,6 +52,21 @@ try {
     assert.equal(await page.locator('#beadSettings').isVisible(), style === 'Beadwork')
     assert.equal(await page.locator('#mosaicSettings').isVisible(), style === 'Mosaic')
     assert.equal(await page.locator('#quillingSettings').isVisible(), style === 'Quilling')
+    assert.equal(await page.locator('#decoSettings').isVisible(), style === 'Art Deco')
+    if (style === 'Art Deco') {
+      assert.equal((await state()).mode, '2D')
+      const fan = page.locator('#viewport #art-deco')
+      assert.equal(await fan.getAttribute('data-rays'), '7')
+      await num('fanrays', 3)
+      const bold = await snap('art-deco-bold')
+      await num('fanrays', 11)
+      assert.notEqual(await snap('art-deco-fine'), bold)
+      await snap('art-deco-settings', true)
+      await click('#undo')
+      assert.equal(await fan.getAttribute('data-rays'), '3')
+      await click('#redo')
+      assert.equal(await fan.getAttribute('data-rays'), '11')
+    }
     if (style === 'Quilling') {
       assert.equal((await state()).mode, '2D')
       await num('coilspacing', 55)
@@ -186,7 +201,15 @@ try {
       await click('[data-mode="3D"]')
     }
     if (
-      ['Watercolor', 'Screen print', 'Embroidery', 'Cyanotype', 'Mosaic', 'Quilling'].includes(style)
+      [
+        'Watercolor',
+        'Screen print',
+        'Embroidery',
+        'Cyanotype',
+        'Mosaic',
+        'Quilling',
+        'Art Deco',
+      ].includes(style)
     ) {
       for (const format of ['svg', 'png']) {
         await click('#export')
@@ -203,6 +226,8 @@ try {
           else if (style === 'Cyanotype') assert.match(bytes.toString(), /<g id="cyanotype">/)
           else if (style === 'Mosaic') assert.match(bytes.toString(), /<g id="mosaic"/)
           else if (style === 'Quilling') assert.match(bytes.toString(), /<g id="quilling"/)
+          else if (style === 'Art Deco')
+            assert.match(bytes.toString(), /<g id="art-deco" data-rays="11"/)
           else assert.match(bytes.toString(), /filter="url\(#watercolor\)"/)
         } else {
           assert.equal(bytes.readUInt32BE(16), 512)
@@ -612,6 +637,7 @@ try {
   assert.equal(before.beadsize, 154)
   assert.equal(before.tilesize, 165)
   assert.equal(before.coilspacing, 160)
+  assert.equal(before.fanrays, 11)
   assert.equal(before.droop, 44)
   assert.equal(before.leafwidth, 168)
   assert.equal(before.variation, 38)
@@ -666,6 +692,7 @@ try {
   assert.equal(await page.locator('#n-beadsize').inputValue(), '154')
   assert.equal(await page.locator('#n-tilesize').inputValue(), '165')
   assert.equal(await page.locator('#n-coilspacing').inputValue(), '160')
+  assert.equal(await page.locator('#n-fanrays').inputValue(), '11')
   assert.equal(await page.locator('#n-glide').inputValue(), '85')
   await click('#physicsWind')
   await click('#plantTab')

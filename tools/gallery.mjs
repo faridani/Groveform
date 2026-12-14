@@ -125,6 +125,7 @@ try {
     'Cyanotype',
     'Mosaic',
     'Quilling',
+    'Art Deco',
     'Illustration',
   ]
   for (const style of surfaces) {
@@ -320,6 +321,37 @@ try {
     }
   }
   finishWindStudy('quilling', 600)
+
+  for (const [id, label, fanrays, zoom] of [
+    ['maple', 'Japanese maple', 5, 1.14],
+    ['echeveria', 'Echeveria', 8, 1.24],
+    ['ginkgo', 'Ginkgo', 11, 1.17],
+  ]) {
+    const title = label + ' · ' + fanrays + ' rays'
+    await plant({
+      id,
+      mode: '2D',
+      season: id === 'ginkgo' ? 'Autumn' : 'Summer',
+      style: 'Art Deco',
+      options: {
+        fanrays,
+        width: 1.02,
+        seed: 4281,
+        windOn: true,
+        wind: 72,
+        windtravel: 540,
+        crowntilt: 50,
+      },
+      labels: [title],
+      active: title,
+      zoom,
+    })
+    for (let i = 0; i < 50; i++) {
+      await advance()
+      await capture()
+    }
+  }
+  finishWindStudy('art-deco', 600)
 
   for (const balance of [-95, 0, 95]) {
     const title = 'Crown balance ' + (balance > 0 ? '+' : '') + balance + '%'

@@ -379,6 +379,7 @@ export class Viewport {
     if (
       this.p.espalier ||
       this.p.style === 'Quilling' ||
+      this.p.style === 'Art Deco' ||
       this.vectorRig.roots ||
       this.settings.pressure ||
       ((this.settings.waveNumber || this.settings.tilt) && this.m.breeze.value) ||
