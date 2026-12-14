@@ -33,7 +33,7 @@ export function motionSettings(p, meters = p.height, event) {
   const period = secondsPerLoop(p)
   // At full inertia and unit flexibility the natural period is four seconds.
   const ratio = (4 * Math.sqrt(((p.inertia ?? 0) / 100) * flex)) / period
-  return {
+  const settings = {
     dx: Math.cos(theta),
     dz: Math.sin(theta),
     meters,
@@ -63,6 +63,8 @@ export function motionSettings(p, meters = p.height, event) {
     slide: retainedSpeed(p),
     bounce: restitution(p),
   }
+  settings.pressure = windPressure(settings, p.windOn || event === 'wind' ? p.windload : 0)
+  return settings
 }
 // Wind speed follows a power profile relative to the measured canopy top.
 // Zero shear keeps existing projects and their motion clips unchanged.
@@ -74,6 +76,52 @@ export function windExposure(s, height) {
 // power profile gives level^(1+shear), reaching the full turn at the top.
 export function windHeading(s, height, exposure = windExposure(s, height)) {
   return s.direction + s.veer * clamp(height * s.inverseHeight) * exposure
+}
+
+// Six-point Gauss–Legendre quadrature on [0, 1]. Sample air speed and
+// direction once per settings change, including wind above each joint.
+const stations = [
+  [0.0337652429, 0.0856622462],
+  [0.1693953068, 0.1803807865],
+  [0.380690407, 0.2339569673],
+  [0.619309593, 0.2339569673],
+  [0.8306046932, 0.1803807865],
+  [0.9662347571, 0.0856622462],
+]
+export const windStations = stations.length
+function windPressure(s, percent) {
+  if (!percent || !s.wind || !s.flex) return null
+  // A uniformly loaded stem at unit flexibility reaches 15% of its
+  // height at full wind. Limit the deflection of very thin stems.
+  const scale = (0.3 * s.flex * (percent / 100)) / ((1 + s.flex) * s.inverseHeight)
+  return stations.flatMap(([level, weight]) => {
+    const y = level / s.inverseHeight
+    const exposure = windExposure(s, y)
+    const angle = windHeading(s, y, exposure)
+    const load = (4 / 3) * scale * weight * (s.wind * exposure) ** 2
+    return [level, Math.cos(angle) * load, Math.sin(angle) * load]
+  })
+}
+
+// Sum cantilever point loads. Below each force the stem curves, above
+// it the tangent continues in a straight line. The derivative also lets
+// the exporter turn the rest normals without losing hard edges.
+export function windBend(s, height, out = {}) {
+  const h = clamp(height * s.inverseHeight)
+  out.x = out.z = out.slopeX = out.slopeZ = 0
+  const loads = s.pressure
+  if (!loads || !h) return out
+  for (let i = 0; i < loads.length; i += 3) {
+    const level = loads[i]
+    const low = Math.min(h, level)
+    const bend = low * low * (3 * Math.max(h, level) - low)
+    const slope = 3 * low * (2 * level - low) * s.inverseHeight
+    out.x += bend * loads[i + 1]
+    out.z += bend * loads[i + 2]
+    out.slopeX += slope * loads[i + 1]
+    out.slopeZ += slope * loads[i + 2]
+  }
+  return out
 }
 
 // Integrate wind exposure along the descent. Sampling only the current
@@ -261,6 +309,15 @@ export function writeFallPose(out, i, s, fall, j, x, y, z, t, delta = true) {
     s.dz * shake +
     ((v * st + w * ct) * (1 - settle) + (w + 0.42 * v) * settle) * scale -
     (delta ? z : 0)
+  if (s.pressure) {
+    // At release a leaf inherits the bend along its surface. As it
+    // turns, carry only the offset of its pivot. Morph targets are
+    // relative to the already bent base mesh.
+    const base = windBend(s, y)
+    const pivot = windBend(s, cy)
+    out[i] += (delta ? -f : 1 - f) * base.x + f * pivot.x
+    out[i + 2] += (delta ? -f : 1 - f) * base.z + f * pivot.z
+  }
 }
 
 // Torsion grows with distance up the stem. A travelling wave reaches the

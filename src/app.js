@@ -43,7 +43,7 @@ import {
 import { defaults, library, byID, clean, limits, seasons, leafAmount } from './catalog.js'
 import { Viewport } from './viewport.js'
 import { exportModel } from './export.js'
-import { clipDuration, motionSettings, tau } from './physics.js'
+import { clipDuration, motionSettings, tau, windBend } from './physics.js'
 import {
   decoration,
   defaultGradientColor,
@@ -327,6 +327,18 @@ function syncPhysics() {
   $('topHeading').textContent = 'Canopy ' + canopy + '°'
   pressed($('physicsWind'), p.windOn)
   $('windState').textContent = p.windOn ? 'On' : 'Off'
+  const load = $('windloadInfo')
+  load.hidden = !p.windload
+  if (p.windload) {
+    const { x, z } = windBend(motionSettings(p), 1)
+    const distance = (Math.hypot(x, z) * p.height).toFixed(2)
+    const heading = (Math.round((Math.atan2(z, x) * 180) / Math.PI) + 360) % 360
+    load.textContent = !p.windOn
+      ? 'Turn on Wind to see the steady bend.'
+      : !p.wind || !p.flexibility
+        ? 'Raise wind strength and flexibility to bend the plant.'
+        : 'Steady offset at top · ' + distance + ' m at ' + heading + '°'
+  }
   const info = $('inertiaInfo')
   info.hidden = !p.inertia
   if (p.inertia) {
@@ -538,11 +550,27 @@ function setup() {
   writeFields(['fullness', 'size', 'droop', 'variation', 'variegation', 'gradient'], 'foliage')
   writeFields(['direction'], 'heading')
   writeFields(
-    ['veer', 'wind', 'speed', 'gusts', 'shear', 'torsion', 'flexibility', 'inertia', 'flutter'],
+    [
+      'veer',
+      'wind',
+      'windload',
+      'speed',
+      'gusts',
+      'shear',
+      'torsion',
+      'flexibility',
+      'inertia',
+      'flutter',
+    ],
     'windFields',
   )
   for (const id of ['veer', 'n-veer', 'direction', 'n-direction'])
     $(id).setAttribute('aria-describedby', 'veerInfo')
+  $('windload').parentElement.insertAdjacentHTML(
+    'afterend',
+    '<p class="note" id="windloadInfo" hidden></p>',
+  )
+  for (const id of ['windload', 'n-windload']) $(id).setAttribute('aria-describedby', 'windloadInfo')
   $('inertia').parentElement.insertAdjacentHTML(
     'afterend',
     '<p class="note" id="inertiaInfo" hidden></p>',

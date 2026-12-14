@@ -1,0 +1,17 @@
+{
+  "species": "birch",
+  "seed": 4281,
+  "season": "summer",
+  "style": "natural",
+  "animation": "wind",
+  "direction": 340,
+  "wind": 100,
+  "windload": 100,
+  "flexibility": 140,
+  "gusts": 32,
+  "inertia": 36,
+  "flutter": 58,
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}

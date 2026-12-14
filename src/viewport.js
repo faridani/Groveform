@@ -4,7 +4,7 @@ import { motionUniforms, loadBark } from './materials.js'
 import { illustration, animateSVG } from './illustration.js'
 import { byID } from './catalog.js'
 import { voxelResolution } from './voxel.js'
-import { clipDuration, motionSettings, kick, tau, writeFallPose } from './physics.js'
+import { clipDuration, motionSettings, kick, tau, windBend, writeFallPose } from './physics.js'
 
 // Limit sprites to a small set of tones. A one-pixel contour separates
 // distant foliage from the ground and keeps tiny silhouettes readable.
@@ -292,6 +292,8 @@ export class Viewport {
     m.windAxis.value.set(settings.dx, settings.dz, settings.flex, settings.gusts)
     m.windProfile.value.set(settings.shear, settings.inverseHeight, settings.torsion, settings.direction)
     m.windVeer.value = settings.veer
+    if (settings.pressure) m.windForces.value.set(settings.pressure)
+    else m.windForces.value.fill(0)
     m.windResponse.value.set(
       settings.sway.gain,
       settings.sway.lag,
@@ -345,9 +347,9 @@ export class Viewport {
   }
   svg() {
     let svg = this.flat.querySelector('svg')
-    if (this.settings.glide && this.m.loss.value) {
-      // Include detached layers outside the original drawing. Resize a
-      // copy so exporting a gliding leaf never changes the live camera.
+    if (this.settings.pressure || (this.settings.glide && this.m.loss.value)) {
+      // Fit bent stems and detached layers on a copy so an export
+      // never changes the live camera.
       const box = svg.getBBox()
       const frame = svg.viewBox.baseVal
       const x = Math.min(frame.x, Math.floor(box.x - 10))
@@ -388,16 +390,17 @@ export class Viewport {
         bounds = box.getSize(new T.Vector3())
       const center = box.getCenter(new T.Vector3())
       let span = Math.max(bounds.x, bounds.z, bounds.y) * 1.24
-      if (turns > 1) {
-        // Rotate around the actual base. Use one scale and one root pixel for
-        // the entire atlas, even when a seed has a strongly asymmetric crown.
-        center.x = 0
-        center.z = 0
+      if (turns > 1 || this.settings.pressure) {
+        // Keep the same root pixel throughout an atlas and include the
+        // steady deflection applied by the shader in each direction.
+        if (turns > 1) center.x = center.z = 0
+        const bend = { x: 0, z: 0 }
         let extent = 0
         for (const mesh of tree.children) {
           const pos = mesh.geometry.attributes.position
           for (let i = 0; i < pos.count; i++) {
-            const radius = Math.hypot(pos.getX(i), pos.getZ(i))
+            if (this.settings.pressure) windBend(this.settings, pos.getY(i), bend)
+            const radius = Math.hypot(pos.getX(i) + bend.x - center.x, pos.getZ(i) + bend.z - center.z)
             const projected =
               Math.abs(pos.getY(i) - center.y) * Math.cos(this.pitch) +
               radius * Math.abs(Math.sin(this.pitch))
@@ -408,7 +411,7 @@ export class Viewport {
       }
       // Geometry bounds only see the attached leaves. Project the current
       // glide positions through every sprite angle using one shared scale.
-      if (this.settings.glide && this.m.loss.value) {
+      if ((this.settings.glide || this.settings.pressure) && this.m.loss.value) {
         const pose = []
         for (const mesh of tree.children) {
           const { position, fall } = mesh.geometry.attributes

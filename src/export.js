@@ -4,6 +4,7 @@ import { createPlant, disposePlant } from './mesh.js'
 import {
   motionSettings,
   windWeight,
+  windBend,
   windMode,
   kick,
   arrival,
@@ -269,9 +270,29 @@ function tangents(geo) {
     }
   }
 }
+// The steady load belongs in the base pose, leaving the oscillating
+// modes and their loop weights unchanged. Litter already inherited its
+// release position in settleLitter.
+function bendRestPose(geo, settings, loss) {
+  const { position, normal, fall } = geo.attributes
+  const bend = {}
+  const n = new T.Vector3()
+  for (let j = 0; j < position.count; j++) {
+    if (fall && fall.getW(j) < loss) continue
+    windBend(settings, position.getY(j), bend)
+    position.setX(j, position.getX(j) + bend.x)
+    position.setZ(j, position.getZ(j) + bend.z)
+    n.fromBufferAttribute(normal, j)
+    n.y -= n.x * bend.slopeX + n.z * bend.slopeZ
+    n.normalize()
+    normal.setXYZ(j, n.x, n.y, n.z)
+  }
+}
+
 export function exportScene(p, high, clip, studio = false) {
   const group = createPlant(p, null, { detailed: high })
   const factor = p.height / group.userData.heightUnit
+  const settings = motionSettings(p, factor, clip)
   const tracks = []
   for (const mesh of [...group.children]) {
     const geo = mesh.geometry
@@ -293,6 +314,7 @@ export function exportScene(p, high, clip, studio = false) {
       }
     }
     tracks.push(...motionTracks(mesh, p, clip, factor))
+    if (settings.pressure) bendRestPose(geo, settings, p.dead ? 1 : p.loss)
     if (studio && geo.attributes.fall) leafAtlas(mesh, high)
     if (mesh.material.normalMap) tangents(geo)
     geo.deleteAttribute('fall')

@@ -151,6 +151,15 @@ export const windParameters = {
     '°',
     'Turn the wind from the ground heading to a different heading at the canopy. Positive angles turn from +X toward +Z. Wind shear concentrates the turn near the top.',
   ],
+  windload: [
+    0,
+    100,
+    1,
+    0,
+    'Steady wind load',
+    '%',
+    'Bend the plant downwind between gusts. The steady push grows with the square of wind strength. Turn on Wind to preview it.',
+  ],
   gusts: [0, 100, 1, 36, 'Gust strength', '%', 'Layer faster gusts over the main sway.'],
   shear: [
     0,

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { surfaceLamps } from './styling.js'
 import { byID, rng } from './catalog.js'
+import { windStations } from './physics.js'
 
 const textures = new Map()
 export async function loadBark() {
@@ -226,6 +227,7 @@ export function motionUniforms() {
     windAxis: { value: new T.Vector4(1, 0, 1, 0.36) },
     windProfile: { value: new T.Vector4(0, 1, 0, 0) },
     windVeer: { value: 0 },
+    windForces: { value: new Float32Array(3 * windStations) },
     shakeWave: { value: new T.Vector4() },
     windResponse: { value: new T.Vector4(1, 0, 1, 0) },
     flightParams: { value: new T.Vector4(9.81, 0.5, 5, 1) },
@@ -261,6 +263,23 @@ const risingAir = `
   }
 `
 
+// The first station is above ground whenever a steady load is active.
+const steadyWind = `
+  uniform vec3 windForces[${windStations}];
+  // xy is displacement, zw its derivative with respect to growth height.
+  vec4 windBend(float h) {
+    vec4 bend=vec4(0.);
+    if(windForces[0].x==0.) return bend;
+    for(int i=0;i<${windStations};i++) {
+      vec3 station=windForces[i];
+      float low=min(h,station.x);
+      bend.xy+=station.yz*low*low*(3.*max(h,station.x)-low);
+      bend.zw+=station.yz*3.*low*(2.*station.x-low)*windProfile.y;
+    }
+    return bend;
+  }
+`
+
 const travellingShake = `
   uniform vec4 shakeWave;
   float kickAt(float time, float level) {
@@ -286,7 +305,8 @@ export function addMotion(mesh, uniforms, leaf, style) {
     float crossSway=flex*.016*windResponse.x*sin(sway+phaseB);
     vec2 orthogonal=vec2(-flow.y,flow.x);
     float impulse=shakeWave.x>0.?kickAt(lifetime,level):impact;
-    transformed.xz+=flow*along+orthogonal*crossSway+windAxis.xy*impulse*stemHeight*stemHeight;
+    vec2 pressure=windBend(level).xy;
+    transformed.xz+=pressure+flow*along+orthogonal*crossSway+windAxis.xy*impulse*stemHeight*stemHeight;
     if(windProfile.z>0.){
       float lag=1.1*level;
       float twist=windProfile.z*breeze*level*localSpeed*localSpeed*
@@ -364,7 +384,7 @@ export function addMotion(mesh, uniforms, leaf, style) {
             float skid=stopTime>0.?dt*(1.-.5*dt/stopTime):0.;
             shift+=momentum*(groundSlide*(airTime+skid)/contact);
           }
-          shift+=arc;
+          shift+=arc+mix(pressure,windBend(startLevel).xy,f);
           if(shakeWave.x>0.) shift+=windAxis.xy*kickAt(releaseTime,level)*stemHeight*stemHeight*(1.-f);
           float spin=f*(4.+9.*flightParams.y+fall.w*11.);
           float a=cos(spin), b=sin(spin);
@@ -386,10 +406,23 @@ export function addMotion(mesh, uniforms, leaf, style) {
     Object.assign(shader.uniforms, uniforms)
     shader.vertexShader =
       'uniform float clock,breeze,windVeer,lifetime,previousLoss,loss,impact,keepLitter,groundSlide,groundBounce; uniform vec4 windProfile,windResponse,windAxis,flightParams;\n' +
+      steadyWind +
       travellingShake +
       (leaf ? 'attribute vec4 fall;\n' + risingAir : '') +
       shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + displacement)
     if (!depth) {
+      // Transform normals by the inverse transpose, as in bendRestPose.
+      shader.vertexShader = shader.vertexShader.replace(
+        '#include <beginnormal_vertex>',
+        `#include <beginnormal_vertex>
+        if(windForces[0].x>0.${leaf ? ' && fall.w>=loss' : ''}){
+          vec2 slope=windBend(clamp(position.y*windProfile.y,0.,1.)).zw;
+          objectNormal.y-=dot(objectNormal.xz,slope);
+          #ifdef USE_TANGENT
+            objectTangent.xz+=slope*objectTangent.y;
+          #endif
+        }`,
+      )
       shader.fragmentShader =
         'uniform float decay;\n' +
         shader.fragmentShader.replace(

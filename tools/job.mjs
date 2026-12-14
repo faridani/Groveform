@@ -57,7 +57,7 @@ export const properties = {
   windon: {
     type: 'boolean',
     description:
-      'Enable horizontal wind drift for shedding clips and settled litter. Wind loops always enable wind.',
+      'Enable steady wind load and horizontal drift for shed foliage. Wind loops always enable wind.',
   },
   count: { type: 'integer', minimum: 1, maximum: limits.seed[1] },
   out: { type: 'string', minLength: 1 },

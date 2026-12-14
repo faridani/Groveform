@@ -12,7 +12,7 @@ import { drawFrangipani } from './frangipani.js'
 import { drawLemon } from './lemon.js'
 import { drawPearPad, drawPearCrop } from './prickly-pear.js'
 import { leafTint, foliagePalette, showBloom, growthStage, variegation, creamTint } from './condition.js'
-import { flight, kick, releaseTime, windExposure, windHeading, windTwist } from './physics.js'
+import { flight, kick, releaseTime, windBend, windExposure, windHeading, windTwist } from './physics.js'
 import { rng, leafAmount, byID } from './catalog.js'
 
 const q = (n) => Math.round(n * 1000)
@@ -469,12 +469,13 @@ export function animateSVG(element, m, s, rig) {
   function project(pt) {
     const h = Math.max(0, pt.y)
     const wave = s.travel ? h * h * s.dx * kick(s, lifetime.value, h) : 0
-    const twist = pt.z * windTwist(s, pt.y, breeze.value, a) + wave
+    const steady = breeze.value && s.pressure ? windBend(s, pt.y).x : 0
+    const twist = pt.z * windTwist(s, pt.y, breeze.value, a) + wave + steady
     if (!s.veer) return twist
     const local = (angle(Math.cos(windHeading(s, pt.y))) * Math.PI) / 180
     return twist + pt.y * (Math.tan(local) - Math.tan(shift))
   }
-  const turn = s.travel || (breeze.value && (s.torsion || s.veer)) ? project : null
+  const turn = s.travel || (breeze.value && (s.torsion || s.veer || s.pressure)) ? project : null
   if (rig && (turn || rig.twisted)) {
     rig.paths ??= element.querySelector('#stems').children
     let i = 0
@@ -508,9 +509,10 @@ export function animateSVG(element, m, s, rig) {
       node.removeAttribute('display')
       const size = 1 - settle * (s.litter ? 0.5 : 1)
       const height = Number(y) * (1 - f) - 1000 * hop
+      const steady = breeze.value && s.pressure ? windBend(s, cy).x : 0
       node.setAttribute(
         'transform',
-        `translate(${Number(x) + (offsetX + wave) * 1000 + height * shift * f},${height}) scale(${size} ${size * (1 - 0.92 * settle)}) rotate(${spin * 57.2958}) translate(${-x},${-y})`,
+        `translate(${Number(x) + (offsetX + wave + steady) * 1000 + height * shift * f},${height}) scale(${size} ${size * (1 - 0.92 * settle)}) rotate(${spin * 57.2958}) translate(${-x},${-y})`,
       )
     } else {
       node.removeAttribute('display')

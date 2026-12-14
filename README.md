@@ -157,6 +157,12 @@ Mesh exports preserve shape and vertex color. The final look also depends on the
 
 Open **Physics**, choose **Breeze**, **Gusts** or **Storm**, and drag the compass to change the wind direction. Adjust wind speed, gust strength, flexibility and leaf flutter independently. **Test bend** applies an impulse to preview force and damping without dropping foliage.
 
+**Steady wind load** bends the plant downwind between gusts. Turn on **Wind** and raise the load to see the distance and direction the top moves from its resting position. Halving **Wind strength** reduces that steady offset to a quarter. The roots stay anchored. **Wind shear** and **Wind veer** change how the push builds up along the stem.
+
+![Two silver birches in the same gusts with steady wind load at 0% and 100%](docs/gallery/birch-windload.gif)
+
+The [Silver Birch example](Examples/wind-load.json) puts the bend into the base mesh, so the wind loop needs no extra morph targets. Run `node tools/cli.mjs generate --input Examples/wind-load.json` to create the loop, SVG and isometric views. Add `--animation static --windon true --out generated/windswept` for a still 3D model. Switching Wind off restores the original shape. Earlier projects start at 0% load.
+
 Raise **Wind shear** to shelter the lower branches. At 100%, leaves halfway up the plant feel half the wind speed, while the top stays fully exposed. Wind also carries fallen leaves a shorter distance as they descend into calmer air. The default of 0% keeps earlier projects unchanged.
 
 **Wind veer** changes direction with height. The green compass arrow shows the wind at the ground and the amber arrow shows it at the canopy. With a ground heading of **0°** and **+90°** of veer, the wind turns from +X to +Z. Wind shear moves more of that turn toward the top. Leaves drift through each layer on their way down. A shake still pushes the trunk along the ground heading.

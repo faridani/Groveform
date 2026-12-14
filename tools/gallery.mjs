@@ -497,6 +497,14 @@ try {
     )
     number = 0
   }
+  await windComparison('birch', 'windload', 'Steady wind load', '%', 100, {
+    seed: 4281,
+    direction: 340,
+    gusts: 32,
+    flexibility: 140,
+    inertia: 36,
+    flutter: 58,
+  })
   await windComparison('bottlebrush', 'inertia', 'Branch inertia', '%', 85, {
     seed: 4281,
     gusts: 90,
