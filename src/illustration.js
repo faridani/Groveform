@@ -8,7 +8,7 @@ import { floweringHeart, drawHeart } from './hearts.js'
 import { drawBrush } from './bottlebrush.js'
 import { drawLemon } from './lemon.js'
 import { leafTint, showBloom, growthStage, variegation, creamTint } from './condition.js'
-import { flight, windExposure, windTwist } from './physics.js'
+import { flight, windExposure, windHeading, windTwist } from './physics.js'
 import { rng, leafAmount, byID } from './catalog.js'
 
 const q = (n) => Math.round(n * 1000)
@@ -19,7 +19,7 @@ const path = (d, c) => '<path d="' + d + '" fill="' + c + '"/>'
 // Reproject each stem from the original samples, so a branch and its
 // parent still meet even when they are at different depths in the drawing.
 function stemPaths({ points, radius, end }, turn) {
-  if (turn) points = points.map((pt) => ({ x: pt.x + pt.z * turn(pt.y), y: pt.y }))
+  if (turn) points = points.map((pt) => ({ x: pt.x + turn(pt), y: pt.y }))
   const left = [],
     right = []
   for (let k = 0; k < points.length; k++) {
@@ -399,7 +399,18 @@ export function animateSVG(element, m, s, rig) {
       0.72 * s.gusts * s.gust.gain * Math.sin(2 * a - s.gust.lag))
   const crown = element.querySelector('#crown')
   if (!crown) return
-  const turn = breeze.value && s.torsion ? (h) => windTwist(s, h, breeze.value, a) : null
+  // Keep the original skew for uniform wind. Project the change in
+  // heading at each joint before applying the shared skew to the tree.
+  const angle = (dx) => (dx * (sway * 3.15)) / (1 + s.shear) + s.dx * impact.value * 57
+  const push = angle(s.dx)
+  const shift = (push * Math.PI) / 180
+  function project(pt) {
+    const twist = pt.z * windTwist(s, pt.y, breeze.value, a)
+    if (!s.veer) return twist
+    const local = (angle(Math.cos(windHeading(s, pt.y))) * Math.PI) / 180
+    return twist + pt.y * (Math.tan(local) - Math.tan(shift))
+  }
+  const turn = breeze.value && (s.torsion || s.veer) ? project : null
   if (rig && (turn || rig.twisted)) {
     rig.paths ??= element.querySelector('#stems').children
     let i = 0
@@ -407,10 +418,6 @@ export function animateSVG(element, m, s, rig) {
       for (const d of stemPaths(limb, turn)) rig.paths[i++].setAttribute('d', d)
     rig.twisted = !!turn
   }
-  // A single skew keeps the drawn stems connected. Weight the wind load
-  // by its lever arm over the stem, then sample flutter at each leaf.
-  const push = s.dx * ((sway * 3.15) / (1 + s.shear) + impact.value * 57)
-  const shift = (push * Math.PI) / 180
   crown.setAttribute('transform', 'skewX(' + -push + ')')
   crown.style.filter = decay.value
     ? 'sepia(' + decay.value + ') brightness(' + (1 - 0.32 * decay.value) + ')'
@@ -442,15 +449,15 @@ export function animateSVG(element, m, s, rig) {
       node.removeAttribute('display')
       const ripple =
         breeze.value * windExposure(s, -Number(y) / 1000) * s.flutter * 7 * Math.sin(a * 6 + rank * 81)
-      let offset = ripple * s.dx
+      let offset = ripple * (s.veer ? Math.cos(windHeading(s, -Number(y) / 1000)) : s.dx)
       let shear = 0
       const joint = turn && rig?.layers[node.dataset.j]
       if (joint) {
         const { base, tip } = joint
-        const delta = base.z * turn(base.y)
+        const delta = turn(base)
         // Slide tall blades at the tip while leaving their base on its stem.
         if (tip && Math.abs(tip.y - base.y) > 0.02) {
-          shear = (delta - tip.z * turn(tip.y)) / (tip.y - base.y)
+          shear = (delta - turn(tip)) / (tip.y - base.y)
         }
         offset += 1000 * (delta + shear * base.y)
       }

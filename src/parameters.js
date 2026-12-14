@@ -120,6 +120,15 @@ export const windParameters = {
     '°',
     '0° blows along +X. Turn toward +Z at 90° and reverse at 180°.',
   ],
+  veer: [
+    -180,
+    180,
+    1,
+    0,
+    'Wind veer',
+    '°',
+    'Turn the wind from the ground heading to a different heading at the canopy. Positive angles turn from +X toward +Z. Wind shear concentrates the turn near the top.',
+  ],
   gusts: [0, 100, 1, 36, 'Gust strength', '%', 'Layer faster gusts over the main sway.'],
   shear: [
     0,

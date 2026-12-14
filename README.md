@@ -122,6 +122,12 @@ Open **Physics**, choose **Breeze**, **Gusts** or **Storm**, and drag the compas
 
 Raise **Wind shear** to shelter the lower branches. At 100%, leaves halfway up the plant feel half the wind speed, while the top stays fully exposed. Wind also carries fallen leaves a shorter distance as they descend into calmer air. The default of 0% keeps earlier projects unchanged.
 
+**Wind veer** changes direction with height. The green compass arrow shows the wind at the ground and the amber arrow shows it at the canopy. With a ground heading of **0°** and **+90°** of veer, the wind turns from +X to +Z. Wind shear moves more of that turn toward the top. Leaves drift through each layer on their way down. A shake still pushes the trunk along the ground heading.
+
+![Two stands of giant bamboo in the same wind, with a constant heading on the left and 165 degrees of veer on the right](docs/gallery/bamboo-veer.gif)
+
+Run `node tools/cli.mjs generate --input Examples/veer.json` for the [bamboo wind loop](Examples/veer.json). For a second export showing where the leaves land, append `--animation shake --windon true --litter true --out generated/veer-shake`.
+
 Increase **Wind torsion** to twist branches around the vertical axis as the plant sways. The upper canopy responds later and wide branches travel farther. Stiffer stems and sheltered foliage twist less. The 2D preview uses the depth of each branch, while the 2.5D and 3D previews and exported wind clips use the same motion on the mesh. At 0% earlier wind loops stay unchanged. Try the [spring wisteria example](Examples/torsion.json) with `node tools/cli.mjs generate --input Examples/torsion.json`.
 
 Raise **Branch inertia** to make a heavy canopy follow the wind with a delay. A damped spring model softens quick gusts more than the main sway. The readout shows the delay in seconds and the percentage of the original sway amplitude that remains. Faster wind and more flexible stems increase the effect. Leaf flutter stays independent. Set inertia to 0% to restore the original motion.

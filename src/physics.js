@@ -34,6 +34,7 @@ export function motionSettings(p, meters = p.height) {
     gusts: p.gusts / 100,
     shear: (p.shear ?? 0) / 100,
     direction: theta,
+    veer: ((p.veer ?? 0) * Math.PI) / 180,
     // Saturate the small-angle response even for thin, heavily flexing stems.
     torsion: (0.2 * ((p.torsion ?? 0) / 100) * flex) / (0.7 + flex),
     inverseHeight: meters / p.height,
@@ -57,6 +58,12 @@ export function motionSettings(p, meters = p.height) {
 // Zero shear keeps existing projects and their motion clips unchanged.
 export function windExposure(s, height) {
   return s.shear ? clamp(height * s.inverseHeight) ** s.shear : 1
+}
+
+// Turn per metre is proportional to the local wind speed. Integrating the
+// power profile gives level^(1+shear), reaching the full turn at the top.
+export function windHeading(s, height, exposure = windExposure(s, height)) {
+  return s.direction + s.veer * clamp(height * s.inverseHeight) * exposure
 }
 
 // Integrate wind exposure along the descent. Sampling only the current
@@ -144,10 +151,23 @@ export function flight(s, rank, cy, t) {
   const fraction = clamp(fallDistance(s.gravity, k, elapsed, s.updraft) / distance)
   const f = fraction
   const air = 0.4 + 1.2 * s.drag
-  const gust = s.drift * air * driftTravel(s, cy, f) * (0.1 + 0.15 * rank)
+  const travelInAir = driftTravel(s, cy, f)
+  let gust = s.drift * air * travelInAir * (0.1 + 0.15 * rank)
+  let dx = s.dx,
+    dz = s.dz
+  if (s.veer && gust) {
+    // Integrate the rotating wind vector from release to the present height.
+    // Over a swept angle of 2a the mean vector points at the middle of
+    // the arc and has length sin(a)/a. This also handles a full reversal.
+    const halfTurn = 0.5 * s.veer * clamp(cy * s.inverseHeight) * (1 + s.shear) * travelInAir
+    const mid = windHeading(s, cy) - halfTurn
+    if (halfTurn) gust *= Math.sin(halfTurn) / halfTurn
+    dx = Math.cos(mid)
+    dz = Math.sin(mid)
+  }
   const swirl = 0.028 * air * Math.sin(15 * f) * Math.sin(Math.PI * f)
-  const offsetX = f * 0.13 * Math.sin(29 * rank) * air + gust * s.dx + swirl
-  const offsetZ = f * 0.12 * Math.cos(88 * rank) * air + gust * s.dz - swirl * 0.72
+  const offsetX = f * 0.13 * Math.sin(29 * rank) * air + gust * dx + swirl
+  const offsetZ = f * 0.12 * Math.cos(88 * rank) * air + gust * dz - swirl * 0.72
   const spin = f * (4 + 9 * s.drag + rank * 11)
   let hop = 0,
     travel = 1
@@ -187,18 +207,26 @@ export function writeFallPose(out, i, s, fall, j, x, y, z, t, delta = true) {
 
 // Torsion grows with distance up the stem. A travelling wave reaches the
 // upper limbs later, with twice the phase lag for the faster gust harmonic.
-function twistMode(s, level, gust, wave) {
+function twistMode(s, level, heading, gust, wave) {
   const lag = 1.1 * level
-  return gust ? 0.35 * s.gusts * wave(s.direction - 2 * lag - 0.3) : wave(s.direction - lag)
+  return gust ? 0.35 * s.gusts * wave(heading - 2 * lag - 0.3) : wave(heading - lag)
 }
 export function windTwist(s, height, breeze, clock) {
   if (!breeze || !s.torsion) return 0
   const level = clamp(height * s.inverseHeight)
-  const load = s.torsion * breeze * level * windExposure(s, height) ** 2
+  const exposure = windExposure(s, height)
+  const heading = windHeading(s, height, exposure)
+  const load = s.torsion * breeze * level * exposure ** 2
   return (
     load *
-    (twistMode(s, level, false, (phase) => s.sway.gain * Math.sin(clock + phase - s.sway.lag)) +
-      twistMode(s, level, true, (phase) => s.gust.gain * Math.sin(2 * clock + phase - s.gust.lag)))
+    (twistMode(s, level, heading, false, (phase) => s.sway.gain * Math.sin(clock + phase - s.sway.lag)) +
+      twistMode(
+        s,
+        level,
+        heading,
+        true,
+        (phase) => s.gust.gain * Math.sin(2 * clock + phase - s.gust.lag),
+      ))
   )
 }
 
@@ -207,6 +235,9 @@ export function windTwist(s, height, breeze, clock) {
 export function windMode(out, i, s, mode, x, y, z, tip, rank) {
   const h = Math.max(y, 0)
   const exposure = windExposure(s, h)
+  const heading = windHeading(s, h, exposure)
+  const dx = s.veer ? Math.cos(heading) : s.dx
+  const dz = s.veer ? Math.sin(heading) : s.dz
   // Branch load follows dynamic pressure, flutter follows local air speed.
   const h2 = h * h * s.wind * exposure * exposure
   const cos = mode % 2 === 1
@@ -230,11 +261,11 @@ export function windMode(out, i, s, mode, x, y, z, tip, rank) {
   let twist = 0
   if (s.torsion && mode < 4) {
     const level = clamp(h * s.inverseHeight)
-    twist = s.torsion * s.wind * level * exposure ** 2 * twistMode(s, level, mode >= 2, wave)
+    twist = s.torsion * s.wind * level * exposure ** 2 * twistMode(s, level, heading, mode >= 2, wave)
   }
-  out[i] = s.dx * along - s.dz * cross + z * twist
+  out[i] = dx * along - dz * cross + z * twist
   out[i + 1] = up
-  out[i + 2] = s.dz * along + s.dx * cross - x * twist
+  out[i + 2] = dz * along + dx * cross - x * twist
 }
 export function windWeight(s, mode, t) {
   const phase = ((t * tau) / s.period) * (mode < 2 ? 1 : mode < 4 ? 2 : 6)

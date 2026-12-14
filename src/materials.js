@@ -209,6 +209,7 @@ export function motionUniforms() {
     breeze: { value: 0 },
     windAxis: { value: new T.Vector4(1, 0, 1, 0.36) },
     windProfile: { value: new T.Vector4(0, 1, 0, 0) },
+    windVeer: { value: 0 },
     windResponse: { value: new T.Vector4(1, 0, 1, 0) },
     flightParams: { value: new T.Vector4(9.81, 0.5, 5, 1) },
     updraft: { value: 0 },
@@ -250,18 +251,19 @@ export function addMotion(mesh, uniforms, leaf, style) {
     float phaseB=-4.*position.x-.85*stemHeight;
     float level=clamp(stemHeight*windProfile.y,0.,1.);
     float localSpeed=windProfile.x>0.?pow(level,windProfile.x):1.;
+    float heading=windProfile.w+windVeer*level*localSpeed;
+    vec2 flow=windVeer==0.?windAxis.xy:vec2(cos(heading),sin(heading));
     float flex=stemHeight*stemHeight*breeze*windAxis.z*localSpeed*localSpeed;
     float sway=tt-windResponse.y;
     float gust=2.*tt-windResponse.w;
-    float along=flex*(.055*windResponse.x*sin(sway+phaseA)+.04*windAxis.w*windResponse.z*sin(gust+phaseB))
-      +impact*stemHeight*stemHeight;
+    float along=flex*(.055*windResponse.x*sin(sway+phaseA)+.04*windAxis.w*windResponse.z*sin(gust+phaseB));
     float crossSway=flex*.016*windResponse.x*sin(sway+phaseB);
-    vec2 orthogonal=vec2(-windAxis.y,windAxis.x);
-    transformed.xz+=windAxis.xy*along+orthogonal*crossSway;
+    vec2 orthogonal=vec2(-flow.y,flow.x);
+    transformed.xz+=flow*along+orthogonal*crossSway+windAxis.xy*impact*stemHeight*stemHeight;
     if(windProfile.z>0.){
       float lag=1.1*level;
       float twist=windProfile.z*breeze*level*localSpeed*localSpeed*
-        (windResponse.x*sin(sway-lag+windProfile.w)+.35*windAxis.w*windResponse.z*sin(gust-2.*lag+windProfile.w-.3));
+        (windResponse.x*sin(sway-lag+heading)+.35*windAxis.w*windResponse.z*sin(gust-2.*lag+heading-.3));
       transformed.xz+=vec2(position.z,-position.x)*twist;
     }
     ${
@@ -285,16 +287,21 @@ export function addMotion(mesh, uniforms, leaf, style) {
         }else if(f>0.){
           vec3 rel=position-fall.xyz;
           float air=.4+1.2*flightParams.y;
-          float travel=f;
-          if(windProfile.x>0.){
-            float power=1.+windProfile.x;
-            float startSpeed=pow(clamp(fall.y*windProfile.y,0.,1.),windProfile.x);
-            travel=startSpeed*(1.-pow(1.-f,power))/power;
-          }
+          float startLevel=clamp(fall.y*windProfile.y,0.,1.);
+          float power=1.+windProfile.x;
+          float startSpeed=windProfile.x>0.?pow(startLevel,windProfile.x):1.;
+          float travel=windProfile.x>0.?startSpeed*(1.-pow(1.-f,power))/power:f;
           float drift=breeze*air*travel*(.1+.15*fall.w);
+          vec2 driftAxis=windAxis.xy;
+          if(windVeer!=0.&&drift!=0.){
+            float halfTurn=.5*windVeer*startLevel*power*travel;
+            float mid=windProfile.w+windVeer*startLevel*startSpeed-halfTurn;
+            if(abs(halfTurn)>.0001) drift*=sin(halfTurn)/halfTurn;
+            driftAxis=vec2(cos(mid),sin(mid));
+          }
           float swirl=.028*air*sin(15.*f)*sin(3.14159265*f);
           vec2 shift=f*air*vec2(.13*sin(29.*fall.w),.12*cos(88.*fall.w))
-            +drift*windAxis.xy+vec2(swirl,-.72*swirl);
+            +drift*driftAxis+vec2(swirl,-.72*swirl);
           float hop=0.;
           if(f>=1.&&(groundSlide>0.||groundBounce>0.)){
             float height=max(.0001,fall.y*flightParams.z);
@@ -337,7 +344,7 @@ export function addMotion(mesh, uniforms, leaf, style) {
   function hook(shader, depth = false) {
     Object.assign(shader.uniforms, uniforms)
     shader.vertexShader =
-      'uniform float clock,breeze,lifetime,previousLoss,loss,impact,keepLitter,groundSlide,groundBounce; uniform vec4 windProfile,windResponse,windAxis,flightParams;\n' +
+      'uniform float clock,breeze,windVeer,lifetime,previousLoss,loss,impact,keepLitter,groundSlide,groundBounce; uniform vec4 windProfile,windResponse,windAxis,flightParams;\n' +
       (leaf ? 'attribute vec4 fall;\n' + risingAir : '') +
       shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + displacement)
     if (!depth) {

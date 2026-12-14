@@ -315,6 +315,12 @@ function syncPhysics() {
     $('quick-n-' + key).value = p[key]
   }
   $('compass').style.setProperty('--heading', p.direction + 'deg')
+  const canopy = (p.direction + p.veer + 360) % 360
+  $('compass').style.setProperty('--canopy', canopy + 'deg')
+  $('compass').classList.toggle('veering', !!p.veer)
+  $('veerInfo').hidden = !p.veer
+  $('baseHeading').textContent = 'Ground ' + (p.direction % 360) + '°'
+  $('topHeading').textContent = 'Canopy ' + canopy + '°'
   pressed($('physicsWind'), p.windOn)
   $('windState').textContent = p.windOn ? 'On' : 'Off'
   const info = $('inertiaInfo')
@@ -498,9 +504,11 @@ function setup() {
   writeFields(['fullness', 'size', 'droop', 'variation', 'variegation'], 'foliage')
   writeFields(['direction'], 'heading')
   writeFields(
-    ['wind', 'speed', 'gusts', 'shear', 'torsion', 'flexibility', 'inertia', 'flutter'],
+    ['veer', 'wind', 'speed', 'gusts', 'shear', 'torsion', 'flexibility', 'inertia', 'flutter'],
     'windFields',
   )
+  for (const id of ['veer', 'n-veer', 'direction', 'n-direction'])
+    $(id).setAttribute('aria-describedby', 'veerInfo')
   $('inertia').parentElement.insertAdjacentHTML(
     'afterend',
     '<p class="note" id="inertiaInfo" hidden></p>',

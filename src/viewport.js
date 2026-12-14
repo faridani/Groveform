@@ -288,6 +288,7 @@ export class Viewport {
     this.settings = settings
     m.windAxis.value.set(settings.dx, settings.dz, settings.flex, settings.gusts)
     m.windProfile.value.set(settings.shear, settings.inverseHeight, settings.torsion, settings.direction)
+    m.windVeer.value = settings.veer
     m.windResponse.value.set(
       settings.sway.gain,
       settings.sway.lag,

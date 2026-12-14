@@ -255,43 +255,50 @@ try {
   }
   comparison('ginkgo-updraft', 648)
 
-  // Two synchronized four-second loops isolate the spring response.
-  for (const inertia of [0, 85]) {
-    const title = 'Branch inertia ' + inertia + '%'
-    await plant({
-      id: 'bottlebrush',
-      options: {
-        seed: 4281,
-        windOn: true,
-        wind: 100,
-        gusts: 90,
-        torsion: 42,
-        flutter: 47,
-        flexibility: 168,
-        inertia,
-      },
-      zoom: 1.06,
-      labels: [title],
-      active: title,
-    })
-    for (let i = 0; i < 50; i++) {
-      await capture()
-      await advance()
+  // Render two synchronized four-second loops, varying only one control.
+  async function windComparison(id, key, label, unit, value, options) {
+    for (const amount of [0, value]) {
+      const title = label + ' ' + amount + unit
+      await plant({
+        id,
+        options: { windOn: true, wind: 100, ...options, [key]: amount },
+        zoom: 1.06,
+        labels: [title],
+        active: title,
+      })
+      for (let i = 0; i < 50; i++) {
+        await capture()
+        await advance()
+      }
     }
+    encode(
+      id + '-' + key,
+      [0, 50].flatMap((start) => [
+        '-framerate',
+        '25/2',
+        '-start_number',
+        String(start),
+        '-i',
+        join(frames, '%d.png'),
+      ]),
+      '[0:v][1:v]hstack=inputs=2,trim=end_frame=50,scale=624:432:flags=lanczos,' + palette,
+    )
+    number = 0
   }
-  encode(
-    'bottlebrush-inertia',
-    [0, 50].flatMap((start) => [
-      '-framerate',
-      '25/2',
-      '-start_number',
-      String(start),
-      '-i',
-      join(frames, '%d.png'),
-    ]),
-    '[0:v][1:v]hstack=inputs=2,trim=end_frame=50,scale=624:432:flags=lanczos,' + palette,
-  )
-  number = 0
+  await windComparison('bottlebrush', 'inertia', 'Branch inertia', '%', 85, {
+    seed: 4281,
+    gusts: 90,
+    torsion: 42,
+    flutter: 47,
+    flexibility: 168,
+  })
+  await windComparison('bamboo', 'veer', 'Wind veer', '°', 165, {
+    seed: 872,
+    branches: 6,
+    gusts: 24,
+    flutter: 60,
+    flexibility: 188,
+  })
 
   const healthLabels = ['Healthy', 'Semi-healthy', 'Sick']
   for (const health of healthLabels) {

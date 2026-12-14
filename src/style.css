@@ -766,6 +766,25 @@ aside .panelTitle {
   border-radius: 1px;
   transform: rotate(45deg);
 }
+#compass.veering::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: calc(50% - 5px);
+  width: 25px;
+  height: 10px;
+  transform-origin: 0 50%;
+  transform: rotate(var(--canopy));
+  background: #aa550f;
+  clip-path: polygon(14% 40%, 67% 40%, 67% 0, 100% 50%, 67% 100%, 67% 60%, 14% 60%);
+  pointer-events: none;
+}
+#baseHeading {
+  color: var(--green);
+}
+#topHeading {
+  color: #994a0c;
+}
 #motionMenu .secondary {
   margin-top: 13px;
   width: 100%;

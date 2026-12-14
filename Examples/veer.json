@@ -1,0 +1,14 @@
+{
+  "species": "bamboo",
+  "seed": 872,
+  "branches": 6,
+  "animation": "wind",
+  "wind": 100,
+  "veer": 165,
+  "gusts": 24,
+  "flutter": 60,
+  "flexibility": 188,
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}

@@ -40,6 +40,11 @@ export const properties = {
   detail: choices('viewport', 'high'),
   target: choices('both', 'unity', 'unreal'),
   animation: choices('static', 'wind', 'shake', 'die'),
+  windon: {
+    type: 'boolean',
+    description:
+      'Enable horizontal wind drift for shedding clips and settled litter. Wind loops always enable wind.',
+  },
   count: { type: 'integer', minimum: 1, maximum: limits.seed[1] },
   out: { type: 'string', minLength: 1 },
 }
@@ -165,6 +170,7 @@ export function plan(input = {}, flags = {}) {
   if ('plant' in input) {
     if (input.version !== 1 || !input.plant?.id) throw Error('Invalid Groveform project')
     const p = input.plant
+    if ('windOn' in p) opts.windon = validate('windon', p.windOn)
     opts.species = validate('species', p.id)
     for (const key of [
       ...Object.keys(limits),
@@ -205,6 +211,7 @@ export function plan(input = {}, flags = {}) {
     vector,
     sprites,
     framesize,
+    windon,
     ...params
   } = opts
   const base = defaults(
@@ -216,7 +223,7 @@ export function plan(input = {}, flags = {}) {
     ...params,
     style: modelStyles.find((name) => slug(name) === style),
     health: healthStates.find((name) => slug(name) === params.health),
-    windOn: animation === 'wind',
+    windOn: animation === 'wind' || windon === true,
   })
   if (p.dead) p.loss = 1
   if (p.seed + count - 1 > limits.seed[1]) throw Error('The last seed would be above ' + limits.seed[1])
