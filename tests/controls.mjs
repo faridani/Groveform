@@ -116,6 +116,7 @@ try {
   assert(await page.locator('#groundFields').isHidden())
   await click('#litter')
   await num('slide', 92)
+  await num('bounce', 78)
   const unshaken = await state()
   await click('#bendTest')
   await step()
@@ -133,6 +134,7 @@ try {
   assert.equal(before.gravity, 1.4)
   assert.equal(before.litter, true)
   assert.equal(before.slide, 92)
+  assert.equal(before.bounce, 78)
   const save = page.waitForEvent('download')
   await click('#save')
   const path = dir + '/tuned.grove.json'
@@ -143,6 +145,7 @@ try {
   await page.waitForFunction(() => document.querySelector('#litter').checked)
   assert.deepEqual(await state(), before)
   assert.equal(await page.locator('#n-taper').inputValue(), '-82')
+  assert.equal(await page.locator('#n-bounce').inputValue(), '78')
   await click('#physicsWind')
   await click('#plantTab')
   await click('[data-health="Healthy"]')

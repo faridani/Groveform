@@ -33,6 +33,7 @@ export function motionSettings(p, meters = p.height) {
     drift: p.windOn ? p.wind / 100 : 0,
     litter: p.litter,
     slide: retainedSpeed(p),
+    bounce: restitution(p),
   }
 }
 // Wind speed follows a power profile relative to the measured canopy top.
@@ -65,24 +66,39 @@ export function dropTime(height, g, k) {
   if (!k) return Math.sqrt((2 * h) / g)
   return Math.acosh(Math.exp(k * h)) / Math.sqrt(g * k)
 }
+// Impact speed under quadratic drag follows v² = g(1-exp(-2kh))/k.
+// After contact, integrate a single short ballistic rebound. Even at the
+// highest setting, at least three quarters of the normal energy is lost.
+const restitution = (p) => (p.litter ? (p.bounce ?? 0) / 200 : 0)
+function hopDuration(height, gravity, k, coefficient) {
+  if (!coefficient) return 0
+  const distance = k ? -Math.expm1(-2 * k * height) / k : 2 * height
+  return 2 * coefficient * Math.sqrt(distance / gravity)
+}
+
 export function clipDuration(p, clip) {
   if (clip === 'wind') return secondsPerLoop(p)
   if (!['shake', 'die'].includes(clip)) return 0
   const fall = dropTime(p.height, 9.81 * p.gravity, p.drag / 100)
-  // Allow the last release, the longest possible skid and a short hold.
-  return Math.max(3.4, Math.ceil((fall + 0.97 + retainedSpeed(p)) * 30) / 30)
+  // Highest drag bounds the fall, lowest drag bounds the rebound.
+  const hop = hopDuration(p.height, 9.81 * p.gravity, (0.52 * p.drag) / 100, restitution(p))
+  return Math.max(3.4, Math.ceil((fall + hop + 0.97 + retainedSpeed(p)) * 30) / 30)
 }
 
-// Estimate lateral speed from net air travel, ignoring the last flutter.
-// Braking under kinetic friction gives x = v*t - a*t²/2. Cap the stopping
-// time at one second and the distance at half the original displacement.
-function groundTravel(s, elapsed, height, drag, offsetX, offsetZ) {
+// Retained lateral speed carries the leaf through the hop. Ground
+// friction starts at the second contact and brakes the remaining slide.
+function groundMotion(s, elapsed, height, drag, offsetX, offsetZ) {
   const contact = dropTime(height, s.gravity, drag)
+  const since = Math.max(0, elapsed - contact)
+  const duration = hopDuration(height, s.gravity, drag, s.bounce)
+  const airTime = Math.min(duration, since)
+  const hop = (0.5 * s.gravity * airTime * (duration - airTime)) / s.meters
   const speed = (s.slide * Math.hypot(offsetX, offsetZ) * s.meters) / contact
   const stop = Math.min(s.slide, contact, speed / (0.08 * s.gravity))
-  if (!stop) return 1
-  const time = Math.min(stop, Math.max(0, elapsed - contact))
-  return 1 + (s.slide * time * (1 - (0.5 * time) / stop)) / contact
+  const time = Math.min(stop, since - airTime)
+  const glide = stop ? time * (1 - (0.5 * time) / stop) : 0
+  const travel = 1 + (s.slide * (airTime + glide)) / contact
+  return { hop, travel }
 }
 export function flight(s, rank, cy, t) {
   const elapsed = Math.max(0, t - 0.66 * rank)
@@ -96,9 +112,16 @@ export function flight(s, rank, cy, t) {
   const offsetX = f * 0.13 * Math.sin(29 * rank) * air + gust * s.dx + swirl
   const offsetZ = f * 0.12 * Math.cos(88 * rank) * air + gust * s.dz - swirl * 0.72
   const spin = f * (4 + 9 * s.drag + rank * 11)
-  const settle = smooth((f - 0.83) / 0.17)
-  const travel = s.slide && f === 1 ? groundTravel(s, elapsed, distance, k, offsetX, offsetZ) : 1
-  return { fraction, offsetX: offsetX * travel, offsetZ: offsetZ * travel, spin, settle }
+  let hop = 0,
+    travel = 1
+  if (f === 1 && (s.bounce || s.slide)) {
+    const ground = groundMotion(s, elapsed, distance, k, offsetX, offsetZ)
+    hop = ground.hop
+    travel = ground.travel
+  }
+  // Flatten at each contact and open slightly during the rebound.
+  const settle = smooth((f - 0.83) / 0.17) * (1 - clamp((hop * s.meters) / distance))
+  return { fraction, offsetX: offsetX * travel, offsetZ: offsetZ * travel, spin, settle, hop }
 }
 
 // Write either a position or a morph offset. All vertices of a single leaf
@@ -108,7 +131,7 @@ export function writeFallPose(out, i, s, fall, j, x, y, z, t, delta = true) {
     cx = fall.getX(j),
     cy = fall.getY(j),
     cz = fall.getZ(j)
-  const { fraction: f, offsetX, offsetZ, spin, settle } = flight(s, rank, cy, t)
+  const { fraction: f, offsetX, offsetZ, spin, settle, hop } = flight(s, rank, cy, t)
   const a = Math.cos(spin),
     b = Math.sin(spin)
   const u = (x - cx) * a - (y - cy) * b
@@ -120,7 +143,7 @@ export function writeFallPose(out, i, s, fall, j, x, y, z, t, delta = true) {
   const scale = s.litter ? 1 - 0.34 * settle : 1 - settle
   const restY = (0.0007 + rank * 0.0017) * settle
   out[i] = cx + offsetX + u * scale - (delta ? x : 0)
-  out[i + 1] = Math.max(restY, cy * (1 - f) + (v * ct - w * st) * (1 - settle)) - (delta ? y : 0)
+  out[i + 1] = Math.max(restY, cy * (1 - f) + hop + (v * ct - w * st) * (1 - settle)) - (delta ? y : 0)
   out[i + 2] =
     cz + offsetZ + ((v * st + w * ct) * (1 - settle) + (w + 0.42 * v) * settle) * scale - (delta ? z : 0)
 }

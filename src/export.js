@@ -95,8 +95,8 @@ export function motionTracks(mesh, p, clip, meters = p.height) {
     }
     if (fall) {
       const limit = clip === 'die' ? 1 : Math.min(1, p.loss + p.shed / 100)
-      // Capture both the airborne motion and the shorter skid after landing.
-      const count = s.slide ? 15 : Math.min(15, Math.max(9, Math.ceil(duration * 2.7)))
+      // Capture the airborne motion, rebound and skid after landing.
+      const count = s.slide || s.bounce ? 15 : Math.min(15, Math.max(9, Math.ceil(duration * 2.7)))
       const step = duration / count
       for (let k = 1; k <= count; k++) {
         add(

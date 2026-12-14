@@ -329,6 +329,7 @@ export function animateSVG(element, m, s) {
       const old = rank < previousLoss.value
       const {
         fraction: f,
+        hop,
         offsetX,
         settle,
         spin,
@@ -339,7 +340,7 @@ export function animateSVG(element, m, s) {
       }
       node.removeAttribute('display')
       const size = 1 - settle * (s.litter ? 0.5 : 1)
-      const height = Number(y) * (1 - f)
+      const height = Number(y) * (1 - f) - 1000 * hop
       node.setAttribute(
         'transform',
         `translate(${Number(x) + offsetX * 1000 + height * shift * f},${height}) scale(${size} ${size * (1 - 0.92 * settle)}) rotate(${spin * 57.2958}) translate(${-x},${-y})`,

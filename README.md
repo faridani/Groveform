@@ -94,7 +94,9 @@ Raise **Wind shear** to shelter the lower branches. At 100%, leaves halfway up t
 
 **Leaves per shake** controls how much falls. **Shake force** controls the initial displacement. The stem settles like a damped spring. Leaf descent uses gravity, plant height and quadratic air resistance. Enable **Keep fallen leaves** to leave a layer on the ground. The floor is flat, and leaves do not collide with other leaves or branches. For a looping clip choose Wind. For one-shot clips start from a live canopy and select Shake or Die in Export.
 
-With **Keep fallen leaves** on, raise **Ground slide** to let leaves glide along the floor after landing. At 0% they stop on contact. Higher values preserve more of their sideways speed before friction brings them to rest. Set this before exporting a Shake or Die clip to include the slide and the final resting positions.
+Enable **Keep fallen leaves** and raise **Ground bounce** for a single rebound after Shake or Die. Higher drops produce faster impacts, while air resistance limits the rebound. At 100%, a leaf springs upward at half its impact speed. Set it to 0% for a soft landing. The editor calculates each impact continuously. GLB and FBX clips sample 15 falling poses when bounce is enabled, so very short rebounds can be less visible in an exported clip.
+
+Raise **Ground slide** to let leaves glide along the floor after landing. At 0% they stop moving sideways on contact. Higher values preserve more of their sideways speed through the bounce before friction brings them to rest. Set this before exporting a Shake or Die clip to include the slide and the final resting positions.
 
 ## Choose an export
 

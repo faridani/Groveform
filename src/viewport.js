@@ -286,6 +286,7 @@ export class Viewport {
     m.flightParams.value.set(settings.gravity, settings.drag, settings.meters, settings.flutter)
     m.keepLitter.value = p.litter ? 1 : 0
     m.groundSlide.value = settings.slide
+    m.groundBounce.value = settings.bounce
     this.duration = this.effect === 'bend' ? 3.4 : clipDuration(p, this.effect)
     this.dirty = true
   }

@@ -138,6 +138,15 @@ export const fallParameters = {
   ],
 }
 export const groundParameters = {
+  bounce: [
+    0,
+    100,
+    1,
+    0,
+    'Ground bounce',
+    '%',
+    'Let fallen leaves rebound once. At 100% they retain half their downward speed on impact.',
+  ],
   slide: [
     0,
     100,
