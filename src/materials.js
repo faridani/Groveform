@@ -104,7 +104,41 @@ function leafMap(id, relief = false) {
     stroke(0, 0, length, 0, needle ? 0.008 : 0.005, relief ? '#7496e0' : '#fffbdab3')
     ctx.restore()
   }
-  if (id === 'dandelion') {
+  if (id === 'holly') {
+    // The mesh carries the spines. Keep the waxy skin opaque, with
+    // a clear strip on the left for the glossy fruit and white petals.
+    ctx.fillStyle = relief ? '#8080ff' : '#f6faed'
+    ctx.fillRect(0, 0, 1, 1)
+    for (const sign of [-1, 1]) {
+      for (let j = 0; j < 6; j++) {
+        const t = 0.92 - j * 0.125
+        const width = 0.4 * Math.sin(t * Math.PI) ** 0.5
+        for (let k = 0; k < 5; k++) {
+          const u = k / 5,
+            v = (k + 1) / 5
+          const y = (f) => t - 0.12 * f - 0.14 * f * f
+          stroke(
+            0.5 + sign * width * u,
+            y(u),
+            0.5 + sign * width * v,
+            y(v),
+            0.006,
+            relief ? '#758ce9' : '#abbf7959',
+          )
+          stroke(
+            0.5 + sign * width * u,
+            y(u) - 0.006,
+            0.5 + sign * width * v,
+            y(v) - 0.006,
+            0.004,
+            relief ? '#8e70f6' : '#ffffff83',
+          )
+        }
+      }
+    }
+    stroke(0.5, 1, 0.5, 0, 0.022, relief ? '#8797fa' : '#e8eebc')
+    stroke(0.515, 1, 0.515, 0, 0.009, relief ? '#8169ee' : '#94a268')
+  } else if (id === 'dandelion') {
     // The lobes are cut into the mesh. Preserve the thin seed hairs
     // on this same sheet by keeping the entire surface opaque.
     ctx.fillStyle = relief ? '#8080ff' : '#f5f9ea'
@@ -244,6 +278,7 @@ export function plantMaterial(p, leaves, poly = false) {
     normalScale: new T.Vector2().setScalar(leaves ? 0.5 : surface === 'pale' ? 0.19 : 0.83),
     alphaTest: leaves && !poly ? 0.36 : 0,
   })
+  if (texture === 'holly' && leaves && !poly) material.roughness = 0.38
   if (p.style === 'Wirework') material.roughness = 0.28
   if (p.style === 'Origami') material.roughness = 0.96
   if (p.style === 'Beadwork') material.roughness = 0.21

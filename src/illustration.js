@@ -17,6 +17,7 @@ import { drawLantern } from './lantern.js'
 import { drawRose } from './rose.js'
 import { drawPaddle, drawTraveler } from './traveler.js'
 import { drawDandelion, drawTooth } from './dandelion.js'
+import { drawHollyLeaf, drawHollyCrop } from './holly.js'
 import { drawLemon } from './lemon.js'
 import { drawPearPad, drawPearCrop } from './prickly-pear.js'
 import { leafTint, foliagePalette, showBloom, growthStage, variegation, creamTint } from './condition.js'
@@ -321,6 +322,11 @@ export function illustration(p, rig) {
       front += layer(rank, q(pivotX), -q(mid.y), art, base, tip)
       continue
     }
+    if (sp.kind === 'holly') {
+      const art = drawHollyLeaf(blade, foliageColor(c, shade, rank), marking)
+      front += layer(rank, q(pivotX), -q(mid.y), art, base, tip)
+      continue
+    }
     if (sp.kind === 'dandelion') {
       const art = drawTooth(blade, foliageColor(c, shade, rank), marking)
       front += layer(rank, q(pivotX), -q(mid.y), art, base, tip)
@@ -399,6 +405,13 @@ export function illustration(p, rig) {
       const art = drawLemon(ornament, foliageColor(hex, shade, rank))
       const group = layer(rank, x, y, art, center)
       if (center.z < -0.04) back += group
+      else front += group
+      continue
+    }
+    if (sp.kind === 'holly') {
+      const { pivot, art } = drawHollyCrop(p, ornament)
+      const group = layer(rank, q(pivot.x), -q(pivot.y), art, center)
+      if (center.z < -0.045) back += group
       else front += group
       continue
     }
@@ -506,13 +519,15 @@ export function illustration(p, rig) {
   // A full-length paddle extends well beyond the end of its stalk.
   let top = 1180,
     span = 1050
-  if (sp.kind === 'dandelion') {
+  if (sp.kind === 'holly' || sp.kind === 'dandelion') {
+    // Include the short stalk that projects each holly berry out of the leaf axil.
+    const reach = sp.kind === 'holly' ? 3.3 : 1.5
     for (const { center, radii } of ornaments) {
-      top = Math.max(top, q(center.y + 1.5 * radii.x + 0.025))
-      span = Math.max(span, q(2 * (Math.abs(center.x) + 1.5 * radii.x + 0.025)))
+      top = Math.max(top, q(center.y + reach * radii.x + 0.025))
+      span = Math.max(span, q(2 * (Math.abs(center.x) + reach * radii.x + 0.025)))
     }
   }
-  if (sp.kind === 'traveler' || sp.kind === 'dandelion') {
+  if (sp.kind === 'holly' || sp.kind === 'traveler' || sp.kind === 'dandelion') {
     for (const { base, tip, side, bow } of blades) {
       const margin = 1.25 * side.length() + 0.035
       top = Math.max(top, q(Math.max(base.y, tip.y) + margin + bow))

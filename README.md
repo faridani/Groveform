@@ -1,6 +1,6 @@
 # Groveform
 
-Groveform is a procedural plant editor with [64 tree and plant presets](Examples/Plant%20library.png) and 24 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [65 tree and plant presets](Examples/Plant%20library.png) and 24 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -153,6 +153,10 @@ Use **Leaf gradient** to blend a second color into the upper leaves with a posit
 | ![Dandelion buds, yellow flowers, pale seed heads and the winter rosette turning in the wind](docs/gallery/dandelion-seasons.gif) | ![An autumn dandelion shedding individual parachute seeds during a shake](docs/gallery/dandelion-shake.gif) |
 
 The [dandelion example](Examples/dandelion.json) exports a 30 cm plant with five seed heads, a shake clip for Unity and Unreal, an SVG and eight isometric views.
+
+**English Holly** (`holly`) keeps its glossy, spiny leaves through winter. Watch the white spring flowers give way to green berries that ripen to scarlet. The model depicts a pollinated female tree, following [NC State Extension’s English holly profile](https://plants.ces.ncsu.edu/plants/ilex-aquifolium/). In the [winter example](Examples/holly.json), **Shake** at 40% drops the berries one by one while the leaves stay attached. Turn up **Variegation** to give the leaves a cream border.
+
+![English Holly turning in the wind through white spring flowers, green summer fruit and bright red winter berries](docs/gallery/holly-seasons.gif)
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 

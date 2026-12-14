@@ -148,6 +148,10 @@ Run `node tools/cli.mjs generate --input Examples/dandelion.json` for a [Common 
 
 Use `--branches` for stalk count, `--leafwidth` for the toothed leaves and `--bloom` to thin entire heads. Change `--bloomsize` to scale them or `--accent` to recolor them. Try `--season spring --animation wind --out generated/dandelion-spring` for buds and flowers, or `--season summer` for a mix of blooms and ripe seeds.
 
+Run `node tools/cli.mjs generate --input Examples/holly.json` to export [English Holly](Examples/holly.json) with a winter Shake clip for Unity and Unreal, an SVG and eight isometric views. A first shake at `--shed 40` releases the fruit and keeps the leaves. Raise it to `--shed 70` for some leaf fall as well. Each berry carries its stalk through the bounce and slide.
+
+Use `--branches` to set the number of boughs. Each supports four shoots. Adjust `--bloom`, `--bloomsize` and `--accent` to thin, scale and recolor the berries or spring flowers. Add `--season spring --animation wind --variegation 65 --out generated/holly-spring` to see white blossoms among cream-edged leaves.
+
 ## Unreal Engine
 
 Use [Interchange](https://dev.epicgames.com/documentation/en-us/unreal-engine/interchange-import-reference-in-unreal-engine) to import the self-contained GLB from `Unreal`. Keep Wood and Foliage at the same transform. For static assets, check the materials for masked opacity, two-sided leaves and vertex tint. For motion, enable morph targets and animation import. In the UE 5.8 test project the wind example produced two skeletal meshes. Play their matching sequences in sync. No gameplay bindings are generated.

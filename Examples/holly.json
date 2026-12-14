@@ -1,0 +1,19 @@
+{
+  "species": "holly",
+  "seed": 4281,
+  "season": "winter",
+  "fullness": 94,
+  "style": "natural",
+  "bloomsize": 112,
+  "variegation": 18,
+  "animation": "shake",
+  "shed": 40,
+  "litter": true,
+  "bounce": 38,
+  "slide": 32,
+  "wind": 26,
+  "windon": true,
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}

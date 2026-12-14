@@ -322,6 +322,20 @@ try {
   assert.equal(puff.mesh.warnings, 0)
   assert(puff.files.unity && puff.files.unreal && puff.files.sprites)
   folders.push(puff.folder)
+  const holly = JSON.parse(await readFile('Examples/holly.json', 'utf8'))
+  const evergreen = generate(holly).models[0]
+  const berries = JSON.parse(await readFile(evergreen.manifest, 'utf8'))
+  assert.equal(berries.parameters.season, 'Winter')
+  assert.equal(berries.parameters.shed, 40)
+  assert.equal(berries.animation, 'shake')
+  assert.equal(evergreen.mesh.animationCount, 1)
+  assert.equal(evergreen.mesh.warnings, 0)
+  assert(evergreen.files.unity && evergreen.files.unreal && evergreen.files.sprites)
+  const hollyArt = await readFile(join(evergreen.folder, evergreen.files.vector), 'utf8')
+  const ranks = [...hollyArt.matchAll(/data-r="([\d.]+)"/g)].map((m) => Number(m[1]))
+  assert(ranks.filter((r) => r < 0.4).length > 100)
+  assert(ranks.filter((r) => r > 0.4).length > 300)
+  folders.push(evergreen.folder)
   // A spreading carpet of leaves can exceed the original canopy's frame.
   const glide = JSON.parse(await readFile('Examples/glide.json', 'utf8'))
   const carpet = generate({
