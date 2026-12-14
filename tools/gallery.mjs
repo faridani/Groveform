@@ -1011,6 +1011,7 @@ try {
     ['traveler', 1.01],
     ['dandelion', 1.08],
     ['holly', 1.08],
+    ['lily-of-the-valley', 0.98],
   ]) {
     for (const [index, season] of seasons.entries()) {
       await plant({

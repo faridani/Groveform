@@ -348,7 +348,9 @@ export class Viewport {
           disposePlant(this.tree)
         }
         this.tree = createPlant(p, m)
-        if (this.expanded) this.crownFrame = expandedCrownFrame(this.tree, p.mode === '2.5D')
+        // The outer lily bells can hang past the nominal leaf spread.
+        if (this.expanded || byID(p.id).kind === 'convallaria')
+          this.crownFrame = expandedCrownFrame(this.tree, p.mode === '2.5D')
         this.scene.add(this.tree)
         this.grid.material.uniforms.stepSize.value =
           Math.pow(2, Math.round(Math.log2(p.height / 7))) / p.height

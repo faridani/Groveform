@@ -1,6 +1,6 @@
 # Groveform
 
-Groveform is a procedural plant editor with [65 tree and plant presets](Examples/Plant%20library.png) and 25 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [66 tree and plant presets](Examples/Plant%20library.png) and 25 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -163,6 +163,10 @@ The [dandelion example](Examples/dandelion.json) exports a 30 cm plant with five
 **English Holly** (`holly`) keeps its glossy, spiny leaves through winter. Watch the white spring flowers give way to green berries that ripen to scarlet. The model depicts a pollinated female tree, following [NC State Extension’s English holly profile](https://plants.ces.ncsu.edu/plants/ilex-aquifolium/). In the [winter example](Examples/holly.json), **Shake** at 40% drops the berries one by one while the leaves stay attached. Turn up **Variegation** to give the leaves a cream border.
 
 ![English Holly turning in the wind through white spring flowers, green summer fruit and bright red winter berries](docs/gallery/holly-seasons.gif)
+
+**Lily of the Valley** (`lily-of-the-valley`) grows paired leaves and an arch of nodding bells on each shoot. Orbit the [spring example](Examples/lily-of-the-valley.json) to see the six curled lobes around each opening, modeled after [NC State Extension’s plant profile](https://plants.ces.ncsu.edu/plants/convallaria-majalis/common-name/lily-of-the-valley/). Summer mixes white bells with green fruit. Autumn brings orange-red berries, and Winter leaves dry stalks and curled leaf sheaths. Try **Shake** at 50% to drop the bells or berries while keeping the leaves.
+
+![Lily of the Valley turning through white bells and buds in spring, green fruit in summer, ripe autumn berries and dry winter stalks](docs/gallery/lily-of-the-valley-seasons.gif)
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 

@@ -160,6 +160,10 @@ Run `node tools/cli.mjs generate --input Examples/holly.json` to export [English
 
 Use `--branches` to set the number of boughs. Each supports four shoots. Adjust `--bloom`, `--bloomsize` and `--accent` to thin, scale and recolor the berries or spring flowers. Add `--season spring --animation wind --variegation 65 --out generated/holly-spring` to see white blossoms among cream-edged leaves.
 
+Run `node tools/cli.mjs generate --input Examples/lily-of-the-valley.json` for a [25 cm Lily of the Valley](Examples/lily-of-the-valley.json) with four shoots, a wind loop, an illustrated SVG and eight isometric views. Each shoot has two leaf sites and seven to ten flower sites. Set `--branches` for the shoot count and `--bloom`, `--bloomsize` and `--accent` for the number, size and color of the visible bells or fruit.
+
+Add `--season autumn --animation shake --shed 50 --litter true --detail high --target unreal --out generated/valley-autumn` to drop the berries and keep the leaves. Winter supports static and wind exports. The SVG marks each flower or fruit group with a `data-stage` value of `bud`, `bell`, `green` or `ripe`.
+
 ## Unreal Engine
 
 Use [Interchange](https://dev.epicgames.com/documentation/en-us/unreal-engine/interchange-import-reference-in-unreal-engine) to import the self-contained GLB from `Unreal`. Keep Wood and Foliage at the same transform. For static assets, check the materials for masked opacity, two-sided leaves and vertex tint. For motion, enable morph targets and animation import. In the UE 5.8 test project the wind example produced two skeletal meshes. Play their matching sequences in sync. No gameplay bindings are generated.

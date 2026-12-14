@@ -1,0 +1,17 @@
+{
+  "species": "lily-of-the-valley",
+  "seed": 4281,
+  "branches": 4,
+  "season": "spring",
+  "fullness": 100,
+  "style": "natural",
+  "bloomsize": 114,
+  "animation": "wind",
+  "wind": 36,
+  "gusts": 48,
+  "inertia": 37,
+  "flutter": 62,
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}

@@ -18,6 +18,7 @@ import { drawRose } from './rose.js'
 import { drawPaddle, drawTraveler } from './traveler.js'
 import { drawDandelion, drawTooth } from './dandelion.js'
 import { drawHollyLeaf, drawHollyCrop } from './holly.js'
+import { drawValleyBloom, drawValleyLeaf, valleyLeafPivot } from './convallaria.js'
 import { drawLemon } from './lemon.js'
 import { drawPearPad, drawPearCrop } from './prickly-pear.js'
 import { leafTint, foliagePalette, showBloom, growthStage, variegation, creamTint } from './condition.js'
@@ -114,7 +115,7 @@ export function illustration(p, rig) {
   for (const limb of limbs) {
     const [bark, glint, ...bands] = stemPaths(limb, null, fluting)
     const stalk = !p.dead && sp.form?.stalk && (limb.role === 'branch' || limb.role === 'spike')
-    const pigment = stalk ? sp.form.stalk : trunk
+    const pigment = limb.role === 'stubble' ? sp.form.dry : stalk ? sp.form.stalk : trunk
     const wood = tint(pigment, 0.74 + limb.points[0].y * 0.6)
     twigs += path(bark, sewn ? sewn.fill(wood, 60) : wood)
     if (glint) {
@@ -319,6 +320,15 @@ export function illustration(p, rig) {
     const d =
       'M' + pair(base) + 'Q' + pair(left) + ' ' + pair(tip) + 'Q' + pair(right) + ' ' + pair(base)
     const marking = part === 'leaf' ? variegation(p, rank) : 0
+    if (sp.kind === 'convallaria') {
+      const pigment = foliageColor(c, shade, rank)
+      const art = fitted
+        ? fitted.blade(base, mid, tip, left, rank, pigment, marking)
+        : drawValleyLeaf(blade, pigment, marking)
+      const pivot = fitted ? mid : valleyLeafPivot(blade)
+      back += layer(rank, q(pivot.x), -q(pivot.y), art, base, tip)
+      continue
+    }
     if (fitted) {
       const art = fitted.blade(base, mid, tip, left, rank, foliageColor(c, shade, rank), marking)
       front += layer(rank, q(pivotX), -q(mid.y), art, base, tip)
@@ -408,6 +418,11 @@ export function illustration(p, rig) {
       const group = layer(rank, x, y, art, center)
       if (center.z < -0.04) back += group
       else front += group
+      continue
+    }
+    if (sp.kind === 'convallaria') {
+      const { pivot, art } = drawValleyBloom(p, ornament)
+      front += layer(rank, q(pivot.x), -q(pivot.y), art, center)
       continue
     }
     if (sp.kind === 'holly') {
@@ -521,15 +536,15 @@ export function illustration(p, rig) {
   // A full-length paddle extends well beyond the end of its stalk.
   let top = 1180,
     span = 1050
-  if (sp.kind === 'holly' || sp.kind === 'dandelion') {
-    // Include the short stalk that projects each holly berry out of the leaf axil.
-    const reach = sp.kind === 'holly' ? 3.3 : 1.5
+  if (sp.kind === 'holly' || sp.kind === 'dandelion' || sp.kind === 'convallaria') {
+    // Include the whole ornament, including its stalk or pendant lobes.
+    const reach = sp.kind === 'holly' ? 3.3 : sp.kind === 'convallaria' ? 2.6 : 1.5
     for (const { center, radii } of ornaments) {
       top = Math.max(top, q(center.y + reach * radii.x + 0.025))
       span = Math.max(span, q(2 * (Math.abs(center.x) + reach * radii.x + 0.025)))
     }
   }
-  if (sp.kind === 'holly' || sp.kind === 'traveler' || sp.kind === 'dandelion') {
+  if (['holly', 'traveler', 'dandelion', 'convallaria'].includes(sp.kind)) {
     for (const { base, tip, side, bow } of blades) {
       const margin = 1.25 * side.length() + 0.035
       top = Math.max(top, q(Math.max(base.y, tip.y) + margin + bow))

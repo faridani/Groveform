@@ -8,6 +8,7 @@ import { growRose } from './rose.js'
 import { growTraveler } from './traveler.js'
 import { growDandelion } from './dandelion.js'
 import { growHolly } from './holly.js'
+import { growConvallaria } from './convallaria.js'
 import { growLemon } from './lemon.js'
 import { growPricklyPear } from './prickly-pear.js'
 
@@ -50,6 +51,8 @@ export function growForm(ctx) {
       return growPricklyPear(kit)
     case 'lemon':
       return growLemon(kit)
+    case 'convallaria':
+      return growConvallaria(kit)
     case 'holly':
       return growHolly(kit)
     case 'dandelion':

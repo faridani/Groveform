@@ -104,7 +104,18 @@ function leafMap(id, relief = false) {
     stroke(0, 0, length, 0, needle ? 0.008 : 0.005, relief ? '#7496e0' : '#fffbdab3')
     ctx.restore()
   }
-  if (id === 'holly') {
+  if (id === 'convallaria') {
+    // Long parallel ribs taper with the blade mesh. Leave the left strip
+    // unmarked for the bells, their curled rims and the fruit.
+    ctx.fillStyle = relief ? '#8080ff' : '#f7faec'
+    ctx.fillRect(0, 0, 1, 1)
+    for (let j = -18; j <= 18; j++) {
+      const x = 0.52 + j * 0.022
+      const w = j === 0 ? 0.017 : j % 4 === 0 ? 0.006 : 0.0025
+      stroke(x - w * 0.5, 1, x - w * 0.5, 0, w, relief ? '#7381f9' : '#95aa6a83')
+      stroke(x + w * 0.5, 1, x + w * 0.5, 0, w, relief ? '#907ff6' : '#fffed8bf')
+    }
+  } else if (id === 'holly') {
     // The mesh carries the spines. Keep the waxy skin opaque, with
     // a clear strip on the left for the glossy fruit and white petals.
     ctx.fillStyle = relief ? '#8080ff' : '#f6faed'

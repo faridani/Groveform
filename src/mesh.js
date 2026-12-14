@@ -22,6 +22,7 @@ import { roseMesh } from './rose.js'
 import { paddleMesh, travelerMesh } from './traveler.js'
 import { dandelionMesh, toothMesh } from './dandelion.js'
 import { hollyLeafMesh, hollyCropMesh } from './holly.js'
+import { valleyBloomMesh, valleyLeafMesh } from './convallaria.js'
 import { lemonMesh } from './lemon.js'
 import { pearMesh } from './prickly-pear.js'
 
@@ -84,7 +85,8 @@ function woodMesh(p, limbs, poly, detailed, craft) {
       root = role === 'root'
     if (poly && role === 'twig') continue
     const stalk = sp.form?.stalk && (role === 'branch' || role === 'spike')
-    const pigment = stalk ? new T.Color(sp.form.stalk) : col
+    const pigment =
+      role === 'stubble' ? new T.Color(sp.form.dry) : stalk ? new T.Color(sp.form.stalk) : col
     const fluting = stem && sp.group === 'Trees' ? (p.fluting ?? 0) / 100 : 0
     const sides = ringSides(p.style, poly, detailed, role, radius, fluting)
     const step =
@@ -311,6 +313,10 @@ function foliageMesh(p, model, poly, detailed, craft) {
       lemonMesh(buf, p, ornament, poly, detailed)
       continue
     }
+    if (sp.kind === 'convallaria') {
+      valleyBloomMesh(buf, p, ornament, poly, detailed)
+      continue
+    }
     if (sp.kind === 'holly') {
       hollyCropMesh(buf, p, ornament, poly, detailed)
       continue
@@ -412,6 +418,10 @@ function foliageMesh(p, model, poly, detailed, craft) {
           (part !== 'pollen' && (p.style === 'Origami' || p.style === 'Crystal' || len >= 0.016)))
       ) {
         craft.blade(buf, blade, clr, marking)
+        continue
+      }
+      if (sp.kind === 'convallaria') {
+        valleyLeafMesh(buf, blade, clr, marking, poly, detailed)
         continue
       }
       if (sp.kind === 'holly') {

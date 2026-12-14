@@ -376,6 +376,19 @@ try {
   assert(ranks.filter((r) => r < 0.4).length > 100)
   assert(ranks.filter((r) => r > 0.4).length > 300)
   folders.push(evergreen.folder)
+  const valleyJob = JSON.parse(await readFile('Examples/lily-of-the-valley.json', 'utf8'))
+  const valley = generate(valleyJob).models[0]
+  const valleyReport = JSON.parse(await readFile(valley.manifest, 'utf8'))
+  const bells = await readFile(join(valley.folder, valley.files.vector), 'utf8')
+  assert.equal(valleyReport.parameters.id, 'lily-of-the-valley')
+  assert.equal(valleyReport.parameters.season, 'Spring')
+  assert.equal(valleyReport.animation, 'wind')
+  assert((bells.match(/data-stage="bell"/g) || []).length >= 5 * valleyJob.branches)
+  assert.equal((bells.match(/data-stage="bud"/g) || []).length, 2 * valleyJob.branches)
+  assert.equal(valley.mesh.animationCount, 1)
+  assert.equal(valley.mesh.warnings, 0)
+  assert(valley.files.unity && valley.files.unreal && valley.files.sprites)
+  folders.push(valley.folder)
   // A spreading carpet of leaves can exceed the original canopy's frame.
   const glide = JSON.parse(await readFile('Examples/glide.json', 'utf8'))
   const carpet = generate({
