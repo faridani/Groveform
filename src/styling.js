@@ -175,6 +175,13 @@ export function finishSurface(geometry, p, leaves) {
 }
 
 export function surfaceLamps(style, leaf) {
+  if (style === 'Beadwork')
+    return `
+    float gleam=pow(max(0.,dot(normal,normalize(vec3(-.36,.55,.75)))),54.);
+    float rim=pow(1.-abs(normal.z),3.);
+    outgoingLight=outgoingLight*.85+diffuseColor.rgb*(.16+.13*max(0.,normal.z));
+    outgoingLight+=vec3(1.,.97,.88)*gleam+vec3(.12,.17,.19)*rim;
+  `
   if (style === 'Wirework')
     return `
     float shine = pow(max(0.,dot(normal, normalize(vec3(.36,.54,.77)))),24.);

@@ -9,6 +9,7 @@ import { voxelResolution } from './voxel.js'
 import { layersPerUnit } from './laminate.js'
 import { Wirework } from './wirework.js'
 import { Origami } from './origami.js'
+import { Beadwork } from './beadwork.js'
 import { spatheRims, lotusPads } from './herbs.js'
 import { floweringHeart, heartMesh } from './hearts.js'
 import { brushMesh } from './bottlebrush.js'
@@ -455,8 +456,15 @@ function foliageMesh(p, model, poly, detailed, craft) {
 
 export function createPlant(p, uniforms, { detailed = false, model } = {}) {
   const poly = isSolid(p.style)
-  const craft = p.style === 'Wirework' ? new Wirework(p) : p.style === 'Origami' ? new Origami(p) : null
   model ??= grow(p, poly && p.id !== 'shrub' ? 0 : detailed ? 2 : 1)
+  const craft =
+    p.style === 'Wirework'
+      ? new Wirework(p)
+      : p.style === 'Origami'
+        ? new Origami(p)
+        : p.style === 'Beadwork'
+          ? new Beadwork(p, model)
+          : null
   const group = new T.Group()
   group.name = byID(p.id).name.replaceAll(' ', '_')
   for (const leaves of [false, true]) {
@@ -494,6 +502,7 @@ export function createPlant(p, uniforms, { detailed = false, model } = {}) {
       lengthMeters: (craft.length * p.height) / group.userData.heightUnit,
     }
   if (craft instanceof Origami) group.userData.origami = { pieces: craft.pieces, creases: craft.creases }
+  if (craft instanceof Beadwork) group.userData.beadwork = { stems: craft.stems, foliage: craft.foliage }
   if (p.style === 'Snowcap') {
     // Measure the unshaken plant in the same fitted units as the game mesh.
     const lift = group.getObjectByName('Foliage')?.geometry.userData.peakLift ?? 0

@@ -114,6 +114,7 @@ try {
     'Stained glass',
     'Wirework',
     'Origami',
+    'Beadwork',
     'Low poly',
     'Pixel art',
     'Ink',
@@ -186,6 +187,12 @@ try {
     ['maple', 'Japanese maple', 30, 0.92, 0.16],
     ['lotus', 'Sacred lotus', 45, 1.04, 0.3],
     ['poppy', 'Corn poppy', 56, 1.04, 0.31],
+  ])
+
+  await sculpture('Beadwork', 'beadsize', '%', [
+    ['maple', 'Japanese maple', 80, 0.96, 0.15],
+    ['sunflower', 'Sunflower', 105, 0.83, 0.18],
+    ['traveler', 'Traveler’s tree', 135, 0.94, 0.19],
   ])
 
   // Compare silhouettes at the same scale, with a fixed seed.

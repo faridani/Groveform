@@ -215,7 +215,7 @@ export function plantMaterial(p, leaves, poly = false) {
             : leaves
               ? 0.72
               : 1,
-    metalness: p.style === 'Wirework' ? 0.56 : 0,
+    metalness: p.style === 'Wirework' ? 0.56 : p.style === 'Beadwork' ? 0.18 : 0,
     map: poly
       ? null
       : leaves
@@ -232,6 +232,7 @@ export function plantMaterial(p, leaves, poly = false) {
   })
   if (p.style === 'Wirework') material.roughness = 0.28
   if (p.style === 'Origami') material.roughness = 0.96
+  if (p.style === 'Beadwork') material.roughness = 0.21
   material.name = leaves ? 'Foliage' : 'Bark'
   return material
 }

@@ -1,0 +1,12 @@
+{
+  "species": "sunflower",
+  "seed": 4281,
+  "season": "summer",
+  "style": "beadwork",
+  "beadsize": 105,
+  "animation": "wind",
+  "wind": 38,
+  "torsion": 42,
+  "sprites": "isometric",
+  "target": "both"
+}

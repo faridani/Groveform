@@ -15,6 +15,7 @@ export const modelStyles = [
   'Stained glass',
   'Wirework',
   'Origami',
+  'Beadwork',
 ]
 export const vectorStyles = [
   'Illustration',
@@ -345,6 +346,15 @@ const styleParameters = {
     'Tile size',
     '%',
     'Mosaic only. Use small tiles for fine detail or larger tiles for broader bands of color.',
+  ],
+  beadsize: [
+    60,
+    180,
+    1,
+    100,
+    'Bead size',
+    '%',
+    'Beadwork only. Control how many beads fit along each stem and across each leaf. Smaller beads give finer detail.',
   ],
   foldangle: [
     0,

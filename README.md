@@ -1,6 +1,6 @@
 # Groveform
 
-Groveform is a procedural plant editor with [63 tree and plant presets](Examples/Plant%20library.png) and 22 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [63 tree and plant presets](Examples/Plant%20library.png) and 23 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -12,7 +12,7 @@ Groveform is a procedural plant editor with [63 tree and plant presets](Examples
 | **Lavender · Wind** | **Apple tree · Shake** | **Jacaranda · Die** |
 | ![Lavender stems swaying in the wind](docs/gallery/lavender-wind.gif) | ![A shake dislodges part of an apple tree canopy](docs/gallery/apple-shake.gif) | ![Jacaranda foliage turns brown and falls away to reveal bare branches](docs/gallery/jacaranda-die.gif) |
 | **Japanese maple · Render styles** | **Silver birch · Plant health** | **Corn poppy · Bloom controls** |
-| ![Maple in Natural, Cartoon, Cubism, Voxel, Snowcap, Layered wood, Clay, Porcelain, Stained glass, Wirework, Origami, Low poly, Pixel art, Ink, Cut paper, Watercolor, Screen print, Embroidery, Cyanotype, Mosaic, Quilling and Illustration styles](docs/gallery/maple-styles.gif) | ![A birch progressing through healthy, semi-healthy and sick states](docs/gallery/birch-health.gif) | ![Corn poppy with changing flower density, petal sizes and colors](docs/gallery/poppy-blooms.gif) |
+| ![Maple in Natural, Cartoon, Cubism, Voxel, Snowcap, Layered wood, Clay, Porcelain, Stained glass, Wirework, Origami, Beadwork, Low poly, Pixel art, Ink, Cut paper, Watercolor, Screen print, Embroidery, Cyanotype, Mosaic, Quilling and Illustration styles](docs/gallery/maple-styles.gif) | ![A birch progressing through healthy, semi-healthy and sick states](docs/gallery/birch-health.gif) | ![Corn poppy with changing flower density, petal sizes and colors](docs/gallery/poppy-blooms.gif) |
 
 The first corn poppy GIF comes from the original 11.7-second screen recording. The other eight animations use Groveform's renderer.
 
@@ -151,6 +151,7 @@ Use **Leaf gradient** to blend a second color into the upper leaves with a posit
 | Stained glass | Jewel-colored panes with dark lead seams and copper stems. The seams are part of the mesh and move with each leaf. |
 | Wirework | Twisted copper stems, open canopy hoops and leaf outlines with brass veins. Flowers and fruit keep solid enamel details. |
 | Origami | Folded paper crowns, pleated stems and fan-shaped lotus pads. Adjust the folds in 3D or 2.5D. |
+| Beadwork | Polished beads wrap the crown and form rows on each leaf. Gold thread joins the stems and wide blades. |
 | Pixel art | Outlined raster image from a 3D model. |
 | Illustration, Ink and Cut paper | Vector shapes, monochrome hatching or folded polygon artwork. Choose SVG or PNG. |
 | Watercolor | Layered washes, irregular brush edges and speckles on a transparent background. The SVG keeps the shapes editable. Use PNG for viewers without SVG filter support. |
@@ -199,6 +200,12 @@ Choose **Origami** and try **Fold angle** on a corn poppy. At **0°** the petals
 ![Origami Japanese maple at 30°, sacred lotus at 45° and corn poppy at 56° in a breeze](docs/gallery/origami.gif)
 
 Run `node tools/cli.mjs generate --input Examples/origami.json --out paper` to make the [folded lotus](Examples/origami.json) in the center. Its 132 pieces have 1,108 creases. The GLB and FBX carry the folds through a four-second wind loop. The example also exports eight isometric views.
+
+Choose **Beadwork** in 3D or 2.5D. Set **Bead size** near 60% for fine rows or near 180% for larger beads. Watch the bead counts change below the slider. Shake the plant to drop each strung leaf as a unit.
+
+![Beadwork Japanese maple at 80%, sunflower at 105% and Traveler’s Tree at 135% rotating in the wind](docs/gallery/beadwork.gif)
+
+Run `node tools/cli.mjs generate --input Examples/beadwork.json` for the [sunflower in the center](Examples/beadwork.json). Its 107 stem beads and 517 foliage beads are part of the exported meshes. The job makes a four-second wind loop for Unity and Unreal and eight isometric views.
 
 Mesh exports preserve shape and vertex color. The final look also depends on the target engine's lighting and shaders. Cartoon edge shading, porcelain highlights, wire glints and the backlit effect in Stained glass are viewport effects. Use a PNG or sprite sheet to preserve the rendered appearance.
 

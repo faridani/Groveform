@@ -227,6 +227,7 @@ function setLibrary() {
             layerthickness: p.layerthickness,
             wirewidth: p.wirewidth,
             foldangle: p.foldangle,
+            beadsize: p.beadsize,
             tilesize: p.tilesize,
             coilspacing: p.coilspacing,
             mode: p.mode,
@@ -454,6 +455,7 @@ function fieldValues() {
   $('veneerSettings').hidden = p.style !== 'Layered wood'
   $('wireSettings').hidden = p.style !== 'Wirework'
   $('origamiSettings').hidden = p.style !== 'Origami'
+  $('beadSettings').hidden = p.style !== 'Beadwork'
   $('mosaicSettings').hidden = p.style !== 'Mosaic'
   $('quillingSettings').hidden = p.style !== 'Quilling'
   syncPhysics()
@@ -592,6 +594,8 @@ function setup() {
   for (const id of ['wirewidth', 'n-wirewidth']) $(id).setAttribute('aria-describedby', 'wireInfo')
   writeFields(['foldangle'], 'origamiFields')
   for (const id of ['foldangle', 'n-foldangle']) $(id).setAttribute('aria-describedby', 'origamiInfo')
+  writeFields(['beadsize'], 'beadFields')
+  for (const id of ['beadsize', 'n-beadsize']) $(id).setAttribute('aria-describedby', 'beadInfo')
   writeFields(['tilesize'], 'mosaicFields')
   for (const id of ['tilesize', 'n-tilesize']) $(id).setAttribute('aria-describedby', 'mosaicInfo')
   writeFields(['coilspacing'], 'quillingFields')
@@ -907,7 +911,7 @@ async function start() {
   setup()
   view = new Viewport(
     $('viewport'),
-    (triangles, shapes, { voxel, snow, veneer, wire, origami, espalier, roots } = {}) => {
+    (triangles, shapes, { voxel, snow, veneer, wire, origami, beadwork, espalier, roots } = {}) => {
       $('rootInfo').hidden = !roots
       if (roots) {
         $('rootInfo').textContent =
@@ -921,6 +925,10 @@ async function start() {
         const label = guides ? guides + ' guides' : 'Fan'
         $('espalierInfo').textContent =
           label + ' · ' + widthMeters.toFixed(2) + ' m wide · ' + depthMeters.toFixed(2) + ' m deep'
+      }
+      if (beadwork) {
+        $('beadInfo').textContent =
+          beadwork.stems + ' stem beads · ' + beadwork.foliage + ' foliage beads'
       }
       if (origami) {
         $('origamiInfo').textContent = origami.pieces + ' pieces · ' + origami.creases + ' creases'

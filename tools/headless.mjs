@@ -88,7 +88,7 @@ export async function openRenderer() {
         if (
           roots ||
           plant.espalier ||
-          ['Voxel', 'Snowcap', 'Layered wood', 'Wirework', 'Origami'].includes(plant.style)
+          ['Voxel', 'Snowcap', 'Layered wood', 'Wirework', 'Origami', 'Beadwork'].includes(plant.style)
         ) {
           const gltf = JSON.parse(data.toString('utf8', 20, 20 + data.readUInt32LE(12)))
           const extras = gltf.nodes.find((node) => node.extras?.groveform)?.extras
@@ -113,6 +113,16 @@ export async function openRenderer() {
             if (!veneer?.layers || !(veneer.thicknessMeters > 0))
               throw Error('Missing wood layer dimensions')
             measurements.veneer = veneer
+          } else if (plant.style === 'Beadwork') {
+            const beads = extras?.beadwork
+            if (
+              !Number.isInteger(beads?.stems) ||
+              beads.stems < 1 ||
+              !Number.isInteger(beads.foliage) ||
+              beads.foliage < 0
+            )
+              throw Error('Missing bead counts')
+            measurements.beadwork = beads
           } else if (plant.style === 'Origami') {
             const origami = extras?.origami
             if (!origami?.pieces || !origami.creases) throw Error('Missing paper fold measurements')

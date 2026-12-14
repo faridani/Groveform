@@ -181,6 +181,28 @@ try {
   assert(scene.materials.every((m) => m.pbrMetallicRoughness.roughnessFactor === 0.96))
   assert.deepEqual(scene.nodes.find((n) => n.extras?.origami).extras.origami, paper.mesh.origami)
   folders.push(folds.folder)
+  const beadwork = JSON.parse(await readFile('Examples/beadwork.json', 'utf8'))
+  const beaded = generate(beadwork).models[0]
+  const beads = JSON.parse(await readFile(beaded.manifest, 'utf8'))
+  assert.equal(beads.parameters.style, 'Beadwork')
+  assert.equal(beads.parameters.beadsize, beadwork.beadsize)
+  assert.equal(beads.mesh.animationCount, 1)
+  assert.equal(beads.mesh.warnings, 0)
+  assert.deepEqual(beads.mesh.beadwork, beaded.mesh.beadwork)
+  assert(beads.mesh.beadwork.stems > 0 && beads.mesh.beadwork.foliage > 0)
+  assert.equal(paper.mesh.beadwork, undefined)
+  const beadBytes = await readFile(join(beaded.folder, beaded.files.unreal))
+  const beadScene = JSON.parse(beadBytes.toString('utf8', 20, 20 + beadBytes.readUInt32LE(12)))
+  assert.deepEqual(beadScene.nodes.find((n) => n.extras?.beadwork).extras.beadwork, beaded.mesh.beadwork)
+  assert(
+    beadScene.materials.every(
+      (m) =>
+        m.pbrMetallicRoughness.roughnessFactor === 0.21 &&
+        m.pbrMetallicRoughness.metallicFactor === 0.18,
+    ),
+  )
+  assert(beaded.files.unity && beaded.files.unreal && beaded.files.sprites)
+  folders.push(beaded.folder)
   const mosaic = JSON.parse(await readFile('Examples/mosaic.json', 'utf8'))
   const tiles = generate(mosaic).models[0]
   const artwork = await readFile(join(tiles.folder, tiles.files.vector), 'utf8')
