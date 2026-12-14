@@ -17,10 +17,81 @@ export function growthStage(p) {
   }
 }
 
+// Assign a rotation to each joint before moving anything. Shared points
+// on a fork turn once, and each flower or seed head turns as a rigid unit.
+// Positive angles follow the growth generator's convention from +X to +Z.
+function spiralGrowth(plant, degrees, id) {
+  // Each agave or fountain grass blade has a short sheath growing
+  // along its base. Other species attach their leaves to stem tips.
+  const sheaths = id === 'agave' || id === 'grass' ? new Map() : null
+  const turn = new Map()
+  const heads = new Map()
+  const basalTurns = new Map()
+  function angle(y) {
+    const t = Math.min(1, Math.max(0, y))
+    return ((degrees * Math.PI) / 180) * t * t * (3 - 2 * t)
+  }
+  function mark(point, rotation = angle(point.y)) {
+    if (!turn.has(point)) turn.set(point, rotation)
+    return turn.get(point)
+  }
+  function rotate(point, rotation) {
+    if (!rotation) return
+    const { x, z } = point
+    const c = Math.cos(rotation),
+      s = Math.sin(rotation)
+    point.x = x * c - z * s
+    point.z = x * s + z * c
+  }
+
+  for (const { role, points } of plant.limbs) {
+    // Ordinary roots stay fixed. Stilt roots share their upper joint
+    // with an already marked bough, and turn less toward the ground.
+    if (role === 'root' && !turn.has(points[0])) continue
+    for (const point of points) mark(point)
+    if (sheaths) sheaths.set(points[0], points[1])
+  }
+  for (const spray of plant.sprays) {
+    spray.angle += mark(spray.c)
+    mark(spray.anchor)
+  }
+  for (const { base, tip, side, part, rank } of plant.blades) {
+    const a = mark(base, heads.get(rank))
+    heads.set(rank, a)
+    // Basal leaves have no stem to carry them around the axis. Fan their
+    // tips by height about the attachment, preserving blade length.
+    // A segmented leaf such as a lotus pad needs one turn for its whole rim.
+    let fan = 0
+    if (part === 'leaf' && base.y < 0.08) {
+      fan = basalTurns.get(rank) ?? (tip.y > base.y ? (angle(tip.y) - a) * (1 - base.y / 0.08) : 0)
+      basalTurns.set(rank, fan)
+    }
+    if (fan && !turn.has(tip)) {
+      rotate(tip.sub(base), fan)
+      tip.add(base)
+      const sheath = sheaths?.get(base)
+      if (sheath) {
+        rotate(sheath.sub(base), fan)
+        sheath.add(base)
+        turn.set(sheath, a)
+      }
+    }
+    mark(tip, a)
+    rotate(side, a + fan)
+  }
+  for (const { center, axis, rank } of plant.ornaments) {
+    const a = mark(center, heads.get(rank))
+    heads.set(rank, a)
+    if (axis) rotate(axis, a)
+  }
+  for (const [point, rotation] of turn) rotate(point, rotation)
+}
+
 // Shape the branch framework before detailed shoots grow. The high-detail
 // and simplified models then share a silhouette, and individual leaves
 // still grow at their usual size inside the reshaped crown.
-export function shapeCrown(plant, { taper = 0, balance = 0 }) {
+export function shapeCrown(plant, { id, taper = 0, balance = 0, spiral = 0 }) {
+  if (spiral) spiralGrowth(plant, spiral, id)
   if (!taper && !balance) return
   const amount = (0.72 * Math.abs(taper)) / 100
   function ramp(t) {

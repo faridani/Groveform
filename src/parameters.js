@@ -53,6 +53,15 @@ export const shapeParameters = {
     '%',
     'Positive values narrow the top. Negative values draw in the lower branches. Zero keeps the species profile.',
   ],
+  spiral: [
+    -270,
+    270,
+    1,
+    0,
+    'Growth spiral',
+    '°',
+    'Turn the branches progressively around the vertical axis as they grow. Reverse the sign to wind the other way.',
+  ],
   balance: [
     -100,
     100,

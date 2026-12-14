@@ -68,6 +68,10 @@ Use **Crown balance** to grow a tree beside a wall or shape the edge of a grove.
 
 ![An English oak in Screen print with its crown balanced left at −95%, unchanged at 0% and balanced right at +95%](docs/gallery/oak-balance.png)
 
+**Growth spiral** winds the plant around its vertical axis as it grows. The turn starts gently at the soil and builds toward the top. Try **−210°** and **+210°** on the same clump of calla lilies to see the stems curve in opposite directions. The shape stays in place when the air is still. Add **Wind torsion** to animate it. The [calla lily example](Examples/spiral.json) includes a wind loop, an embroidered SVG and an isometric sprite sheet.
+
+![The same seven calla lily stems grown with a −210° spiral, no spiral and a +210° spiral](docs/gallery/calla-spiral.png)
+
 Under **Foliage**, increase **Variegation** to add cream leaf margins and pale patches to stylized tree crowns. Try it at 85% on a Calla Lily. Keeping the same seed lets you adjust the intensity without moving the pattern or changing the flowers.
 
 **Japanese Wisteria** (`wisteria`) grows as a trained tree with winding stems. Choose Spring for long hanging violet flower clusters, Summer for a lighter bloom or Autumn for gold foliage. **Flower size** scales each hanging cluster from its branch. **Flower density** thins whole clusters. Run `node tools/cli.mjs generate --input Examples/wisteria.json` to export the [spring example](Examples/wisteria.json) with a wind loop, SVG and sprite sheet.
@@ -174,7 +178,7 @@ Use Node 22 or newer. After cloning, run `npm ci`, then `npm run dev`. This buil
 - `npm run test:controls` exercises the style selector, growth controls, wind and fall settings, health, undo, save, reopening and mobile layout.
 - `npm run test:cli` generates engine files, checks collision handling and reimports three animated FBX variants to sample their actual motion in Blender. Requires Chrome and Blender.
 - `npm run cards` renders the library sequentially. Each card passes an illustration, isometric, pixel-art, natural preview and GLB check before writing the thumbnail. Use `npm run cards -- cherry` to regenerate a single card. Follow with `node tools/contact-sheet.mjs` and `npm run build`.
-- After building, run `node tools/gallery.mjs` with Chrome and FFmpeg to recapture the eight procedural GIFs and the crown taper and block size comparisons. Supply the source MP4 as an optional argument to regenerate the recorded corn poppy as well.
+- After building, run `node tools/gallery.mjs` with Chrome and FFmpeg to recapture the procedural GIFs and side-by-side parameter comparisons. Supply the source MP4 as an optional argument to regenerate the recorded corn poppy as well.
 - `tools/studio.py` is the Blender conversion script. The web server passes local, self-contained binary models to a separate background Blender process. Its temporary conversion directory is removed after every request.
 
 ## Assets and licenses

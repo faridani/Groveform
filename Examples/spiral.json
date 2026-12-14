@@ -1,0 +1,12 @@
+{
+  "species": "calla",
+  "seed": 872,
+  "branches": 7,
+  "spiral": 210,
+  "animation": "wind",
+  "wind": 52,
+  "torsion": 65,
+  "vector": "embroidery",
+  "sprites": "isometric",
+  "target": "both"
+}

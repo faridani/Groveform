@@ -33,6 +33,7 @@ try {
       health: 'semi-healthy',
       direction: 125,
       shear: 71,
+      spiral: -131,
       variegation: 64,
       drag: 80,
       litter: true,
@@ -44,6 +45,7 @@ try {
     const manifest = JSON.parse(await readFile(model.manifest, 'utf8'))
     assert.equal(manifest.animation, animation)
     assert.equal(manifest.parameters.shear, 71)
+    assert.equal(manifest.parameters.spiral, -131)
     assert.equal(manifest.parameters.variegation, 64)
     assert.equal(manifest.parameters.slide, 77)
     assert.equal(manifest.mesh.animationCount, 1)

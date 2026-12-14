@@ -51,6 +51,7 @@ For a single job with all three dimensions, run `node tools/cli.mjs generate --i
 | `--maturity`, `--lift`, `--lean` | Growth stage in percent, crown lift from −60 to 60, and lean in degrees. Young models have thinner trunks and fewer branches at the specified height. |
 | `--taper` | Crown taper from −100 to 100. Try `--species maple --taper 80` for a narrower top or `--taper -80` for a narrower lower crown. The default is 0. |
 | `--balance` | Crown balance from −100 to 100 percent. Negative values favor local −X and positive values favor +X. Defaults to 0. Try `--species oak --balance -95 --vector screen-print --sprites isometric` to compare the silhouette across views. |
+| `--spiral` | Growth spiral in whole degrees from −270 to 270, default 0. Positive angles turn from +X toward +Z with increasing height. Try `--species calla --seed 872 --branches 7 --spiral -210`. The spiral shapes the resting plant in every view and can be combined with `--torsion` for wind motion. |
 | `--droop`, `--variation` | Outer branch sag and per-leaf color variation in percent. |
 | `--variegation` | Cream leaf markings from 0 to 100 percent. Defaults to 0. For broad leaves try `--species calla --variegation 85`. The seed fixes the pattern. |
 | `--bloom`, `--bloomsize`, `--accent` | Flower, fruit or seed head density and size in percent plus an optional hex color. Check `accents` in `list` and choose a season with the desired features. |

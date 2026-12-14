@@ -475,7 +475,19 @@ function mode(m) {
 function setup() {
   setLibrary()
   writeFields(
-    ['height', 'width', 'girth', 'branches', 'maturity', 'twist', 'lean', 'lift', 'taper', 'balance'],
+    [
+      'height',
+      'width',
+      'girth',
+      'branches',
+      'maturity',
+      'twist',
+      'spiral',
+      'lean',
+      'lift',
+      'taper',
+      'balance',
+    ],
     'structure',
   )
   writeFields(['blocksize'], 'voxelFields')

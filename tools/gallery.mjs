@@ -185,6 +185,20 @@ try {
   }
   comparison('oak-balance')
 
+  for (const spiral of [-210, 0, 210]) {
+    const title = 'Growth spiral ' + (spiral > 0 ? '+' : '') + spiral + '°'
+    await plant({
+      id: 'calla',
+      style: 'Natural',
+      options: { spiral, seed: 872, branches: 7 },
+      zoom: 0.98,
+      labels: [title],
+      active: title,
+    })
+    await capture()
+  }
+  comparison('calla-spiral', 606)
+
   for (const blocksize of [50, 100, 200]) {
     const title = 'Block size ' + blocksize + '%'
     await plant({
