@@ -202,6 +202,10 @@ export class Viewport {
   resize() {
     this.width = Math.max(1, this.host.clientWidth)
     this.height = Math.max(1, this.host.clientHeight)
+    const bar = this.host.parentElement?.querySelector('.behaviors')
+    this.bottomInset = bar?.offsetHeight
+      ? T.MathUtils.clamp(1 - (bar.offsetTop - 14) / this.height, 0, 0.25)
+      : 0
     const pixel = this.p?.style === 'Pixel art'
     const ratio = pixel ? Math.min(1, 168 / this.height) : Math.min(2, devicePixelRatio)
     this.renderer.domElement.style.imageRendering = pixel ? 'pixelated' : 'auto'
@@ -229,16 +233,28 @@ export class Viewport {
         : 0) +
       (2 * Math.abs(p.stembow ?? 0)) / 100 +
       (0.23 * p.width * (p.espalier ?? 0)) / 100
-    const size =
-      Math.max(1.41 * (iso ? 1.04 : 1), (p.width * 1.15 + 0.05 + padding) / aspect) / zoom / heightFactor
+    const centerHeight = iso ? 0.468 : 0.502
+    const roots = p.mode !== '2D' && this.tree?.userData.roots
+    const radius = roots ? (roots.radiusMeters / p.height) * this.tree.userData.heightUnit : 0
+    const ground = radius ? centerHeight * Math.cos(pitch) + radius * Math.abs(Math.sin(pitch)) : 0
+    const span = Math.max(
+      1.41 * (iso ? 1.04 : 1),
+      Math.max(p.width * 1.15 + 0.05 + padding, 2.24 * radius) / aspect,
+      2.24 * ground,
+    )
+    // At reset zoom, keep the nearest root above the motion toolbar.
+    // Leave subsequent zoom and pan relative to that framing.
+    const framed = Math.max(span / heightFactor, (2 * ground) / (1 - this.bottomInset))
+    const lift = Math.max(0, ground - (0.5 - this.bottomInset) * framed)
+    const size = framed / zoom
     const shiftX = (-pan.x * size) / this.height,
-      shiftY = (pan.y * size) / this.height
+      shiftY = (pan.y * size) / this.height - lift
     camera.left = (-size * aspect) / 2 + shiftX
     camera.right = (size * aspect) / 2 + shiftX
     camera.top = size / 2 + shiftY
     camera.bottom = -size / 2 + shiftY
     camera.updateProjectionMatrix()
-    this.origin.set(0, iso ? 0.468 : 0.502, 0)
+    this.origin.set(0, centerHeight, 0)
     camera.position.set(
       Math.sin(yaw) * Math.cos(pitch),
       Math.sin(pitch),
@@ -272,7 +288,7 @@ export class Viewport {
       if (flat) {
         this.vectorRig = {}
         this.flat.innerHTML = illustration(p, this.vectorRig)
-        this.onStats(0, this.flat.querySelectorAll('path,ellipse,circle').length)
+        this.onStats(0, this.flat.querySelectorAll('path,ellipse,circle').length, this.vectorRig)
       } else {
         if (this.tree) {
           this.scene.remove(this.tree)
@@ -353,6 +369,7 @@ export class Viewport {
     if (
       this.p.espalier ||
       this.p.style === 'Quilling' ||
+      this.vectorRig.roots ||
       this.settings.pressure ||
       (this.settings.waveNumber && this.m.breeze.value) ||
       ((this.settings.glide || this.settings.rebounds > 1) && this.m.loss.value)

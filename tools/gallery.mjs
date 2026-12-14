@@ -428,6 +428,30 @@ try {
   }
   triptych('espalier')
 
+  // Hold the crown and camera steady while the ground roots spread.
+  for (const [id, name, style, mode] of [
+    ['oak', 'Oak', 'Natural', '3D'],
+    ['maple', 'Maple', 'Cartoon', '2.5D'],
+    ['mangrove', 'Mangrove', 'Natural', '3D'],
+  ]) {
+    for (let i = 0; i < 40; i++) {
+      const rootreach = Math.round(50 - 50 * Math.cos((i * Math.PI) / 20))
+      const title = name + ' · ' + rootreach + '%'
+      await plant({
+        id,
+        mode,
+        style,
+        options: { seed: 4281, girth: 135, rootreach },
+        labels: [title],
+        active: title,
+        zoom: mode === '2.5D' ? 0.98 : 1.06,
+      })
+      if (mode === '3D') await advance([0.42, 0.29])
+      await capture()
+    }
+  }
+  triptych('root-reach')
+
   for (const gradient of [-100, 0, 100]) {
     const title = 'Leaf gradient ' + (gradient > 0 ? '+' : '') + gradient + '%'
     await plant({

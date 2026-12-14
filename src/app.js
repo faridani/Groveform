@@ -510,6 +510,7 @@ function sync() {
   $('snapshot').title = p.style === 'Cyanotype' ? 'Save sun print as PNG' : 'Transparent PNG'
   $('latin').textContent = sp.latin
   $('label-girth').textContent = plant ? 'Stem thickness' : 'Trunk thickness'
+  $('rootreach').parentElement.hidden = plant
   $('label-width').textContent = plant ? 'Spread' : 'Crown width'
   $('label-size').textContent = sp.kind === 'opuntia' ? 'Pad width' : controls.size[0]
   $('leafwidth').parentElement.hidden = sp.kind === 'opuntia'
@@ -551,6 +552,7 @@ function setup() {
       'height',
       'width',
       'girth',
+      'rootreach',
       'branches',
       'maturity',
       'twist',
@@ -564,6 +566,11 @@ function setup() {
     ],
     'structure',
   )
+  $('rootreach').parentElement.insertAdjacentHTML(
+    'afterend',
+    '<p class="note" id="rootInfo" hidden title="Distance from the base to the farthest point on a root centerline at rest"></p>',
+  )
+  for (const id of ['rootreach', 'n-rootreach']) $(id).setAttribute('aria-describedby', 'rootInfo')
   for (const id of ['espalier', 'n-espalier']) $(id).setAttribute('aria-describedby', 'espalierInfo')
   writeFields(['blocksize'], 'voxelFields')
   $('blocksize').setAttribute('aria-describedby', 'voxelInfo')
@@ -885,7 +892,14 @@ async function start() {
   setup()
   view = new Viewport(
     $('viewport'),
-    (triangles, shapes, { voxel, snow, veneer, wire, origami, espalier } = {}) => {
+    (triangles, shapes, { voxel, snow, veneer, wire, origami, espalier, roots } = {}) => {
+      $('rootInfo').hidden = !roots
+      if (roots) {
+        $('rootInfo').textContent =
+          roots.paths +
+          ' root paths' +
+          (roots.radiusMeters ? ' · ' + roots.radiusMeters.toFixed(2) + ' m radius' : '')
+      }
       $('espalierInfo').hidden = !espalier
       if (espalier) {
         const { guides, widthMeters, depthMeters } = espalier

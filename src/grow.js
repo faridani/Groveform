@@ -3,6 +3,7 @@ import { byID, rng, leafAmount } from './catalog.js'
 import { growForm } from './forms.js'
 import { shapeGrowth, shapeCrown, growthStage } from './condition.js'
 import { bowStems } from './stem-bow.js'
+import { extendRoots } from './roots.js'
 import { trainEspalier, supportClusters } from './espalier.js'
 
 export const v = (x = 0, y = 0, z = 0) => new Vector3(x, y, z)
@@ -326,7 +327,12 @@ export function grow(p, detail = 1) {
   if (clusters) specimen.guides = trainEspalier(specimen, p, clusters)
   if (p.stembow) bowStems(specimen, p)
   if (clusters) supportClusters(specimen, p.girth)
-  if (detail === 0) return shapeGrowth(specimen, p)
+  function finish() {
+    shapeGrowth(specimen, p)
+    if (p.rootreach) extendRoots(specimen, p)
+    return specimen
+  }
+  if (detail === 0) return finish()
 
   // Each shoot carries its own connected whorl of leaves. Use more, smaller
   // leaves on the high-detail mesh, with the same crown and main branches.
@@ -436,5 +442,5 @@ export function grow(p, detail = 1) {
       }
     }
   }
-  return shapeGrowth(specimen, p)
+  return finish()
 }

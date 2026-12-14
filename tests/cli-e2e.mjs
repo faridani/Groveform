@@ -225,6 +225,23 @@ try {
   assert.equal(report.mesh.warnings, 0)
   assert(trained.files.unity && trained.files.unreal && trained.files.vector && trained.files.sprites)
   folders.push(trained.folder)
+  const roots = JSON.parse(await readFile('Examples/root-reach.json', 'utf8'))
+  const oak = generate(roots).models[0]
+  const oakReport = JSON.parse(await readFile(oak.manifest, 'utf8'))
+  const oakProject = JSON.parse(await readFile(join(oak.folder, oak.files.project), 'utf8'))
+  const oakBytes = await readFile(join(oak.folder, oak.files.unreal))
+  const oakGLB = JSON.parse(oakBytes.toString('utf8', 20, 20 + oakBytes.readUInt32LE(12)))
+  assert.equal(oakReport.parameters.rootreach, 100)
+  assert.equal(oakProject.plant.rootreach, 100)
+  assert.equal(oak.mesh.roots.paths, 20)
+  assert(oak.mesh.roots.radiusMeters > 0.25 * oakReport.parameters.height)
+  assert.deepEqual(oakReport.mesh.roots, oak.mesh.roots)
+  assert.deepEqual(oakGLB.nodes.find((n) => n.extras?.groveform).extras.roots, oak.mesh.roots)
+  assert.equal(trained.mesh.roots, undefined)
+  assert.equal(oak.mesh.animationCount, 1)
+  assert.equal(oak.mesh.warnings, 0)
+  assert(oak.files.unity && oak.files.unreal && oak.files.vector && oak.files.sprites)
+  folders.push(oak.folder)
   // A spreading carpet of leaves can exceed the original canopy's frame.
   const glide = JSON.parse(await readFile('Examples/glide.json', 'utf8'))
   const carpet = generate({

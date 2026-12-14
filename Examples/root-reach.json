@@ -1,0 +1,14 @@
+{
+  "species": "oak",
+  "seed": 4281,
+  "season": "summer",
+  "style": "natural",
+  "girth": 135,
+  "rootreach": 100,
+  "wind": 45,
+  "windtravel": 600,
+  "animation": "wind",
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}

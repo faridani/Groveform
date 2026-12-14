@@ -33,6 +33,15 @@ export const slug = (style) => style.toLowerCase().replaceAll(' ', '-')
 
 // Values are [minimum, maximum, step, default, label, unit, tooltip].
 export const shapeParameters = {
+  rootreach: [
+    0,
+    100,
+    1,
+    0,
+    'Root reach',
+    '%',
+    'Extend and fork exposed tree roots along the soil. On mangroves each stilt grows a runner from its foot. Zero keeps the original roots.',
+  ],
   maturity: [
     0,
     100,

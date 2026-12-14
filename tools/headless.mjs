@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import { readFile } from 'node:fs/promises'
 import validator from 'gltf-validator'
+import { byID } from '../src/catalog.js'
 
 export const root = fileURLToPath(new URL('..', import.meta.url))
 export async function openRenderer() {
@@ -83,12 +84,20 @@ export async function openRenderer() {
         // Read the scale embedded in the exported model. The last sprite
         // preview can use a different style from the requested 3D asset.
         const measurements = {}
+        const roots = plant.rootreach && byID(plant.id).group === 'Trees'
         if (
+          roots ||
           plant.espalier ||
           ['Voxel', 'Snowcap', 'Layered wood', 'Wirework', 'Origami'].includes(plant.style)
         ) {
           const gltf = JSON.parse(data.toString('utf8', 20, 20 + data.readUInt32LE(12)))
           const extras = gltf.nodes.find((node) => node.extras?.groveform)?.extras
+          if (roots) {
+            const data = extras?.roots
+            if (!Number.isInteger(data?.paths) || data.paths <= 0 || !(data.radiusMeters > 0))
+              throw Error('Missing surface root dimensions')
+            measurements.roots = data
+          }
           if (plant.espalier) {
             const data = extras?.espalier
             if (!Number.isInteger(data?.guides) || !(data.widthMeters > 0 && data.depthMeters > 0))

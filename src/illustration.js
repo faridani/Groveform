@@ -56,7 +56,7 @@ function stemPaths({ points, radius, end }, turn) {
 
 // The vector view uses cut paper shapes along the same boughs as the 3D mesh.
 export function illustration(p, rig) {
-  const { limbs, sprays, blades, ornaments } = grow(p, 0)
+  const { limbs, sprays, blades, ornaments, roots } = grow(p, 0)
   const colorAt = foliagePalette(p, { sprays, blades })
   const age = growthStage(p)
   const sp = byID(p.id)
@@ -88,6 +88,7 @@ export function illustration(p, rig) {
   }
   if (rig) {
     Object.assign(rig, { limbs, layers: [], paths: null, twisted: false })
+    if (roots) rig.roots = { paths: roots.paths }
     twigs = '<g id="stems">' + twigs + '</g>'
   }
   function layer(rank, x, y, markup, base, tip) {
@@ -444,7 +445,7 @@ export function illustration(p, rig) {
     front += layer(rank, x, y, backPetal + pollen + curl, center)
   }
   const width =
-    Math.max(1050, q(p.width * 1.38)) +
+    Math.max(1050, q(p.width * 1.38), roots ? q(2.25 * roots.radius) : 0) +
     q(Math.abs(Math.tan(((p.lean || 0) * Math.PI) / 180)) * 1.8) +
     q((2 * Math.abs(p.stembow ?? 0)) / 100)
   let art = back + twigs + front
