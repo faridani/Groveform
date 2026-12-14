@@ -65,6 +65,7 @@ export function motionSettings(p, meters = p.height, event) {
     glide: ((p.glide ?? 0) * p.drag) / 10000,
     updraft: p.updraft ?? 0,
     drift: p.windOn ? p.wind / 100 : 0,
+    carry: p.windOn && p.drag ? ((p.windcarry ?? 0) * p.wind) / 100 : 0,
     litter: p.litter,
     slide: retainedSpeed(p),
     bounce: restitution(p),
@@ -217,11 +218,20 @@ export function clipDuration(p, clip) {
   return Math.ceil((tail + travelTime(p, clip)) * 30) / 30
 }
 
+// Additional horizontal drag in the stream sampled at release. Starting
+// from rest, du/dt = k (speed - u)^2. Integrate in metres until contact,
+// then pass the terminal horizontal velocity to the ground response.
+export function windCarry(speed, k, seconds) {
+  const u = k * speed * seconds
+  if (!u) return { distance: 0, velocity: 0 }
+  const fraction = u < 0.001 ? u * (0.5 - u * (1 / 3 - u * (0.25 - u / 5))) : 1 - Math.log1p(u) / u
+  return { distance: speed * seconds * fraction, velocity: (speed * u) / (1 + u) }
+}
+
 // At each takeoff, only a fraction of the previous horizontal speed
 // survives. Accumulate time weighted by that fraction, then apply friction
 // to the residual speed once the last arc ends.
-function groundMotion(s, elapsed, height, drag, offsetX, offsetZ, exitX, exitZ) {
-  const contact = dropTime(height, s.gravity, drag, s.updraft)
+function groundMotion(s, elapsed, height, drag, contact, offsetX, offsetZ, exitX, exitZ) {
   let remaining = Math.max(0, elapsed - contact)
   const impact = impactSpeed(height, s.gravity, drag, s.updraft, contact)
   let duration = (2 * s.bounce * impact) / s.gravity
@@ -293,8 +303,37 @@ export function flight(s, rank, cy, t) {
   }
   let hop = 0,
     travel = 1
+  const contact =
+    f === 1 && (s.bounce || s.slide || s.carry) ? dropTime(distance, s.gravity, k, s.updraft) : 0
+  let carryX = 0,
+    carryZ = 0,
+    momentumX = 0,
+    momentumZ = 0
+  if (s.carry && f) {
+    const local = s.carry * windExposure(s, cy)
+    const heading = windHeading(s, cy)
+    const flow = windCarry(local, k, contact || elapsed)
+    const x = Math.cos(heading) / s.meters,
+      z = Math.sin(heading) / s.meters
+    carryX = x * flow.distance
+    carryZ = z * flow.distance
+    // Ground travel is expressed in multiples of the airborne duration.
+    // Use the velocity at contact, not the average speed during the fall.
+    momentumX = x * flow.velocity * contact
+    momentumZ = z * flow.velocity * contact
+  }
   if (f === 1 && (s.bounce || s.slide)) {
-    const ground = groundMotion(s, elapsed, distance, k, offsetX, offsetZ, exitX, exitZ)
+    const ground = groundMotion(
+      s,
+      elapsed,
+      distance,
+      k,
+      contact,
+      offsetX + momentumX,
+      offsetZ + momentumZ,
+      exitX,
+      exitZ,
+    )
     hop = ground.hop
     travel = ground.travel
     glideX += exitX * ground.runout
@@ -304,8 +343,8 @@ export function flight(s, rank, cy, t) {
   const settle = smooth((f - 0.83) / 0.17) * (1 - clamp((hop * s.meters) / distance))
   return {
     fraction,
-    offsetX: offsetX * travel + glideX,
-    offsetZ: offsetZ * travel + glideZ,
+    offsetX: offsetX * travel + glideX + carryX + momentumX * (travel - 1),
+    offsetZ: offsetZ * travel + glideZ + carryZ + momentumZ * (travel - 1),
     spin,
     settle,
     hop,

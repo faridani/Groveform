@@ -42,12 +42,13 @@ window.gallery = {
     style = 'Natural',
     options = {},
     zoom = 1,
+    pan = [0, 0],
     labels = [],
     active,
   }) {
     view.set({ ...defaults(id, season), mode, style, ...options })
     view.zoom = zoom
-    view.pan.set(0, labels.length ? 18 : 0)
+    view.pan.set(pan[0], pan[1] + (labels.length ? 18 : 0))
     view.frame()
     view.m.clock.value = 0
     view.last = elapsed = 0

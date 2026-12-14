@@ -44,7 +44,7 @@ import { defaults, library, byID, clean, limits, seasons } from './catalog.js'
 import { hasShedParts } from './grow.js'
 import { Viewport } from './viewport.js'
 import { exportModel } from './export.js'
-import { clipDuration, motionSettings, tau, windBend } from './physics.js'
+import { clipDuration, dropTime, motionSettings, tau, windBend, windCarry } from './physics.js'
 import {
   decoration,
   defaultGradientColor,
@@ -381,6 +381,20 @@ function syncPhysics() {
         ? 'Wave speed ' + speed + ' m/s · Halfway at ' + p.shaketravel / 2 + ' ms'
         : 'Raise shake force and flexibility to send a wave.'
   }
+  const carry = $('carryInfo')
+  carry.hidden = !p.windcarry
+  if (p.windcarry) {
+    const settings = motionSettings(p)
+    const k = settings.drag * 0.76
+    const time = dropTime(p.height, settings.gravity, k, settings.updraft)
+    const { distance } = windCarry(settings.carry, k, time)
+    carry.textContent =
+      !p.windOn || !p.wind
+        ? 'Turn on Wind and raise its strength to carry leaves.'
+        : !p.drag
+          ? 'Raise air resistance to carry leaves downwind.'
+          : 'From canopy top · About ' + distance.toFixed(2) + ' m of extra drift before landing'
+  }
   const glide = $('glideInfo')
   glide.hidden = !p.glide
   if (p.glide) {
@@ -655,6 +669,11 @@ function setup() {
     '<p class="note" id="travelInfo" hidden></p>',
   )
   for (const id of ['shaketravel', 'n-shaketravel']) $(id).setAttribute('aria-describedby', 'travelInfo')
+  $('windcarry').parentElement.insertAdjacentHTML(
+    'afterend',
+    '<p class="note" id="carryInfo" hidden title="Extra travel for a leaf with typical drag, released at the top. Excludes the usual drift, glide and ground motion."></p>',
+  )
+  for (const id of ['windcarry', 'n-windcarry']) $(id).setAttribute('aria-describedby', 'carryInfo')
   $('glide').parentElement.insertAdjacentHTML('afterend', '<p class="note" id="glideInfo" hidden></p>')
   for (const id of ['glide', 'n-glide']) $(id).setAttribute('aria-describedby', 'glideInfo')
   writeFields(Object.keys(groundParameters), 'groundFields')

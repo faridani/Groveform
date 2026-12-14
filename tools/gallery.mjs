@@ -558,6 +558,59 @@ try {
   }
   comparison('ginkgo-updraft', 648)
 
+  // Hold release times and the wind field constant in both panels.
+  for (const windcarry of [0, 2.5]) {
+    const title = 'Wind carry · ' + windcarry + ' m/s'
+    await plant({
+      id: 'cherry',
+      season: 'Spring',
+      options: {
+        seed: 429,
+        height: 5,
+        width: 0.91,
+        branches: 7,
+        fullness: 55,
+        bloomsize: 132,
+        windOn: true,
+        wind: 80,
+        direction: 0,
+        shear: 55,
+        windcarry,
+        drag: 95,
+        gravity: 0.8,
+        updraft: 0.55,
+        shed: 79,
+        litter: true,
+        slide: 25,
+      },
+      zoom: 0.655,
+      pan: [-67, -100],
+      labels: [title],
+      active: title,
+    })
+    await advance([0.09, 0.29])
+    await capture(5)
+    await page.evaluate(() => window.gallery.effect('shake'))
+    for (let i = 0; i < 43; i++) {
+      await advance()
+      await capture(i === 42 ? 7 : 1)
+    }
+  }
+  encode(
+    'cherry-wind-carry',
+    [0, 54].flatMap((start) => [
+      '-framerate',
+      '25/2',
+      '-start_number',
+      String(start),
+      '-i',
+      join(frames, '%d.png'),
+    ]),
+    '[0:v][1:v]hstack=inputs=2,trim=end_frame=54,crop=936:480:0:0,scale=702:360:flags=lanczos,' +
+      palette,
+  )
+  number = 0
+
   // Track the same leaves at each time step, changing only their glide ratio.
   for (const glide of [0, 68]) {
     const title = 'Leaf glide ' + glide + '%'

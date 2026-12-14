@@ -331,6 +331,7 @@ export class Viewport {
     m.keepLitter.value = p.litter ? 1 : 0
     m.updraft.value = settings.updraft
     m.leafGlide.value = settings.glide
+    m.windCarry.value = settings.carry
     m.groundSlide.value = settings.slide
     m.groundBounce.value = settings.bounce
     m.rebounds.value = settings.rebounds
@@ -381,7 +382,7 @@ export class Viewport {
       this.vectorRig.roots ||
       this.settings.pressure ||
       ((this.settings.waveNumber || this.settings.tilt) && this.m.breeze.value) ||
-      ((this.settings.glide || this.settings.rebounds > 1) && this.m.loss.value)
+      ((this.settings.glide || this.settings.carry || this.settings.rebounds > 1) && this.m.loss.value)
     ) {
       // Fit bent stems and detached layers on a copy so an export
       // never changes the live camera.
@@ -455,7 +456,11 @@ export class Viewport {
       // Geometry bounds only see the attached leaves. Project the current
       // falling and resting positions through every angle at one scale.
       if (
-        (sample || this.settings.glide || this.settings.pressure || this.settings.rebounds > 1) &&
+        (sample ||
+          this.settings.glide ||
+          this.settings.carry ||
+          this.settings.pressure ||
+          this.settings.rebounds > 1) &&
         this.m.loss.value
       ) {
         const pose = []

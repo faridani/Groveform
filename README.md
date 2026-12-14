@@ -271,6 +271,12 @@ Raise **Updraft** to keep falling leaves airborne longer during Shake or Die. Ri
 
 ![The same ginkgo 2.4 seconds after a shake with updrafts of 0, 0.75 and 1.5 metres per second](docs/gallery/ginkgo-updraft.png)
 
+Turn on **Wind** and raise **Wind carry** under **Physics → Shake & fall** to blow fallen blossoms, leaves and seeds farther downwind during Shake or Die. Set **Air resistance** above zero. Each leaf accelerates toward the wind speed and direction at its release height. It lands at the usual time and can keep moving through a bounce or slide. The default of 0 m/s preserves the original drift.
+
+![Two spring cherries shake together. Blossoms on the right travel farther downwind with Wind carry at 2.5 m/s.](docs/gallery/cherry-wind-carry.gif)
+
+At 80% wind strength, 2.5 m/s gives the crown 2 m/s of extra airflow. The editor estimates about 2.26 m of extra travel for a typical blossom falling from the top of the [5 m cherry on the right](Examples/wind-carry.json). Run `node tools/cli.mjs generate --input Examples/wind-carry.json` for the animation. Add `--animation static --loss 0.79 --out generated/cherry-rest` for the settled blossoms.
+
 Raise **Leaf glide** to make leaves fan out on curved paths during Shake or Die. Leaves near the crown travel farther because they have more height to lose. A leaf falling 5 m at 75% glide and 80% air resistance traces a 3 m horizontal arc before wind drift. The curve can bring it closer to the tree again. Glide leaves the fall time unchanged and works with the wind off.
 
 ![Two identical autumn maples shake together. The leaves on the right glide farther out before settling.](docs/gallery/maple-glide.gif)

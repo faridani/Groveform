@@ -266,6 +266,7 @@ export function motionUniforms() {
     flightParams: { value: new T.Vector4(9.81, 0.5, 5, 1) },
     updraft: { value: 0 },
     leafGlide: { value: 0 },
+    windCarry: { value: 0 },
     keepLitter: { value: 0 },
     groundSlide: { value: 0 },
     groundBounce: { value: 0 },
@@ -281,7 +282,7 @@ export function motionUniforms() {
 // Match physics.js in the shadow and color passes. For very short falls,
 // expand the distance near zero to avoid cancellation in single precision.
 const risingAir = `
-  uniform float updraft, leafGlide;
+  uniform float updraft, leafGlide, windCarry;
   uniform int rebounds;
   float distanceInAir(float u, float r) {
     if (u < .04) return .5*(1.-r*r)*u*u*(1.-2.*r*u/3.+(3.*r*r-1.)*u*u/6.);
@@ -399,10 +400,9 @@ export function addMotion(mesh, uniforms, leaf, style) {
             arc=chord*vec2(cos(mid),sin(mid));
             if(f>=1.&&groundSlide>0.) exitDir=vec2(cos(mid+turn),sin(mid+turn));
           }
-          float hop=0.;
-          if(f>=1.&&(groundSlide>0.||groundBounce>0.)){
+          float hop=0.,contact=0.,hitSpeed=0.;
+          if(f>=1.&&(groundSlide>0.||groundBounce>0.||windCarry>0.)){
             float height=max(.0001,fall.y*flightParams.z);
-            float contact, hitSpeed;
             if(ratio>0.){
               float hit=contactInAir(k*height,ratio);
               contact=hit/rate;
@@ -413,6 +413,23 @@ export function addMotion(mesh, uniforms, leaf, style) {
               float travelHeight=freeFall?2.*height:(1.-exp(-2.*k*height))/k;
               hitSpeed=sqrt(travelHeight*g);
             }
+          }
+          vec2 carryMomentum=vec2(0.);
+          if(windCarry>0.){
+            float seconds=f>=1.?contact:elapsed;
+            float speed=windCarry*startSpeed;
+            float ratioX=k*speed*seconds;
+            // Same integral as windCarry() in physics.js, expanded near
+            // zero to avoid subtracting nearly equal single-precision terms.
+            float fraction=ratioX<.04
+              ?ratioX*(.5-ratioX*(1./3.-ratioX*(.25-ratioX*.2)))
+              :1.-log(1.+ratioX)/ratioX;
+            float angle=windProfile.w+windVeer*startLevel*startSpeed;
+            vec2 freeRun=vec2(cos(angle),sin(angle))*speed*seconds/flightParams.z;
+            arc+=freeRun*fraction;
+            carryMomentum=freeRun*(ratioX/(1.+ratioX));
+          }
+          if(f>=1.&&(groundSlide>0.||groundBounce>0.)){
             float duration=2.*groundBounce*hitSpeed/g;
             float remaining=fall.w<previousLoss?100.:max(0.,elapsed-contact);
             float airTime=0., retention=1.;
@@ -425,7 +442,7 @@ export function addMotion(mesh, uniforms, leaf, style) {
               duration*=groundBounce;
               retention*=groundSlide;
             }
-            vec2 momentum=shift+exitDir*(leafGlide*hitSpeed*contact/flightParams.z);
+            vec2 momentum=shift+carryMomentum+exitDir*(leafGlide*hitSpeed*contact/flightParams.z);
             float speed=groundSlide*retention*length(momentum)*flightParams.z/contact;
             float stopTime=min(groundSlide,min(contact,speed/(.08*g)));
             float dt=min(stopTime,remaining);

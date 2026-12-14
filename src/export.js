@@ -155,7 +155,7 @@ export function motionTracks(mesh, p, clip, meters = p.height) {
     const count =
       s.rebounds > 1
         ? 30
-        : s.glide || s.slide || s.bounce || (s.updraft && s.drag)
+        : s.glide || s.carry || s.slide || s.bounce || (s.updraft && s.drag)
           ? 15
           : Math.min(15, Math.max(9, Math.ceil(duration * 2.7)))
     if (s.travel) travellingShake(add, s, fall, limit, duration, count)

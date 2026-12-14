@@ -288,6 +288,15 @@ export const fallParameters = {
     '%',
     'Slow the descent, increase drift and let leaves tumble.',
   ],
+  windcarry: [
+    0,
+    5,
+    0.05,
+    0,
+    'Wind carry',
+    'm/s',
+    'Extra horizontal airflow at full wind strength. Air resistance pulls released leaves and seeds along the wind at their release height. Turn on Wind and try Shake.',
+  ],
   glide: [
     0,
     100,

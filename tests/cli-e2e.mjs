@@ -46,6 +46,7 @@ try {
       gradient: -78,
       gradientcolor: '#fa7b35',
       drag: 80,
+      windcarry: 2.45,
       glide: 71,
       litter: true,
       slide: 77,
@@ -73,6 +74,7 @@ try {
     assert.equal(manifest.parameters.slide, 77)
     assert.equal(manifest.parameters.rebounds, 3)
     assert.equal(manifest.parameters.glide, 71)
+    assert.equal(manifest.parameters.windcarry, 2.45)
     assert.equal(manifest.mesh.animationCount, 1)
     assert.equal(manifest.mesh.warnings, 0)
     assert.equal(manifest.mesh.voxel, undefined)
@@ -313,6 +315,17 @@ try {
   const litter = [...drawing.matchAll(/translate\(([^,()]+),0\) scale\(/g)].map((m) => Number(m[1]))
   assert(litter.length > 0 && Math.max(...litter) - Math.min(...litter) > 1500)
   assert(litter.every((x) => left < x && x < left + width))
+  const cherry = JSON.parse(await readFile('Examples/wind-carry.json', 'utf8'))
+  const gust = generate({ ...cherry, animation: 'static', target: 'unreal', loss: 0.79, windcarry: 4.5 })
+    .models[0]
+  const petals = await readFile(join(gust.folder, gust.files.vector), 'utf8')
+  const bounds = petals
+    .match(/viewBox="([^"]+)"/)[1]
+    .split(' ')
+    .map(Number)
+  const drift = [...petals.matchAll(/translate\(([^,()]+),0\) scale\(/g)].map((m) => Number(m[1]))
+  assert(drift.length > 0 && Math.max(...drift) > 1000)
+  assert(drift.every((x) => x > bounds[0] && x < bounds[0] + bounds[2]))
   const result = spawnSync(
     blender,
     [
