@@ -101,7 +101,22 @@ function leafMap(id, relief = false) {
     stroke(0, 0, length, 0, needle ? 0.008 : 0.005, relief ? '#7496e0' : '#fffbdab3')
     ctx.restore()
   }
-  if (id === 'maple' || id === 'ginkgo') {
+  if (id === 'opuntia') {
+    // Solid waxy skin, with a fine mottled surface instead of a leaf cutout.
+    ctx.fillStyle = relief ? '#8080ff' : '#f4f8ef'
+    ctx.fillRect(0, 0, 1, 1)
+    for (let i = 0; i < 3800; i++) {
+      const x = r(),
+        y = r(),
+        radius = r(0.001, 0.012)
+      ctx.fillStyle = relief ? '#7895f830' : '#6a824c13'
+      ctx.beginPath()
+      ctx.arc(x, y, radius, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.fillStyle = relief ? '#866bf844' : '#ffffdd38'
+      ctx.fillRect(x, y, radius, radius * 0.6)
+    }
+  } else if (id === 'maple' || id === 'ginkgo') {
     stroke(0.5, 1, 0.5, 0.73, 0.013, relief ? '#8080ff' : '#e3c8a8')
     for (let i = -3; i <= 3; i++) {
       const a = i * (id === 'maple' ? 0.545 : 0.292),

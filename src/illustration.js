@@ -7,6 +7,7 @@ import { spatheRims, lotusPads } from './herbs.js'
 import { floweringHeart, drawHeart } from './hearts.js'
 import { drawBrush } from './bottlebrush.js'
 import { drawLemon } from './lemon.js'
+import { drawPearPad, drawPearCrop } from './prickly-pear.js'
 import { leafTint, showBloom, growthStage, variegation, creamTint } from './condition.js'
 import { flight, windExposure, windHeading, windTwist } from './physics.js'
 import { rng, leafAmount, byID } from './catalog.js'
@@ -187,12 +188,20 @@ export function illustration(p, rig) {
     }
   }
   const rims = sp.form?.spathe ? spatheRims(blades) : null
+  if (sp.kind === 'opuntia') {
+    for (const pad of blades.sort((a, b) => a.tip.z - b.tip.z)) {
+      const { rank, base, tip } = pad
+      const mid = base.clone().lerp(tip, 0.5)
+      const art = drawPearPad(pad, p, foliageColor(p.color, pad.shade, rank))
+      front += layer(rank, q(mid.x), -q(mid.y), art, base, tip)
+    }
+  }
   // Paint the citrus blossoms above the dense leaves, just below their pollen.
   if (sp.kind === 'lemon' && p.season === 'Spring')
     blades.sort((a, b) => Number(b.part === 'leaf') - Number(a.part === 'leaf'))
   for (const { base, tip, side, bow, shade, rank, part } of blades) {
     if (rims && part !== 'leaf') continue
-    if (pads && part === 'leaf') continue
+    if (sp.kind === 'opuntia' || (pads && part === 'leaf')) continue
     const mid = tip.clone().lerp(base, 0.5)
     mid.y += bow
     const breadth = Math.max(side.length(), 0.006)
@@ -271,6 +280,11 @@ export function illustration(p, rig) {
     const { center, radii, tint: hex, rank, shade } = ornament
     const x = q(center.x),
       y = -q(center.y)
+    if (sp.kind === 'opuntia') {
+      const art = drawPearCrop(ornament, foliageColor(hex, shade, rank))
+      front += layer(rank, x, y, art, center)
+      continue
+    }
     if (ornament.lemon) {
       const art = drawLemon(ornament, foliageColor(hex, shade, rank))
       const group = layer(rank, x, y, art, center)

@@ -76,7 +76,8 @@ function spiralGrowth(plant, degrees, id) {
         turn.set(sheath, a)
       }
     }
-    mark(tip, a)
+    // Each cactus pad is a stem segment. Its tip is the next pad's joint.
+    mark(tip, id === 'prickly-pear' ? angle(tip.y) : a)
     rotate(side, a + fan)
   }
   for (const { center, axis, rank } of plant.ornaments) {

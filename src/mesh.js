@@ -11,6 +11,7 @@ import { spatheRims, lotusPads } from './herbs.js'
 import { floweringHeart, heartMesh } from './hearts.js'
 import { brushMesh } from './bottlebrush.js'
 import { lemonMesh } from './lemon.js'
+import { pearMesh } from './prickly-pear.js'
 
 class Buffer {
   pos = []
@@ -256,6 +257,10 @@ function foliageMesh(p, model, poly, detailed) {
     (sp.group === 'Plants' && sp.kind !== 'crown') ||
     p.id === 'palm' ||
     ['palmFan', 'branchFan', 'lemon'].includes(sp.kind)
+  if (sp.kind === 'opuntia') {
+    pearMesh(buf, p, model, poly, detailed)
+    return buf.n ? buf.build() : null
+  }
   const rims = sp.form?.spathe ? spatheRims(model.blades) : null
   const pads = sp.kind === 'lotus' ? lotusPads(model.blades) : null
   if (pads) for (const pad of pads.values()) lotusMesh(buf, p, pad, detailed ? 9 : poly ? 3 : 5)

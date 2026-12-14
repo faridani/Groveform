@@ -1,6 +1,6 @@
 # Groveform
 
-Groveform is a procedural plant editor with [57 tree and plant presets](Examples/Plant%20library.png). Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [58 tree and plant presets](Examples/Plant%20library.png). Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -85,6 +85,8 @@ Under **Foliage**, increase **Variegation** to add cream leaf margins and pale p
 **Crimson Bottlebrush** (`bottlebrush`) grows narrow evergreen leaves on a fan of woody canes. Red flower spikes with gold tips open in spring and summer. Autumn brings clusters of brown seed capsules. Adjust **Canes** and **Flower size** or run `node tools/cli.mjs generate --input Examples/bottlebrush.json` for a [summer shrub](Examples/bottlebrush.json) with a wind loop, SVG artwork and eight isometric views.
 
 **Lemon Tree** (`lemon`) has a low, branching trunk and arching shoots. Spring adds five-petaled white blossoms. The summer lemons turn golden in autumn, and fewer fruits hang among the darker winter leaves. Adjust **Fruit size** to change the rind and stem together. Run `node tools/cli.mjs generate --input Examples/lemon.json` for a [summer tree](Examples/lemon.json) with a shake animation, watercolor artwork and eight isometric views.
+
+**Prickly Pear** (`prickly-pear`) grows chains of flattened pads on a short woody base. Spring brings golden flowers, Summer adds red fruit, Autumn deepens the fruit to purple and Winter leaves the pads bare. Adjust **Arms** and **Pad width** to shape the cactus. In Summer, set **Leaves per shake** to **25%** and shake once to drop the fruit while keeping every pad. Run `node tools/cli.mjs generate --input Examples/prickly-pear.json` for a [flowering cactus](Examples/prickly-pear.json) with a wind loop, SVG and eight isometric views.
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 

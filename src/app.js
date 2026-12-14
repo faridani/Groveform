@@ -449,6 +449,7 @@ function sync() {
   $('latin').textContent = sp.latin
   $('label-girth').textContent = plant ? 'Stem thickness' : 'Trunk thickness'
   $('label-width').textContent = plant ? 'Spread' : 'Crown width'
+  $('label-size').textContent = sp.kind === 'opuntia' ? 'Pad width' : controls.size[0]
   $('label-branches').textContent =
     sp.form?.unit || (plant ? 'Stems' : p.id === 'palm' ? 'Fronds' : 'Branches')
   $('twist').parentElement.hidden = ['agave', 'grass', 'fern'].includes(p.id)

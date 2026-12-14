@@ -1,0 +1,13 @@
+{
+  "species": "prickly-pear",
+  "seed": 4281,
+  "season": "spring",
+  "animation": "wind",
+  "flexibility": 42,
+  "flutter": 28,
+  "gusts": 47,
+  "inertia": 54,
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}
