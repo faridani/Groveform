@@ -12,7 +12,7 @@ Groveform is a procedural plant editor with [52 tree and plant presets](Examples
 | **Lavender · Wind** | **Apple tree · Shake** | **Jacaranda · Die** |
 | ![Lavender stems swaying in the wind](docs/gallery/lavender-wind.gif) | ![A shake dislodges part of an apple tree canopy](docs/gallery/apple-shake.gif) | ![Jacaranda foliage turns brown and falls away to reveal bare branches](docs/gallery/jacaranda-die.gif) |
 | **Japanese maple · Render styles** | **Silver birch · Plant health** | **Corn poppy · Bloom controls** |
-| ![Maple in Natural, Cartoon, Cubism, Clay, Porcelain, Stained glass, Low poly, Pixel art, Ink, Cut paper and Illustration styles](docs/gallery/maple-styles.gif) | ![A birch progressing through healthy, semi-healthy and sick states](docs/gallery/birch-health.gif) | ![Corn poppy with changing flower density, petal sizes and colors](docs/gallery/poppy-blooms.gif) |
+| ![Maple in Natural, Cartoon, Cubism, Clay, Porcelain, Stained glass, Low poly, Pixel art, Ink, Cut paper, Watercolor and Illustration styles](docs/gallery/maple-styles.gif) | ![A birch progressing through healthy, semi-healthy and sick states](docs/gallery/birch-health.gif) | ![Corn poppy with changing flower density, petal sizes and colors](docs/gallery/poppy-blooms.gif) |
 
 The first corn poppy GIF comes from the original 11.7-second screen recording. The other eight animations use Groveform's renderer.
 
@@ -76,6 +76,7 @@ Under **Foliage**, increase **Variegation** to add cream leaf margins and pale p
 | Stained glass | Jewel-colored panes with dark lead seams and copper stems. The seams are part of the mesh and move with each leaf. |
 | Pixel art | Outlined raster image from a 3D model. |
 | Illustration, Ink and Cut paper | Vector shapes, monochrome hatching or folded polygon artwork. Choose SVG or PNG. |
+| Watercolor | Layered washes, irregular brush edges and speckles on a transparent background. The SVG keeps the shapes editable. Use PNG for viewers without SVG filter support. |
 
 Mesh exports preserve shape and vertex color. The final look also depends on the target engine's lighting and shaders. Cartoon edge shading, porcelain highlights and the backlit effect in Stained glass are viewport effects. Use a PNG or sprite sheet to preserve the rendered appearance.
 

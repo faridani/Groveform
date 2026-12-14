@@ -1,5 +1,6 @@
 import { Color } from 'three'
 import { grow } from './grow.js'
+import { canopyWash, watercolorDefs } from './watercolor.js'
 import { spatheRims } from './herbs.js'
 import { leafTint, showBloom, growthStage, variegation, creamTint } from './condition.js'
 import { flight, windExposure } from './physics.js'
@@ -19,7 +20,8 @@ export function illustration(p) {
     amount = leafAmount(p)
   const trunk = p.dead ? '#705944' : p.bark
   const paper = p.style === 'Cut paper',
-    ink = p.style === 'Ink'
+    ink = p.style === 'Ink',
+    watercolor = p.style === 'Watercolor'
   const foliageColor = (hex, m, rank) =>
     '#' + leafTint(new Color(hex).multiplyScalar(m), p, rank).getHexString()
   let twigs = '',
@@ -90,6 +92,8 @@ export function illustration(p) {
           `M${x - w},${y + 0.1 * h} L${x},${y - h * 1.63} L${x + 0.5 * w},${y + 0.1 * h}Z`,
           light,
         )
+      } else if (watercolor) {
+        mark = canopyWash(x, y, w, h, light, dark, rank, p.id === 'willow')
       } else {
         mark = `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="${dark}"/>`
         for (let i = 0; i < 10; i++) {
@@ -105,9 +109,15 @@ export function illustration(p) {
             v = y + Math.round(r(-h * 0.65, h * 0.08))
           mark += path(`M${u},${v}q-5,-18 17,-21q1,16 -17,21`, tint(p.color, lit * 1.72))
         }
-        if (p.id === 'shrub' && p.season === 'Summer' && showBloom(rank, age.bloom / 100))
-          mark += `<circle cx="${x}" cy="${y - h}" r="${(42 * age.bloomsize) / 100}" fill="${age.accent || '#baa1f4'}"/>`
       }
+      if (
+        !paper &&
+        !ink &&
+        p.id === 'shrub' &&
+        p.season === 'Summer' &&
+        showBloom(rank, age.bloom / 100)
+      )
+        mark += `<circle cx="${x}" cy="${y - h}" r="${(42 * age.bloomsize) / 100}" fill="${age.accent || '#baa1f4'}"/>`
       if (c.z < -0.08) back += layer(rank, x, y, mark)
       else front += layer(rank, x, y, mark)
     }
@@ -164,7 +174,15 @@ export function illustration(p) {
       const pigment = creamTint(new Color(foliageColor(c, shade, rank)), Math.sqrt(marking))
       edge = path(rim, '#' + pigment.getHexString())
     }
-    front += layer(rank, q(mid.x), -q(mid.y), shape + edge)
+    let vein = ''
+    if (watercolor && part === 'leaf' && breadth > 0.018) {
+      const inner = mid.clone().lerp(left, 0.19)
+      vein = path(
+        'M' + pair(base) + 'Q' + pair(mid) + ' ' + pair(tip) + 'Q' + pair(inner) + ' ' + pair(base),
+        foliageColor(c, shade * 0.49, rank),
+      )
+    }
+    front += layer(rank, q(mid.x), -q(mid.y), shape + edge + vein)
   }
   for (const { center, radii, tint: hex, rank, shade } of ornaments) {
     const x = q(center.x),
@@ -229,6 +247,10 @@ export function illustration(p) {
     Math.max(1050, q(p.width * 1.38)) + q(Math.abs(Math.tan(((p.lean || 0) * Math.PI) / 180)) * 1.8)
   let art = back + twigs + front
   let defs = ''
+  if (watercolor) {
+    defs = watercolorDefs(p.seed)
+    art = '<g filter="url(#watercolor)" fill-opacity=".72" stroke-linejoin="round">' + art + '</g>'
+  }
   if (ink) {
     defs =
       '<defs>' +

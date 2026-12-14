@@ -10,7 +10,7 @@ export const modelStyles = [
   'Porcelain',
   'Stained glass',
 ]
-export const vectorStyles = ['Illustration', 'Ink', 'Cut paper']
+export const vectorStyles = ['Illustration', 'Ink', 'Cut paper', 'Watercolor']
 export const isVector = (style) => vectorStyles.includes(style)
 export const isSolid = (style) => modelStyles.includes(style) && style !== 'Natural'
 export const slug = (style) => style.toLowerCase().replaceAll(' ', '-')

@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdir, writeFile, stat, mkdtemp, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { root } from './headless.mjs'
+import { isVector } from '../src/parameters.js'
 
 const output = join(root, 'docs/gallery')
 const checks = join(root, '.checks')
@@ -111,10 +112,11 @@ try {
     'Pixel art',
     'Ink',
     'Cut paper',
+    'Watercolor',
     'Illustration',
   ]
   for (const style of surfaces) {
-    const flat = ['Illustration', 'Ink', 'Cut paper'].includes(style)
+    const flat = isVector(style)
     await plant({
       id: 'maple',
       mode: flat ? '2D' : '3D',
