@@ -1,6 +1,6 @@
 # Groveform
 
-Groveform is a procedural plant editor with [60 tree and plant presets](Examples/Plant%20library.png). Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [60 tree and plant presets](Examples/Plant%20library.png) and 20 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -12,7 +12,7 @@ Groveform is a procedural plant editor with [60 tree and plant presets](Examples
 | **Lavender · Wind** | **Apple tree · Shake** | **Jacaranda · Die** |
 | ![Lavender stems swaying in the wind](docs/gallery/lavender-wind.gif) | ![A shake dislodges part of an apple tree canopy](docs/gallery/apple-shake.gif) | ![Jacaranda foliage turns brown and falls away to reveal bare branches](docs/gallery/jacaranda-die.gif) |
 | **Japanese maple · Render styles** | **Silver birch · Plant health** | **Corn poppy · Bloom controls** |
-| ![Maple in Natural, Cartoon, Cubism, Voxel, Snowcap, Layered wood, Clay, Porcelain, Stained glass, Wirework, Low poly, Pixel art, Ink, Cut paper, Watercolor, Screen print, Embroidery, Cyanotype and Illustration styles](docs/gallery/maple-styles.gif) | ![A birch progressing through healthy, semi-healthy and sick states](docs/gallery/birch-health.gif) | ![Corn poppy with changing flower density, petal sizes and colors](docs/gallery/poppy-blooms.gif) |
+| ![Maple in Natural, Cartoon, Cubism, Voxel, Snowcap, Layered wood, Clay, Porcelain, Stained glass, Wirework, Low poly, Pixel art, Ink, Cut paper, Watercolor, Screen print, Embroidery, Cyanotype, Mosaic and Illustration styles](docs/gallery/maple-styles.gif) | ![A birch progressing through healthy, semi-healthy and sick states](docs/gallery/birch-health.gif) | ![Corn poppy with changing flower density, petal sizes and colors](docs/gallery/poppy-blooms.gif) |
 
 The first corn poppy GIF comes from the original 11.7-second screen recording. The other eight animations use Groveform's renderer.
 
@@ -126,8 +126,13 @@ Use **Leaf gradient** to blend a second color into the upper leaves with a posit
 | Screen print | A limited ink palette, dark outlines and halftone dots. Rounded canopies have an offset gold layer that moves with the foliage. Export a transparent PNG or an SVG with editable patterns. |
 | Embroidery | Scalloped crowns, cream seams and rows of thread that follow the leaves and petals. Export an editable SVG or a transparent PNG. The [sunflower example](Examples/embroidery.json) pairs the stitched SVG with a cartoon model and wind loop. |
 | Cyanotype | Botanical sun prints with pale veins and translucent leaflets on indigo paper. The paper stays still as the plant sways. The [sword fern example](Examples/cyanotype.json) pairs a print with a 3D wind loop. |
+| Mosaic | Glazed tiles form rings in tree crowns and follow the veins of leaves and petals. Bark and fruit use a broken stone pattern. Adjust **Tile size** from 50% to 200%. |
 
 ![Sword fern, sunflower and lemon tree rendered as Cyanotype sun prints](docs/gallery/cyanotype.png)
+
+Choose **Mosaic** for a transparent PNG or editable SVG. Smaller tiles give the canopy more seams. Larger tiles keep the color bands legible in small images. Wind and shaking move all the pieces of each leaf together. The [autumn maple example](Examples/mosaic.json) pairs this artwork with a cartoon wind loop and eight isometric views.
+
+![Japanese maple, sacred lotus and blue agave in Mosaic with tile sizes of 130%, 105% and 85%](docs/gallery/mosaic.png)
 
 Choose **Voxel** to reveal **Block size**. Try **50%** for fine petals or **200%** for larger blocks and fewer triangles. **100%** restores the original grid. The readout shows the number of blocks in the plant’s height and the fitted edge length in centimeters. Changing block size keeps your seed and target height.
 

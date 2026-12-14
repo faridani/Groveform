@@ -23,6 +23,7 @@ export const vectorStyles = [
   'Screen print',
   'Embroidery',
   'Cyanotype',
+  'Mosaic',
 ]
 export const isVector = (style) => vectorStyles.includes(style)
 export const isSolid = (style) => modelStyles.includes(style) && style !== 'Natural'
@@ -271,6 +272,15 @@ export const groundParameters = {
 }
 export const dynamics = { ...windParameters, ...fallParameters, ...groundParameters }
 const styleParameters = {
+  tilesize: [
+    50,
+    200,
+    1,
+    100,
+    'Tile size',
+    '%',
+    'Mosaic only. Use small tiles for fine detail or larger tiles for broader bands of color.',
+  ],
   wirewidth: [
     50,
     200,

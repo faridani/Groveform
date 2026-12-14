@@ -48,6 +48,19 @@ try {
     assert.equal(await page.locator('#snowSettings').isVisible(), style === 'Snowcap')
     assert.equal(await page.locator('#veneerSettings').isVisible(), style === 'Layered wood')
     assert.equal(await page.locator('#wireSettings').isVisible(), style === 'Wirework')
+    assert.equal(await page.locator('#mosaicSettings').isVisible(), style === 'Mosaic')
+    if (style === 'Mosaic') {
+      assert.equal((await state()).mode, '2D')
+      await num('tilesize', 60)
+      const fine = await snap('mosaic-fine')
+      await num('tilesize', 165)
+      assert.notEqual(await snap('mosaic-coarse'), fine)
+      await snap('mosaic-settings', true)
+      await click('#undo')
+      assert.equal((await state()).tilesize, 60)
+      await click('#redo')
+      assert.equal((await state()).tilesize, 165)
+    }
     if (style === 'Wirework') {
       assert.match(await page.locator('#wireInfo').innerText(), /^\d+ strands · [\d.]+ m of wire$/)
       await num('wirewidth', 55)
@@ -121,7 +134,7 @@ try {
       await snap('isometric-blocks', true)
       await click('[data-mode="3D"]')
     }
-    if (['Watercolor', 'Screen print', 'Embroidery', 'Cyanotype'].includes(style)) {
+    if (['Watercolor', 'Screen print', 'Embroidery', 'Cyanotype', 'Mosaic'].includes(style)) {
       for (const format of ['svg', 'png']) {
         await click('#export')
         await page.selectOption('#format', format)
@@ -135,6 +148,7 @@ try {
           if (style === 'Screen print') assert.match(bytes.toString(), /<pattern id="screen-/)
           else if (style === 'Embroidery') assert.match(bytes.toString(), /<pattern id="thread-/)
           else if (style === 'Cyanotype') assert.match(bytes.toString(), /<g id="cyanotype">/)
+          else if (style === 'Mosaic') assert.match(bytes.toString(), /<g id="mosaic"/)
           else assert.match(bytes.toString(), /filter="url\(#watercolor\)"/)
         } else {
           assert.equal(bytes.readUInt32BE(16), 512)
@@ -341,6 +355,7 @@ try {
   assert.equal(before.snow, 88)
   assert.equal(before.layerthickness, 210)
   assert.equal(before.wirewidth, 155)
+  assert.equal(before.tilesize, 165)
   assert.equal(before.droop, 44)
   assert.equal(before.variation, 38)
   assert.equal(before.variegation, 88)
@@ -380,6 +395,7 @@ try {
   assert.equal(await page.locator('#n-shaketravel').inputValue(), '240')
   assert.equal(await page.locator('#n-updraft').inputValue(), '0.65')
   assert.equal(await page.locator('#n-wirewidth').inputValue(), '155')
+  assert.equal(await page.locator('#n-tilesize').inputValue(), '165')
   assert.equal(await page.locator('#n-glide').inputValue(), '85')
   await click('#physicsWind')
   await click('#plantTab')

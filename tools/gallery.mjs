@@ -121,6 +121,7 @@ try {
     'Screen print',
     'Embroidery',
     'Cyanotype',
+    'Mosaic',
     'Illustration',
   ]
   for (const style of surfaces) {
@@ -227,6 +228,26 @@ try {
     await capture()
   }
   comparison('cyanotype', 594)
+
+  for (const [id, label, tilesize] of [
+    ['maple', 'Japanese maple', 130],
+    ['lotus', 'Sacred lotus', 105],
+    ['agave', 'Blue agave', 85],
+  ]) {
+    const title = label + ' · ' + tilesize + '%'
+    await plant({
+      id,
+      mode: '2D',
+      season: id === 'maple' ? 'Autumn' : 'Summer',
+      style: 'Mosaic',
+      options: { tilesize, width: 1.02, seed: id === 'maple' ? 7216 : 4281 },
+      labels: [title],
+      active: title,
+      zoom: 1.19,
+    })
+    await capture()
+  }
+  comparison('mosaic', 599)
 
   for (const balance of [-95, 0, 95]) {
     const title = 'Crown balance ' + (balance > 0 ? '+' : '') + balance + '%'

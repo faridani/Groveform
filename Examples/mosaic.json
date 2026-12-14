@@ -1,0 +1,15 @@
+{
+  "species": "maple",
+  "seed": 7216,
+  "season": "autumn",
+  "width": 1.02,
+  "style": "cartoon",
+  "vector": "mosaic",
+  "tilesize": 130,
+  "sprites": "isometric",
+  "animation": "wind",
+  "wind": 65,
+  "windload": 42,
+  "veer": 25,
+  "target": "both"
+}

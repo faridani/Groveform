@@ -4,6 +4,7 @@ import { canopyWash, watercolorDefs } from './watercolor.js'
 import { printedCanopy, screenPrint } from './screen-print.js'
 import { embroidery, seam, sewnCanopy } from './embroidery.js'
 import { cyanotype, cyanSpray, cyanVeins } from './cyanotype.js'
+import { mosaic } from './mosaic.js'
 import { spatheRims, lotusPads } from './herbs.js'
 import { floweringHeart, drawHeart } from './hearts.js'
 import { drawBrush } from './bottlebrush.js'
@@ -54,6 +55,7 @@ export function illustration(p, rig) {
     ink = p.style === 'Ink',
     print = p.style === 'Screen print',
     cyan = p.style === 'Cyanotype',
+    tiles = p.style === 'Mosaic' ? mosaic(p) : null,
     sewn = p.style === 'Embroidery' ? embroidery() : null,
     watercolor = p.style === 'Watercolor'
   const foliageColor = (hex, m, rank) =>
@@ -96,7 +98,19 @@ export function illustration(p, rig) {
       const light = marking ? '#' + creamTint(new Color(topColor), marking).getHexString() : topColor,
         dark = foliageColor(pigment, lit * 0.73, rank)
       let mark = ''
-      if (cyan) {
+      if (tiles) {
+        mark = tiles.canopy(
+          x,
+          y,
+          w,
+          h,
+          rank,
+          light,
+          dark,
+          p.id === 'willow',
+          p.id === 'spruce' || sp.kind === 'evergreen',
+        )
+      } else if (cyan) {
         mark = cyanSpray(
           x,
           y,
@@ -247,6 +261,12 @@ export function illustration(p, rig) {
             : p.color
     const d =
       'M' + pair(base) + 'Q' + pair(left) + ' ' + pair(tip) + 'Q' + pair(right) + ' ' + pair(base)
+    const marking = part === 'leaf' ? variegation(p, rank) : 0
+    if (tiles) {
+      const art = tiles.blade(base, mid, tip, left, rank, foliageColor(c, shade, rank), marking)
+      front += layer(rank, q(pivotX), -q(mid.y), art, base, tip)
+      continue
+    }
     const shape = sewn
       ? path(d, sewn.fill(foliageColor(c, shade, rank), (-a * 180) / Math.PI))
       : paper
@@ -259,7 +279,6 @@ export function illustration(p, rig) {
             foliageColor(c, shade * 1.36, rank),
           )
         : path(d, foliageColor(c, shade, rank))
-    const marking = part === 'leaf' ? variegation(p, rank) : 0
     let edge = ''
     if (marking) {
       const outer = rank < 0.5 ? left : right
@@ -417,6 +436,11 @@ export function illustration(p, rig) {
     const plate = cyanotype(art, width, p.seed)
     defs = plate.paper
     art = plate.art
+  }
+  if (tiles) {
+    const finished = tiles.finish(art)
+    defs = finished.defs
+    art = finished.art
   }
   if (watercolor) {
     defs = watercolorDefs(p.seed)

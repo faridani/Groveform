@@ -225,6 +225,7 @@ function setLibrary() {
             snow: p.snow,
             layerthickness: p.layerthickness,
             wirewidth: p.wirewidth,
+            tilesize: p.tilesize,
             mode: p.mode,
             health: p.health,
             ...weatherOf(p),
@@ -422,6 +423,7 @@ function fieldValues() {
   $('snowSettings').hidden = p.style !== 'Snowcap'
   $('veneerSettings').hidden = p.style !== 'Layered wood'
   $('wireSettings').hidden = p.style !== 'Wirework'
+  $('mosaicSettings').hidden = p.style !== 'Mosaic'
   syncPhysics()
 }
 function listenFields() {
@@ -546,6 +548,8 @@ function setup() {
     $(id).setAttribute('aria-describedby', 'veneerInfo')
   writeFields(['wirewidth'], 'wireFields')
   for (const id of ['wirewidth', 'n-wirewidth']) $(id).setAttribute('aria-describedby', 'wireInfo')
+  writeFields(['tilesize'], 'mosaicFields')
+  for (const id of ['tilesize', 'n-tilesize']) $(id).setAttribute('aria-describedby', 'mosaicInfo')
   writeFields(['bloom', 'bloomsize'], 'blooms')
   writeFields(['fullness', 'size', 'droop', 'variation', 'variegation', 'gradient'], 'foliage')
   writeFields(['direction'], 'heading')

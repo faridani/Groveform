@@ -145,6 +145,17 @@ try {
   assert(gltf.materials.every((m) => m.pbrMetallicRoughness.metallicFactor > 0.5))
   assert.deepEqual(gltf.nodes.find((n) => n.extras?.wire).extras.wire, lotus.mesh.wire)
   folders.push(sculpture.folder)
+  const mosaic = JSON.parse(await readFile('Examples/mosaic.json', 'utf8'))
+  const tiles = generate(mosaic).models[0]
+  const artwork = await readFile(join(tiles.folder, tiles.files.vector), 'utf8')
+  assert.match(artwork, /<g id="mosaic"/)
+  assert.match(artwork, /<pattern id="stone-/)
+  const tiled = JSON.parse(await readFile(tiles.manifest, 'utf8'))
+  assert.equal(tiled.parameters.tilesize, mosaic.tilesize)
+  assert.equal(tiled.parameters.style, 'Cartoon')
+  assert.equal(tiled.mesh.animationCount, 1)
+  assert.equal(tiled.mesh.warnings, 0)
+  folders.push(tiles.folder)
   const orchard = JSON.parse(await readFile('Examples/orchard.json', 'utf8'))
   const orchardModel = generate(orchard).models[0]
   const svg = await readFile(join(orchardModel.folder, orchardModel.files.vector), 'utf8')

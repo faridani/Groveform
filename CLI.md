@@ -62,7 +62,8 @@ For a single job with all three dimensions, run `node tools/cli.mjs generate --i
 | `--snow` | Snowcap buildup from 0 to 100 percent. The default of 50 preserves existing projects. Use 0 to remove snow and frost. Try `--species fir --season winter --style snowcap --snow 85`. |
 | `--layerthickness` | Layered wood sheet thickness from 50 to 250 percent. Defaults to 100. Try `--species baobab --seed 1398 --width 1.09 --style layered-wood --layerthickness 210` for broad steps. The report and manifest include `mesh.veneer.layers` (including a partial top sheet) and the fitted thickness of a full sheet in `mesh.veneer.thicknessMeters`. |
 | `--wirewidth` | Wirework strand diameter from 50 to 200 percent, default 100. Changing thickness preserves the paths and triangle count. Try `--species monstera --style wirework --wirewidth 160 --sprites isometric`. |
-| `--vector` | Add an SVG with illustration, ink, cut-paper, watercolor, screen-print, embroidery or cyanotype. Watercolor uses embedded filters. Screen print uses reusable halftone patterns. Embroidery uses directional thread patterns and stitched borders. Default none. |
+| `--vector` | Add an SVG with illustration, ink, cut-paper, watercolor, screen-print, embroidery, cyanotype or mosaic. Watercolor uses embedded filters. Screen print uses reusable halftone patterns. Embroidery uses directional thread patterns and stitched borders. Default none. |
+| `--tilesize` | Set tile size for `--vector mosaic` from 50 to 200 in whole percentages. Defaults to 100. Smaller tiles add more cuts along the leaf veins and around tree crowns. |
 | `--sprites`, `--framesize` | Use isometric or pixel-art for an eight-angle PNG. Default none. Frames are 256 px by default. Use multiples of 64 up to 1024. |
 | `--animation` | static (default), wind, shake or die. Each animated asset carries one baked morph clip. Read `durationSeconds` in the manifest for its exact duration. |
 | `--wind`, `--shed` | Wind strength and fraction of canopy shed in a shake, both in percent. Use a nonzero wind setting for wind and live foliage for shedding clips. |
@@ -101,6 +102,8 @@ Run `node tools/cli.mjs generate --input Examples/wirework.json` to build a [wir
 Run `node tools/cli.mjs generate --input Examples/embroidery.json` to make a [sunflower](Examples/embroidery.json) with an embroidered SVG, eight isometric views and a separate cartoon wind loop. The SVG stores its thread patterns inside the file. Each moving part keeps its stitches when you preview wind or shedding in the editor.
 
 Run `node tools/cli.mjs generate --input Examples/cyanotype.json` to make a [sword fern sun print](Examples/cyanotype.json), eight isometric views and wind animations for Unity and Unreal. In the SVG, hide the `cyanotype` group to remove the indigo paper. The plant stays in the separate `crown` group. Changing the seed varies both the specimen and the brush marks.
+
+Run `node tools/cli.mjs generate --input Examples/mosaic.json` for an [autumn maple](Examples/mosaic.json) with a Mosaic SVG, cartoon wind loop and isometric sprites. The SVG groups each leaf with its tiles and reuses stone patterns for bark and fruit. Add `--tilesize 65 --out generated/fine-tiles` to cut finer tiles while keeping the same game model.
 
 Run `node tools/cli.mjs generate --input Examples/fuchsia.json` for a [Hardy Fuchsia](Examples/fuchsia.json) with a four-second wind loop. Use `--branches` for the number of canes. The `--bloom`, `--bloomsize` and `--accent` controls affect spring buds, summer flowers or autumn berries. In summer the accent changes the outer sepals while the inner bell stays violet. To generate berries separately, add `--season autumn --out generated/autumn`.
 
