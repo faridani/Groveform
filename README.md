@@ -100,6 +100,12 @@ Under **Foliage**, use **Leaf width** to turn narrow blades into broad leaves. S
 
 Run `node tools/cli.mjs generate --input Examples/leaf-width.json` for the [blue agave at 165%](Examples/leaf-width.json) with a wind loop, a Mosaic SVG and an isometric sprite sheet.
 
+Use **Seasonal tint** below the season buttons to change leaf color while keeping the same branches, leaf count, flowers and fruit. Start in Summer. Drag left for spring colors, right for autumn colors, or click a swatch to jump to that shade. **Base** restores your leaf color. Choosing a season resets the tint.
+
+![Seasonal tint moving from spring through summer to autumn colors on a 2D cherry, a 3D ginkgo and an isometric lotus whose flowers stay pink](docs/gallery/seasonal-tint.gif)
+
+At **+50%**, patches near the top of the ginkgo turn gold while lower leaves are still green. The seed controls which patches change together. Run `node tools/cli.mjs generate --input Examples/seasonal-tint.json` for the [half-gold ginkgo](Examples/seasonal-tint.json). The GIF sweeps the slider. Each export uses one tint for the still SVG, the eight isometric views and the four-second wind loop.
+
 Increase **Variegation** to add cream leaf margins and pale patches to stylized tree crowns. Try it at 85% on a Calla Lily. Keeping the same seed lets you adjust the intensity without moving the pattern or changing the flowers.
 
 Use **Leaf gradient** to blend a second color into the upper leaves with a positive value or the lower leaves with a negative value. Move the slider away from zero to reveal the color swatch. **Use gold** restores the default tint. A leaf keeps its color when it sways or falls, and blossoms, fruit and bark keep their own colors. The [Silver Birch example](Examples/gradient.json) turns the top of a green summer canopy orange.

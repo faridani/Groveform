@@ -1,4 +1,5 @@
 import { Color } from 'three'
+import { tintStops } from './catalog.js'
 import { defaultGradientColor, stress } from './parameters.js'
 
 // Young specimens keep the requested height, with more slender stems and
@@ -255,14 +256,43 @@ export function shapeGrowth(plant, p) {
   return plant
 }
 
+// A spatial wave lets nearby leaves turn together. Start in the upper
+// crown with a seeded phase for mottling across and through the plant.
+// Running the transition backwards retraces the same colors in reverse.
+function seasonSweep(p) {
+  const stops = tintStops(p)
+  const forward = p.seasontint > 0
+  const from = new Color(stops[forward ? 1 : 0].color)
+  const to = new Color(stops[forward ? 2 : 1].color)
+  const progress = forward ? p.seasontint / 100 : 1 + p.seasontint / 100
+  const phase = p.seed * 0.127
+  return (base, tip, level) => {
+    if (progress === 0) return from.clone()
+    if (progress === 1) return to.clone()
+    const x = tip ? 0.25 * base.x + 0.75 * tip.x : base.x
+    const z = tip ? 0.25 * base.z + 0.75 * tip.z : base.z
+    const center =
+      0.5 +
+      0.35 * (0.5 - level) +
+      0.145 * Math.sin(12 * x + 6 * z + phase) +
+      0.095 * Math.cos(17 * z - 9 * x + phase * 1.9) +
+      0.05 * Math.sin(39 * x + 53 * level - 33 * z)
+    const start = Math.min(0.66, Math.max(0, center - 0.17))
+    const t = Math.min(1, Math.max(0, (progress - start) / 0.34))
+    // A little overall tint keeps both ends of the slider responsive.
+    return from.clone().lerp(to, 0.12 * progress + 0.88 * t * t * (3 - 2 * t))
+  }
+}
+
 // Use the resting height of the foliage, excluding exposed trunks and flowers.
 // All detail levels of a tree share the same crown centers. A fern or grass
 // instead samples each blade toward its tip, since many share a low base.
 export function foliagePalette(p, { sprays, blades }) {
   const leaf = new Color(p.color)
-  if (!p.gradient) return () => leaf.clone()
+  const sweep = p.seasontint ? seasonSweep(p) : null
+  if (!p.gradient && !sweep) return () => leaf.clone()
   const second = new Color(p.gradientcolor ?? defaultGradientColor)
-  const strength = Math.abs(p.gradient) / 100
+  const strength = Math.abs(p.gradient ?? 0) / 100
   // A lotus pad is a ring of triangles with one shared attachment.
   const level = (base, tip) => (tip && p.id !== 'lotus' ? base.y + 0.75 * (tip.y - base.y) : base.y)
   let bottom = Infinity,
@@ -282,7 +312,8 @@ export function foliagePalette(p, { sprays, blades }) {
   return (base, tip) => {
     const t = top > bottom ? Math.max(0, Math.min(1, (level(base, tip) - bottom) / (top - bottom))) : 0.5
     const fade = t * t * (3 - 2 * t)
-    return leaf.clone().lerp(second, strength * (p.gradient > 0 ? fade : 1 - fade))
+    const color = sweep ? sweep(base, p.id === 'lotus' ? null : tip, t) : leaf.clone()
+    return strength ? color.lerp(second, strength * (p.gradient > 0 ? fade : 1 - fade)) : color
   }
 }
 

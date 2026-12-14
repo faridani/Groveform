@@ -35,7 +35,7 @@ node tools/cli.mjs generate --input generated/spring/cherry-2718/cherry-2718.gro
 node tools/cli.mjs generate --input Examples/sunflower-wind.json --target unity --out generated/wind
 ```
 
-Flags override the input. A saved editor project supplies its plant, seed, colors and parameters. Changing its season selects the seasonal color and restores the canopy before applying any explicit overrides. Choose `--animation` to request a clip. Opening a 2D project adds its matching SVG. Isometric and pixel projects add a sprite sheet. Override these with `--vector none` or `--sprites none`. The 3D output uses Natural for raster-only or vector projects unless you select another mesh style.
+Flags override the input. A saved editor project supplies its plant, seed, colors and parameters. Changing its season selects the seasonal color, clears seasonal tint and restores the canopy before applying any explicit overrides. Choose `--animation` to request a clip. Opening a 2D project adds its matching SVG. Isometric and pixel projects add a sprite sheet. Override these with `--vector none` or `--sprites none`. The 3D output uses Natural for raster-only or vector projects unless you select another mesh style.
 
 For a single job with all three dimensions, run `node tools/cli.mjs generate --input Examples/orchard.json`. Read the [job file](Examples/orchard.json) to adapt its health, fruit, shake and rendering options.
 
@@ -43,6 +43,7 @@ For a single job with all three dimensions, run `node tools/cli.mjs generate --i
 | --- | --- |
 | `--species`, `--seed`, `--count` | Select a preset, starting seed and consecutive variations. The last seed must be at most 999999. |
 | `--season` | spring, summer (default), autumn or winter. Deciduous plants lose their leaves in winter. Chinese Lantern can retain dry husks and Hansa Rose can retain rose hips. |
+| `--seasontint` | Shift foliage toward the preceding season at −100 or the next at +100 in whole percentages. Zero keeps the base leaf color, including a custom `--color`. The sequence wraps between winter and spring. Tint keeps the same foliage density and bloom stage. Try `--season summer --seasontint 50` for patches of autumn color. |
 | `--height`, `--width` | Height in metres, in steps of 0.05. Width is a proportion of height, so 1.2 means a nominal spread of 120%. |
 | `--girth`, `--size` | Thickness and leaf size as percentages of species defaults. |
 | `--fluting` | Carve five ridges around a tree trunk, deepest at the base. Use a whole percentage from 0 (the original profile) to 100. Plants outside the Trees group ignore it. |
@@ -130,6 +131,8 @@ Run `node tools/cli.mjs generate --input Examples/mosaic.json` for an [autumn ma
 Run `node tools/cli.mjs generate --input Examples/quilling.json` to pair a [quilled willow](Examples/quilling.json) with an Origami wind loop and isometric sprites. The SVG stores the rolls as paths inside the `quilling` group. The shaded paper and bark scrolls use local SVG definitions. Add `--coilspacing 65 --out generated/tight-curls` to halve the spacing while keeping the same 3D model.
 
 Run `node tools/cli.mjs generate --input Examples/art-deco.json` for an [Echeveria](Examples/art-deco.json) with an Art Deco SVG, a Stained glass wind loop and eight isometric views. The SVG groups the plant under `art-deco`. Edit the `deco-gold` gradient to recolor the trim. Add `--fanrays 4 --out generated/bold-deco` to simplify the illustration while keeping the same model and animation.
+
+Run `node tools/cli.mjs generate --input Examples/seasonal-tint.json` for a [ginkgo turning gold](Examples/seasonal-tint.json) with a four-second wind loop, an illustration and eight isometric views. Add `--seasontint -65 --out generated/spring-tint` to get the same tree with spring greens. The seed fixes the pattern of changing leaves. Groveform applies the tint before the leaf gradient, lighting and health effects. A bare winter tree has no leaves to tint.
 
 Run `node tools/cli.mjs generate --input Examples/fuchsia.json` for a [Hardy Fuchsia](Examples/fuchsia.json) with a four-second wind loop. Use `--branches` for the number of canes. The `--bloom`, `--bloomsize` and `--accent` controls affect spring buds, summer flowers or autumn berries. In summer the accent changes the outer sepals while the inner bell stays violet. To generate berries separately, add `--season autumn --out generated/autumn`.
 

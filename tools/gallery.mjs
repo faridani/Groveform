@@ -456,6 +456,33 @@ try {
   }
   triptych('leaf-width')
 
+  // Keep the summer flowers and geometry fixed while leaf colors advance.
+  for (const [id, mode, style, zoom, label, options] of [
+    ['cherry', '2D', 'Illustration', 1.18, 'Cherry', { width: 1.08 }],
+    ['ginkgo', '3D', 'Natural', 1.12, 'Ginkgo', { branches: 10, width: 0.86 }],
+    ['lotus', '2.5D', 'Low poly', 1.03, 'Lotus', {}],
+  ]) {
+    for (let i = 0; i < 40; i++) {
+      const seasontint = 100 - Math.abs(i - 20) * 10
+      const title =
+        label +
+        ' · ' +
+        (seasontint < 0 ? 'Spring ' : seasontint > 0 ? 'Autumn ' : 'Summer') +
+        (seasontint ? Math.abs(seasontint) + '%' : '')
+      await plant({
+        id,
+        mode,
+        style,
+        zoom,
+        labels: [title],
+        active: title,
+        options: { seed: 4281, ...options, seasontint },
+      })
+      await capture()
+    }
+  }
+  triptych('seasonal-tint')
+
   // Show the same apple tree face on, at an angle and nearly edge on.
   for (const [mode, style, name] of [
     ['2D', 'Illustration', 'Front'],

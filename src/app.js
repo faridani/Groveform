@@ -40,7 +40,7 @@ import {
   Triangle,
   X,
 } from 'lucide'
-import { defaults, library, byID, clean, limits, seasons } from './catalog.js'
+import { defaults, library, byID, clean, limits, seasons, leafAmount, tintStops } from './catalog.js'
 import { hasShedParts } from './grow.js'
 import { Viewport } from './viewport.js'
 import { exportModel } from './export.js'
@@ -222,6 +222,7 @@ function setLibrary() {
           apply({
             ...next,
             style: p.style,
+            seasontint: p.seasontint,
             blocksize: p.blocksize,
             snow: p.snow,
             layerthickness: p.layerthickness,
@@ -434,6 +435,26 @@ function writeFields(keys, container) {
     )
   }
 }
+function syncTint() {
+  $('tintControl').hidden = !leafAmount(p)
+  const stops = tintStops(p)
+  const slider = $('seasontint')
+  all('[data-tint]').forEach((button, i) => {
+    const { season, color } = stops[i]
+    const label = i === 1 ? 'Base' : season
+    button.textContent = label
+    button.title =
+      i === 1 ? 'Restore the base leaf color' : 'Use the ' + season.toLowerCase() + ' leaf color'
+    button.setAttribute('aria-label', button.title)
+    button.style.setProperty('--tone', color)
+    pressed(button, p.seasontint === Number(button.dataset.tint))
+    slider.style.setProperty(['--early', '--base', '--late'][i], color)
+  })
+  const text = p.seasontint
+    ? Math.abs(p.seasontint) + '% toward ' + stops[p.seasontint > 0 ? 2 : 0].season
+    : 'Base leaf color'
+  slider.setAttribute('aria-valuetext', text)
+}
 function fieldValues() {
   for (const [k] of Object.entries(controls)) {
     const val = k === 'width' ? Math.round(p[k] * 100) : p[k]
@@ -444,6 +465,7 @@ function fieldValues() {
   }
   $('seed').value = p.seed
   $('color').value = p.color
+  syncTint()
   $('gradientPalette').hidden = !p.gradient
   $('gradientLabel').textContent = p.gradient < 0 ? 'Lower color' : 'Upper color'
   $('gradientcolor').value = p.gradientcolor
@@ -621,6 +643,8 @@ function setup() {
     $(id).setAttribute('aria-describedby', 'quillingInfo')
   writeFields(['fanrays'], 'decoFields')
   for (const id of ['fanrays', 'n-fanrays']) $(id).setAttribute('aria-describedby', 'decoInfo')
+  writeFields(['seasontint'], 'tintField')
+  all('[data-tint]').forEach((b) => (b.onclick = () => apply({ seasontint: Number(b.dataset.tint) })))
   writeFields(['bloom', 'bloomsize'], 'blooms')
   writeFields(
     ['fullness', 'size', 'leafwidth', 'droop', 'variation', 'variegation', 'gradient'],
@@ -704,7 +728,13 @@ function setup() {
     (b) =>
       (b.onclick = () => {
         const season = b.dataset.season
-        apply({ season, color: byID(p.id).palette[seasons.indexOf(season)], loss: 0, dead: false })
+        apply({
+          season,
+          seasontint: 0,
+          color: byID(p.id).palette[seasons.indexOf(season)],
+          loss: 0,
+          dead: false,
+        })
       }),
   )
   $('style').onchange = (e) => {

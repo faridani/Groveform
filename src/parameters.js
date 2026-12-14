@@ -35,6 +35,15 @@ export const slug = (style) => style.toLowerCase().replaceAll(' ', '-')
 
 // Values are [minimum, maximum, step, default, label, unit, tooltip].
 export const shapeParameters = {
+  seasontint: [
+    -100,
+    100,
+    1,
+    0,
+    'Seasonal tint',
+    '%',
+    'Shift leaf colors in patches toward the previous season (negative) or the next (positive). Keeps the current flower stage and leaf count.',
+  ],
   fluting: [
     0,
     100,

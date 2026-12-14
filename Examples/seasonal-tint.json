@@ -1,0 +1,14 @@
+{
+  "species": "ginkgo",
+  "seed": 4281,
+  "branches": 10,
+  "width": 0.86,
+  "season": "summer",
+  "seasontint": 50,
+  "style": "natural",
+  "vector": "illustration",
+  "sprites": "isometric",
+  "animation": "wind",
+  "wind": 38,
+  "target": "both"
+}

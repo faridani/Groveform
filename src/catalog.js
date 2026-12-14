@@ -273,6 +273,17 @@ export function defaults(id, season = 'Summer') {
     loss: 0,
   }
 }
+// The middle stop keeps any custom color from the project. Either
+// neighbor uses the species palette, including across the year boundary.
+export function tintStops(p) {
+  const sp = byID(p.id)
+  const index = seasons.indexOf(p.season)
+  return [-1, 0, 1].map((step) => {
+    const k = (index + step + seasons.length) % seasons.length
+    return { season: seasons[k], color: step ? sp.palette[k] : p.color }
+  })
+}
+
 export function clean(input) {
   if (!input || !library.some((s) => s.id === input.id)) throw Error('Choose a Groveform project file.')
   const p = defaults(input.id)

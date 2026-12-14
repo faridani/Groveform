@@ -206,6 +206,7 @@ export function plan(input = {}, flags = {}) {
     if (p.accent != null) opts.accent = validate('accent', p.accent)
     if (flags.season && flags.season !== opts.season) {
       delete opts.color
+      delete opts.seasontint
       opts.dead = false
       opts.loss = 0
     }
