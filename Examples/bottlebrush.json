@@ -1,0 +1,12 @@
+{
+  "species": "bottlebrush",
+  "seed": 4281,
+  "season": "summer",
+  "animation": "wind",
+  "wind": 36,
+  "shear": 64,
+  "torsion": 28,
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}

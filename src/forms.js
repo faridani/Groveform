@@ -1,5 +1,6 @@
 import { rng } from './catalog.js'
 import { growHerb } from './herbs.js'
+import { growBottlebrush } from './bottlebrush.js'
 
 // Attachments sharing a cluster fall together. Independent RNG streams mean
 // a blossom color/season change cannot rearrange its supporting branches.
@@ -36,6 +37,8 @@ export function growForm(ctx) {
   }
   const kit = { ...ctx, form: sp.form, decoration, cluster, bud, leaf, rosette }
   switch (sp.kind) {
+    case 'bottlebrush':
+      return growBottlebrush(kit)
     case 'crown':
       return canopy(kit)
     case 'evergreen':

@@ -1,6 +1,6 @@
 # Groveform
 
-Groveform is a procedural plant editor with [55 tree and plant presets](Examples/Plant%20library.png). Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [56 tree and plant presets](Examples/Plant%20library.png). Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -77,6 +77,8 @@ Under **Foliage**, increase **Variegation** to add cream leaf margins and pale p
 **Red Mangrove** (`mangrove`) stands on branching stilt roots. The seasonal presets show cream flowers in Spring, hanging green seedlings (propagules) in Summer and bronze propagules in Autumn. Winter keeps a green canopy. Use **Crown taper** to shape the branches while the root tips stay planted. Run `node tools/cli.mjs generate --input Examples/mangrove.json` for the [autumn model](Examples/mangrove.json) with a wind loop and an isometric sprite sheet.
 
 **Bleeding Heart** (`bleeding-heart`) grows arching stems above divided leaves. The spring and summer flowers have paired pink lobes and an ivory tip. Autumn replaces the flowers with bronze seed pods, and winter reveals the bare arches. Adjust **Arches** and **Flower size** or run `node tools/cli.mjs generate --input Examples/bleeding-heart.json` for a [spring plant](Examples/bleeding-heart.json) with wind, a Screen print SVG and eight isometric views.
+
+**Crimson Bottlebrush** (`bottlebrush`) grows narrow evergreen leaves on a fan of woody canes. Red flower spikes with gold tips open in spring and summer. Autumn brings clusters of brown seed capsules. Adjust **Canes** and **Flower size** or run `node tools/cli.mjs generate --input Examples/bottlebrush.json` for a [summer shrub](Examples/bottlebrush.json) with a wind loop, SVG artwork and eight isometric views.
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 

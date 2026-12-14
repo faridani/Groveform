@@ -4,6 +4,7 @@ import { canopyWash, watercolorDefs } from './watercolor.js'
 import { printedCanopy, screenPrint } from './screen-print.js'
 import { spatheRims, lotusPads } from './herbs.js'
 import { floweringHeart, drawHeart } from './hearts.js'
+import { drawBrush } from './bottlebrush.js'
 import { leafTint, showBloom, growthStage, variegation, creamTint } from './condition.js'
 import { flight, windExposure, windTwist } from './physics.js'
 import { rng, leafAmount, byID } from './catalog.js'
@@ -234,9 +235,14 @@ export function illustration(p, rig) {
     front += layer(rank, q(mid.x), -q(mid.y), shape + edge + vein, base, tip)
   }
   const hearts = floweringHeart(sp, p)
-  for (const { center, radii, tint: hex, rank, shade } of ornaments) {
+  for (const ornament of ornaments) {
+    const { center, radii, tint: hex, rank, shade } = ornament
     const x = q(center.x),
       y = -q(center.y)
+    if (sp.kind === 'bottlebrush') {
+      front += layer(rank, x, y, drawBrush(ornament, foliageColor(hex, shade, rank)), center)
+      continue
+    }
     if (hearts) {
       front += layer(rank, x, y, drawHeart(x, y, q(radii.x), foliageColor(hex, shade, rank)), center)
       continue
