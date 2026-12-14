@@ -266,7 +266,8 @@ export class Viewport {
       this.pixel.hidden = p.style !== 'Pixel art'
       this.renderer.domElement.hidden = flat || !this.pixel.hidden
       if (flat) {
-        this.flat.innerHTML = illustration(p)
+        this.vectorRig = {}
+        this.flat.innerHTML = illustration(p, this.vectorRig)
         this.onStats(0, this.flat.querySelectorAll('path,ellipse,circle').length)
       } else {
         if (this.tree) {
@@ -286,7 +287,7 @@ export class Viewport {
     const settings = motionSettings(p, p.height / unit)
     this.settings = settings
     m.windAxis.value.set(settings.dx, settings.dz, settings.flex, settings.gusts)
-    m.windProfile.value.set(settings.shear, settings.inverseHeight)
+    m.windProfile.value.set(settings.shear, settings.inverseHeight, settings.torsion, settings.direction)
     m.flightParams.value.set(settings.gravity, settings.drag, settings.meters, settings.flutter)
     m.keepLitter.value = p.litter ? 1 : 0
     m.groundSlide.value = settings.slide
@@ -318,7 +319,7 @@ export class Viewport {
     }
   }
   draw() {
-    if (this.p.mode === '2D') animateSVG(this.flat, this.m, this.settings)
+    if (this.p.mode === '2D') animateSVG(this.flat, this.m, this.settings, this.vectorRig)
     else {
       this.grid.visible = this.drawGrid
       this.renderer.render(this.scene, this.camera)

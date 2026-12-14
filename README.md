@@ -99,6 +99,8 @@ Open **Physics**, choose **Breeze**, **Gusts** or **Storm**, and drag the compas
 
 Raise **Wind shear** to shelter the lower branches. At 100%, leaves halfway up the plant feel half the wind speed, while the top stays fully exposed. Wind also carries fallen leaves a shorter distance as they descend into calmer air. The default of 0% keeps earlier projects unchanged.
 
+Increase **Wind torsion** to twist branches around the vertical axis as the plant sways. The upper canopy responds later and wide branches travel farther. Stiffer stems and sheltered foliage twist less. The 2D preview uses the depth of each branch, while the 2.5D and 3D previews and exported wind clips use the same motion on the mesh. At 0% earlier wind loops stay unchanged. Try the [spring wisteria example](Examples/torsion.json) with `node tools/cli.mjs generate --input Examples/torsion.json`.
+
 **Leaves per shake** controls how much falls. **Shake force** controls the initial displacement. The stem settles like a damped spring. Leaf descent uses gravity, plant height and quadratic air resistance. Enable **Keep fallen leaves** to leave a layer on the ground. The floor is flat, and leaves do not collide with other leaves or branches. For a looping clip choose Wind. For one-shot clips start from a live canopy and select Shake or Die in Export.
 
 Enable **Keep fallen leaves** and raise **Ground bounce** for a single rebound after Shake or Die. Higher drops produce faster impacts, while air resistance limits the rebound. At 100%, a leaf springs upward at half its impact speed. Set it to 0% for a soft landing. The editor calculates each impact continuously. GLB and FBX clips sample 15 falling poses when bounce is enabled, so very short rebounds can be less visible in an exported clip.

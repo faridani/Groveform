@@ -104,6 +104,15 @@ export const windParameters = {
     '%',
     'Shelter lower foliage while keeping the top exposed. At 100%, wind strength increases linearly with height.',
   ],
+  torsion: [
+    0,
+    100,
+    1,
+    0,
+    'Wind torsion',
+    '%',
+    'Twist the canopy around the stem. Outer branches travel further and the upper crown follows with a delay.',
+  ],
   flexibility: [
     0,
     200,

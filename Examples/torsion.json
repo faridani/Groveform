@@ -1,0 +1,15 @@
+{
+  "species": "wisteria",
+  "season": "spring",
+  "seed": 317,
+  "style": "cartoon",
+  "animation": "wind",
+  "wind": 85,
+  "gusts": 65,
+  "direction": 30,
+  "torsion": 92,
+  "shear": 35,
+  "flexibility": 120,
+  "flutter": 30,
+  "target": "both"
+}

@@ -22,6 +22,9 @@ export function motionSettings(p, meters = p.height) {
     wind: p.wind / 100,
     gusts: p.gusts / 100,
     shear: (p.shear ?? 0) / 100,
+    direction: theta,
+    // Saturate the small-angle response even for thin, heavily flexing stems.
+    torsion: (0.2 * ((p.torsion ?? 0) / 100) * flex) / (0.7 + flex),
     inverseHeight: meters / p.height,
     flutter: p.flutter / 100,
     period: secondsPerLoop(p),
@@ -148,6 +151,23 @@ export function writeFallPose(out, i, s, fall, j, x, y, z, t, delta = true) {
     cz + offsetZ + ((v * st + w * ct) * (1 - settle) + (w + 0.42 * v) * settle) * scale - (delta ? z : 0)
 }
 
+// Torsion grows with distance up the stem. A travelling wave reaches the
+// upper limbs later, with twice the phase lag for the faster gust harmonic.
+function twistMode(s, level, gust, wave) {
+  const lag = 1.1 * level
+  return gust ? 0.35 * s.gusts * wave(s.direction - 2 * lag - 0.3) : wave(s.direction - lag)
+}
+export function windTwist(s, height, breeze, clock) {
+  if (!breeze || !s.torsion) return 0
+  const level = clamp(height * s.inverseHeight)
+  const load = s.torsion * breeze * level * windExposure(s, height) ** 2
+  return (
+    load *
+    (twistMode(s, level, false, (phase) => Math.sin(clock + phase)) +
+      twistMode(s, level, true, (phase) => Math.sin(2 * clock + phase)))
+  )
+}
+
 // Coefficients of three pairs of harmonics, also evaluated by the viewport
 // shader. A full cycle is represented by at most six morph targets.
 export function windMode(out, i, s, mode, x, y, z, tip, rank) {
@@ -169,9 +189,16 @@ export function windMode(out, i, s, mode, x, y, z, tip, rank) {
     up = 0.011 * s.flutter * s.wind * exposure * tip * wave(rank * 81)
     cross = 0.65 * up
   }
-  out[i] = s.dx * along - s.dz * cross
+  // Tangential displacement is proportional to each vertex's lever arm.
+  // Fold the twist into existing sway modes to avoid extra morph targets.
+  let twist = 0
+  if (s.torsion && mode < 4) {
+    const level = clamp(h * s.inverseHeight)
+    twist = s.torsion * s.wind * level * exposure ** 2 * twistMode(s, level, mode >= 2, wave)
+  }
+  out[i] = s.dx * along - s.dz * cross + z * twist
   out[i + 1] = up
-  out[i + 2] = s.dz * along + s.dx * cross
+  out[i + 2] = s.dz * along + s.dx * cross - x * twist
 }
 export function windWeight(s, mode, t) {
   const phase = ((t * tau) / s.period) * (mode < 2 ? 1 : mode < 4 ? 2 : 6)

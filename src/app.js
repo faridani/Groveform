@@ -472,7 +472,7 @@ function setup() {
   writeFields(['bloom', 'bloomsize'], 'blooms')
   writeFields(['fullness', 'size', 'droop', 'variation', 'variegation'], 'foliage')
   writeFields(['direction'], 'heading')
-  writeFields(['wind', 'speed', 'gusts', 'shear', 'flexibility', 'flutter'], 'windFields')
+  writeFields(['wind', 'speed', 'gusts', 'shear', 'torsion', 'flexibility', 'flutter'], 'windFields')
   writeFields(['shed', ...Object.keys(fallParameters)], 'fallFields')
   writeFields(Object.keys(groundParameters), 'groundFields')
   setupProperties()

@@ -3,7 +3,7 @@ import { grow } from './grow.js'
 import { canopyWash, watercolorDefs } from './watercolor.js'
 import { spatheRims, lotusPads } from './herbs.js'
 import { leafTint, showBloom, growthStage, variegation, creamTint } from './condition.js'
-import { flight, windExposure } from './physics.js'
+import { flight, windExposure, windTwist } from './physics.js'
 import { rng, leafAmount, byID } from './catalog.js'
 
 const q = (n) => Math.round(n * 1000)
@@ -11,8 +11,29 @@ const pair = (p) => q(p.x) + ',' + q(-p.y)
 const tint = (hex, m) => '#' + new Color(hex).multiplyScalar(m).getHexString()
 const path = (d, c) => '<path d="' + d + '" fill="' + c + '"/>'
 
+// Reproject each stem from the original samples, so a branch and its
+// parent still meet even when they are at different depths in the drawing.
+function stemPaths({ points, radius, end }, turn) {
+  if (turn) points = points.map((pt) => ({ x: pt.x + pt.z * turn(pt.y), y: pt.y }))
+  const left = [],
+    right = []
+  for (let k = 0; k < points.length; k++) {
+    const f = k / (points.length - 1)
+    const rad = radius * (1 - f) + end * f
+    const next = points[Math.min(points.length - 1, k + 1)]
+    const prev = points[Math.max(0, k - 1)]
+    const a = Math.atan2(next.y - prev.y, next.x - prev.x) + Math.PI / 2
+    const { x, y } = points[k]
+    left.push(pair({ x: x + Math.cos(a) * rad, y: y + Math.sin(a) * rad }))
+    right.unshift(pair({ x: x - Math.cos(a) * rad, y: y - Math.sin(a) * rad }))
+  }
+  const paths = ['M' + [...left, ...right].join('L') + 'Z']
+  if (radius > 0.006) paths.push('M' + left.join('L') + 'L' + points.map(pair).reverse().join('L') + 'Z')
+  return paths
+}
+
 // The vector view uses cut paper shapes along the same boughs as the 3D mesh.
-export function illustration(p) {
+export function illustration(p, rig) {
   const { limbs, sprays, blades, ornaments } = grow(p, 0)
   const age = growthStage(p)
   const sp = byID(p.id)
@@ -28,28 +49,17 @@ export function illustration(p) {
     back = '',
     front = ''
   for (const limb of limbs) {
-    const { points, radius, end } = limb
-    const left = [],
-      right = []
-    for (let k = 0; k < points.length; k++) {
-      const f = k / (points.length - 1)
-      const rad = radius * (1 - f) + end * f
-      const dir = points[Math.min(points.length - 1, k + 1)].clone().sub(points[Math.max(0, k - 1)])
-      const a = Math.atan2(dir.y, dir.x) + Math.PI / 2
-      const x = points[k].x,
-        y = points[k].y
-      left.push(pair({ x: x + Math.cos(a) * rad, y: y + Math.sin(a) * rad }))
-      right.unshift(pair({ x: x - Math.cos(a) * rad, y: y - Math.sin(a) * rad }))
-    }
-    twigs += path('M' + [...left, ...right].join('L') + 'Z', tint(trunk, 0.74 + points[0].y * 0.6))
-    if (radius > 0.006)
-      twigs += path(
-        'M' + left.join('L') + 'L' + points.map(pair).reverse().join('L') + 'Z',
-        tint(trunk, 1.22),
-      )
+    const [bark, glint] = stemPaths(limb)
+    twigs += path(bark, tint(trunk, 0.74 + limb.points[0].y * 0.6))
+    if (glint) twigs += path(glint, tint(trunk, 1.22))
   }
-  function layer(rank, x, y, markup) {
-    return `<g data-r="${rank.toFixed(5)}" data-x="${x}" data-y="${y}">${markup}</g>`
+  if (rig) {
+    Object.assign(rig, { limbs, layers: [], paths: null, twisted: false })
+    twigs = '<g id="stems">' + twigs + '</g>'
+  }
+  function layer(rank, x, y, markup, base, tip) {
+    const joint = rig ? ' data-j="' + (rig.layers.push({ base, tip }) - 1) + '"' : ''
+    return `<g data-r="${rank.toFixed(5)}" data-x="${x}" data-y="${y}"${joint}>${markup}</g>`
   }
   const sorted = sprays.sort((a, b) => a.c.z - b.c.z)
   if (amount > 0)
@@ -118,8 +128,8 @@ export function illustration(p) {
         showBloom(rank, age.bloom / 100)
       )
         mark += `<circle cx="${x}" cy="${y - h}" r="${(42 * age.bloomsize) / 100}" fill="${age.accent || '#baa1f4'}"/>`
-      if (c.z < -0.08) back += layer(rank, x, y, mark)
-      else front += layer(rank, x, y, mark)
+      if (c.z < -0.08) back += layer(rank, x, y, mark, c)
+      else front += layer(rank, x, y, mark, c)
     }
   const pads = sp.kind === 'lotus' ? lotusPads(blades) : null
   if (pads) {
@@ -145,7 +155,7 @@ export function illustration(p) {
         '" stroke-width="' +
         (2 + 9 * variegation(p, rank)) +
         '"/>'
-      front += layer(rank, q(base.x), -q(base.y), art)
+      front += layer(rank, q(base.x), -q(base.y), art, base)
     }
   }
   const rims = sp.form?.spathe ? spatheRims(blades) : null
@@ -210,14 +220,14 @@ export function illustration(p) {
         foliageColor(c, shade * 0.49, rank),
       )
     }
-    front += layer(rank, q(mid.x), -q(mid.y), shape + edge + vein)
+    front += layer(rank, q(mid.x), -q(mid.y), shape + edge + vein, base, tip)
   }
   for (const { center, radii, tint: hex, rank, shade } of ornaments) {
     const x = q(center.x),
       y = -q(center.y)
     const pollen = `<ellipse cx="${x}" cy="${y}" rx="${q(radii.x)}" ry="${q(radii.y)}" fill="${foliageColor(hex, shade, rank)}"/>`
     if (!rims) {
-      front += layer(rank, x, y, pollen)
+      front += layer(rank, x, y, pollen, center)
       continue
     }
     const rim = rims.get(rank)
@@ -269,7 +279,7 @@ export function illustration(p) {
         'Z',
       foliageColor(part, 1.14, rank),
     )
-    front += layer(rank, x, y, backPetal + pollen + curl)
+    front += layer(rank, x, y, backPetal + pollen + curl, center)
   }
   const width =
     Math.max(1050, q(p.width * 1.38)) + q(Math.abs(Math.tan(((p.lean || 0) * Math.PI) / 180)) * 1.8)
@@ -308,12 +318,20 @@ export function illustration(p) {
       : ''
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-width / 2} -1180 ${width} 1310" width="${width}" height="1310">${defs}<g id="crown" ${line}>${art}</g></svg>`
 }
-export function animateSVG(element, m, s) {
+export function animateSVG(element, m, s, rig) {
   const { clock, breeze, loss, previousLoss, lifetime, impact, decay } = m
   const a = clock.value
   const sway = breeze.value * s.flex * (Math.sin(a) + 0.72 * s.gusts * Math.sin(2 * a))
   const crown = element.querySelector('#crown')
   if (!crown) return
+  const turn = breeze.value && s.torsion ? (h) => windTwist(s, h, breeze.value, a) : null
+  if (rig && (turn || rig.twisted)) {
+    rig.paths ??= element.querySelector('#stems').children
+    let i = 0
+    for (const limb of rig.limbs)
+      for (const d of stemPaths(limb, turn)) rig.paths[i++].setAttribute('d', d)
+    rig.twisted = !!turn
+  }
   // A single skew keeps the drawn stems connected. Weight the wind load
   // by its lever arm over the stem, then sample flutter at each leaf.
   const push = s.dx * ((sway * 3.15) / (1 + s.shear) + impact.value * 57)
@@ -349,7 +367,24 @@ export function animateSVG(element, m, s) {
       node.removeAttribute('display')
       const ripple =
         breeze.value * windExposure(s, -Number(y) / 1000) * s.flutter * 7 * Math.sin(a * 6 + rank * 81)
-      node.setAttribute('transform', `translate(${ripple * s.dx},${ripple * 0.65})`)
+      let offset = ripple * s.dx
+      let shear = 0
+      const joint = turn && rig?.layers[node.dataset.j]
+      if (joint) {
+        const { base, tip } = joint
+        const delta = base.z * turn(base.y)
+        // Slide tall blades at the tip while leaving their base on its stem.
+        if (tip && Math.abs(tip.y - base.y) > 0.02) {
+          shear = (delta - tip.z * turn(tip.y)) / (tip.y - base.y)
+        }
+        offset += 1000 * (delta + shear * base.y)
+      }
+      node.setAttribute(
+        'transform',
+        shear
+          ? `matrix(1 0 ${shear} 1 ${offset} ${ripple * 0.65})`
+          : `translate(${offset},${ripple * 0.65})`,
+      )
     }
   }
 }
