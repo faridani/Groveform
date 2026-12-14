@@ -55,16 +55,17 @@ window.gallery = {
     view.draw()
   },
   effect(name) {
-    const changes = name === 'die' ? { dead: true, loss: 1 } : { loss: view.p.shed / 100 }
+    const changes =
+      name === 'bend' ? {} : name === 'die' ? { dead: true, loss: 1 } : { loss: view.p.shed / 100 }
     view.set({ ...view.p, ...changes }, name)
   },
-  advance(orbit) {
+  advance(orbit, step = 80) {
     if (orbit) {
       view.yaw = orbit[0]
       view.pitch = orbit[1]
       view.frame()
     }
-    elapsed += 80
+    elapsed += step
     withoutScheduler(() => view.loop(elapsed))
   },
 }

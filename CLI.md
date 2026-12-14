@@ -71,6 +71,7 @@ For a single job with all three dimensions, run `node tools/cli.mjs generate --i
 | `--inertia` | Branch inertia from 0 to 100 percent, default 0. Delays sway and torsion and reduces fast gusts while keeping leaf flutter and loop duration unchanged. Try `--animation wind --wind 100 --gusts 90 --inertia 85` or the [Bottlebrush wind job](Examples/inertia.json). |
 | `--flexibility`, `--flutter` | Stem flexibility and leaf tip motion from 0 to 200 percent. |
 | `--force`, `--damping` | Shake impulse and how quickly the oscillations settle. |
+| `--shaketravel` | Base-to-tip shake delay from 0 to 300 milliseconds in steps of 10. Defaults to 0. Use `--animation shake --shaketravel 260 --force 170` for a wave up the stems. Requires nonzero force and flexibility. The [foxglove example](Examples/shake-travel.json) demonstrates the extra release delay. |
 | `--gravity`, `--drag`, `--litter` | Downward acceleration from 0.4 to 2 g, drag from 0 to 100 percent and a boolean to keep fallen foliage. Shake and death clips last at least 3.4 s and extend for slower falls. |
 | `--updraft` | Rising air speed from 0 to 1.5 m/s in steps of 0.05. Defaults to 0. Try `--animation shake --drag 92 --updraft 1.35` for a longer descent and gentler impact. Zero drag disables this effect. Read `durationSeconds` for the adjusted clip length. |
 | `--bounce` | Ground bounce from 0 to 100 percent. Defaults to 0. Use `--animation shake --litter true --bounce 85 --slide 50` for one rebound followed by a glide. Ignored when litter is off. |

@@ -1,7 +1,15 @@
 import * as T from 'three'
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
 import { createPlant, disposePlant } from './mesh.js'
-import { motionSettings, windWeight, windMode, kick, writeFallPose, clipDuration } from './physics.js'
+import {
+  motionSettings,
+  windWeight,
+  windMode,
+  kick,
+  arrival,
+  writeFallPose,
+  clipDuration,
+} from './physics.js'
 
 function trimShedLeaves(geo, loss) {
   if (!loss) return
@@ -51,11 +59,69 @@ function settleLitter(geo, p, meters) {
   geo.computeBoundingBox()
 }
 
+// Before the front reaches the canopy, record one pose per 30 fps frame.
+// Once it passes, the whole stem follows the same damped sine with a
+// different phase at each vertex. Two weighted shapes cover the entire tail.
+function travellingShake(add, s, fall, limit, duration, count) {
+  const front = Math.ceil(s.travel * 30)
+  const end = Math.round(duration * 30)
+  const detached = (j) => fall && fall.getW(j) < limit
+  function bend(a, i, distance) {
+    a[i] = distance * s.dx
+    a[i + 2] = distance * s.dz
+  }
+  if (!fall || limit < 1) {
+    for (const cosine of [false, true]) {
+      add(
+        cosine ? 'Shake_cos' : 'Shake_sin',
+        (a, i, x, y, z, j) => {
+          if (detached(j)) return
+          const h = Math.max(0, y)
+          const lag = front / 30 - arrival(s, h)
+          const wave = cosine ? Math.sin : Math.cos
+          bend(a, i, h * h * s.force * Math.exp(-s.decay * lag) * wave(s.omega * lag))
+        },
+        (t, frame) => {
+          if (frame < front || frame === end) return 0
+          const dt = (frame - front) / 30
+          const wave = cosine ? Math.cos : Math.sin
+          return Math.exp(-s.decay * dt) * wave(s.omega * dt)
+        },
+      )
+    }
+  }
+
+  const samples = Array.from({ length: front }, (_, i) => i)
+  if (fall) {
+    // Released foliage stops oscillating. Sample its transition out of
+    // the parent motion more densely than the subsequent fall and slide.
+    const release = Math.ceil((s.travel + 0.66 * limit) * 30)
+    for (let f = front; f < release; f += 2) samples.push(f)
+    for (let i = 0; i <= count; i++) samples.push(release + Math.round(((end - release) * i) / count))
+  }
+  for (let k = 1; k < samples.length; k++) {
+    const frame = samples[k],
+      before = samples[k - 1],
+      after = samples[k + 1] ?? frame + 1
+    add(
+      frame < front ? 'Wave_' + frame : 'Shed_' + frame,
+      (a, i, x, y, z, j) => {
+        if (detached(j)) writeFallPose(a, i, s, fall, j, x, y, z, frame / 30)
+        else if (frame < front) {
+          const h = Math.max(0, y)
+          bend(a, i, h * h * kick(s, frame / 30, h))
+        }
+      },
+      (t, f) => Math.max(0, f < frame ? (f - before) / (frame - before) : (after - f) / (after - frame)),
+    )
+  }
+}
+
 export function motionTracks(mesh, p, clip, meters = p.height) {
   if (!['wind', 'shake', 'die'].includes(clip)) return []
   const geo = mesh.geometry
   const { position: pos, fall, uv } = geo.attributes
-  const s = motionSettings(p, meters)
+  const s = motionSettings(p, meters, clip)
   const duration = clipDuration(p, clip)
   const targets = [],
     functions = []
@@ -82,7 +148,13 @@ export function motionTracks(mesh, p, clip, meters = p.height) {
       )
     }
   } else {
-    if (clip === 'shake' && s.force) {
+    const limit = clip === 'die' ? 1 : Math.min(1, p.loss + p.shed / 100)
+    const count =
+      s.slide || s.bounce || (s.updraft && s.drag)
+        ? 15
+        : Math.min(15, Math.max(9, Math.ceil(duration * 2.7)))
+    if (s.travel) travellingShake(add, s, fall, limit, duration, count)
+    else if (clip === 'shake' && s.force) {
       add(
         'Shake',
         (a, i, x, y, z) => {
@@ -93,13 +165,8 @@ export function motionTracks(mesh, p, clip, meters = p.height) {
         (t) => (t >= duration ? 0 : kick(s, t)),
       )
     }
-    if (fall) {
-      const limit = clip === 'die' ? 1 : Math.min(1, p.loss + p.shed / 100)
+    if (fall && !s.travel) {
       // Capture the airborne motion, rebound and skid after landing.
-      const count =
-        s.slide || s.bounce || (s.updraft && s.drag)
-          ? 15
-          : Math.min(15, Math.max(9, Math.ceil(duration * 2.7)))
       const step = duration / count
       for (let k = 1; k <= count; k++) {
         add(
@@ -122,7 +189,7 @@ export function motionTracks(mesh, p, clip, meters = p.height) {
   for (let frame = 0; frame <= frames; frame++) {
     const t = (duration * frame) / frames
     times.push(t)
-    for (const fn of functions) weights.push(fn(t))
+    for (const fn of functions) weights.push(fn(t, frame))
   }
   return [new T.NumberKeyframeTrack(mesh.name + '.morphTargetInfluences', times, weights)]
 }

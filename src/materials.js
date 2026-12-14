@@ -225,6 +225,7 @@ export function motionUniforms() {
     windAxis: { value: new T.Vector4(1, 0, 1, 0.36) },
     windProfile: { value: new T.Vector4(0, 1, 0, 0) },
     windVeer: { value: 0 },
+    shakeWave: { value: new T.Vector4() },
     windResponse: { value: new T.Vector4(1, 0, 1, 0) },
     flightParams: { value: new T.Vector4(9.81, 0.5, 5, 1) },
     updraft: { value: 0 },
@@ -258,6 +259,14 @@ const risingAir = `
   }
 `
 
+const travellingShake = `
+  uniform vec4 shakeWave;
+  float kickAt(float time, float level) {
+    float dt=max(0.,time-shakeWave.x*level);
+    return shakeWave.y*sin(shakeWave.w*dt)*exp(-shakeWave.z*dt);
+  }
+`
+
 export function addMotion(mesh, uniforms, leaf, style) {
   const displacement = `
     float stemHeight = max(position.y, 0.);
@@ -274,7 +283,8 @@ export function addMotion(mesh, uniforms, leaf, style) {
     float along=flex*(.055*windResponse.x*sin(sway+phaseA)+.04*windAxis.w*windResponse.z*sin(gust+phaseB));
     float crossSway=flex*.016*windResponse.x*sin(sway+phaseB);
     vec2 orthogonal=vec2(-flow.y,flow.x);
-    transformed.xz+=flow*along+orthogonal*crossSway+windAxis.xy*impact*stemHeight*stemHeight;
+    float impulse=shakeWave.x>0.?kickAt(lifetime,level):impact;
+    transformed.xz+=flow*along+orthogonal*crossSway+windAxis.xy*impulse*stemHeight*stemHeight;
     if(windProfile.z>0.){
       float lag=1.1*level;
       float twist=windProfile.z*breeze*level*localSpeed*localSpeed*
@@ -288,7 +298,9 @@ export function addMotion(mesh, uniforms, leaf, style) {
       transformed.y+=flutter;
       transformed.xz+=orthogonal*(flutter*.65);
       if(fall.w < loss){
-        float elapsed=max(0.,lifetime-.66*fall.w);
+        float startLevel=clamp(fall.y*windProfile.y,0.,1.);
+        float releaseTime=.66*fall.w+shakeWave.x*startLevel;
+        float elapsed=max(0.,lifetime-releaseTime);
         float k=flightParams.y*(.52+.48*fall.w);
         float g=flightParams.x;
         float rate=sqrt(g*k);
@@ -302,7 +314,6 @@ export function addMotion(mesh, uniforms, leaf, style) {
         }else if(f>0.){
           vec3 rel=position-fall.xyz;
           float air=.4+1.2*flightParams.y;
-          float startLevel=clamp(fall.y*windProfile.y,0.,1.);
           float power=1.+windProfile.x;
           float startSpeed=windProfile.x>0.?pow(startLevel,windProfile.x):1.;
           float travel=windProfile.x>0.?startSpeed*(1.-pow(1.-f,power))/power:f;
@@ -340,6 +351,7 @@ export function addMotion(mesh, uniforms, leaf, style) {
             float glide=stopTime>0.?dt*(1.-.5*dt/stopTime):0.;
             shift*=1.+groundSlide*(airTime+glide)/contact;
           }
+          if(shakeWave.x>0.) shift+=windAxis.xy*kickAt(releaseTime,level)*stemHeight*stemHeight*(1.-f);
           float spin=f*(4.+9.*flightParams.y+fall.w*11.);
           float a=cos(spin), b=sin(spin);
           rel.xy=mat2(a,b,-b,a)*rel.xy;
@@ -360,6 +372,7 @@ export function addMotion(mesh, uniforms, leaf, style) {
     Object.assign(shader.uniforms, uniforms)
     shader.vertexShader =
       'uniform float clock,breeze,windVeer,lifetime,previousLoss,loss,impact,keepLitter,groundSlide,groundBounce; uniform vec4 windProfile,windResponse,windAxis,flightParams;\n' +
+      travellingShake +
       (leaf ? 'attribute vec4 fall;\n' + risingAir : '') +
       shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + displacement)
     if (!depth) {

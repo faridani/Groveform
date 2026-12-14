@@ -333,6 +333,15 @@ function syncPhysics() {
       ? 'Sway delay ' + delay + ' s · Amplitude ' + Math.round(100 * sway.gain) + '%'
       : 'Raise flexibility to let branches sway.'
   }
+  const travel = $('travelInfo')
+  travel.hidden = !p.shaketravel
+  if (p.shaketravel) {
+    const speed = Number(((1000 * p.height) / p.shaketravel).toPrecision(3))
+    travel.textContent =
+      p.force && p.flexibility
+        ? 'Wave speed ' + speed + ' m/s · Halfway at ' + p.shaketravel / 2 + ' ms'
+        : 'Raise shake force and flexibility to send a wave.'
+  }
   $('litter').checked = p.litter
   $('groundFields').hidden = !p.litter
   for (const button of all('[data-weather]')) {
@@ -521,6 +530,11 @@ function setup() {
   )
   for (const id of ['inertia', 'n-inertia']) $(id).setAttribute('aria-describedby', 'inertiaInfo')
   writeFields(['shed', ...Object.keys(fallParameters)], 'fallFields')
+  $('shaketravel').parentElement.insertAdjacentHTML(
+    'afterend',
+    '<p class="note" id="travelInfo" hidden></p>',
+  )
+  for (const id of ['shaketravel', 'n-shaketravel']) $(id).setAttribute('aria-describedby', 'travelInfo')
   writeFields(Object.keys(groundParameters), 'groundFields')
   setupProperties()
   listenFields()

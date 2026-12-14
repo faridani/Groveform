@@ -33,6 +33,7 @@ try {
       health: 'semi-healthy',
       direction: 125,
       shear: 71,
+      shaketravel: 230,
       veer: -83,
       windon: true,
       spiral: -131,
@@ -47,6 +48,7 @@ try {
     const manifest = JSON.parse(await readFile(model.manifest, 'utf8'))
     assert.equal(manifest.animation, animation)
     assert.equal(manifest.parameters.shear, 71)
+    assert.equal(manifest.parameters.shaketravel, 230)
     assert.equal(manifest.parameters.veer, -83)
     assert.equal(manifest.parameters.windOn, true)
     assert.equal(manifest.parameters.spiral, -131)

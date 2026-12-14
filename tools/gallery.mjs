@@ -270,6 +270,37 @@ try {
   }
   comparison('ginkgo-updraft', 648)
 
+  // Replay Test bend at half speed, with the same plant and push on both sides.
+  for (const shaketravel of [0, 260]) {
+    const title = 'Shake travel ' + shaketravel + ' ms'
+    await plant({
+      id: 'foxglove',
+      options: { shaketravel, seed: 4281, force: 170, damping: 26, flexibility: 145, branches: 5 },
+      zoom: 1.06,
+      labels: [title],
+      active: title,
+    })
+    await page.evaluate(() => window.gallery.effect('bend'))
+    await capture(5)
+    for (let i = 0; i < 55; i++) {
+      await page.evaluate(() => window.gallery.advance(null, 1000 / 30))
+      await capture()
+    }
+  }
+  encode(
+    'foxglove-shake',
+    [0, 60].flatMap((start) => [
+      '-framerate',
+      '15',
+      '-start_number',
+      String(start),
+      '-i',
+      join(frames, '%d.png'),
+    ]),
+    '[0:v][1:v]hstack=inputs=2,trim=end_frame=60,scale=624:432:flags=lanczos,' + palette,
+  )
+  number = 0
+
   // Render two synchronized four-second loops, varying only one control.
   async function windComparison(id, key, label, unit, value, options) {
     for (const amount of [0, value]) {

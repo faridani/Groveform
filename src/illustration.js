@@ -9,7 +9,7 @@ import { drawBrush } from './bottlebrush.js'
 import { drawLemon } from './lemon.js'
 import { drawPearPad, drawPearCrop } from './prickly-pear.js'
 import { leafTint, showBloom, growthStage, variegation, creamTint } from './condition.js'
-import { flight, windExposure, windHeading, windTwist } from './physics.js'
+import { flight, kick, releaseTime, windExposure, windHeading, windTwist } from './physics.js'
 import { rng, leafAmount, byID } from './catalog.js'
 
 const q = (n) => Math.round(n * 1000)
@@ -419,12 +419,14 @@ export function animateSVG(element, m, s, rig) {
   const push = angle(s.dx)
   const shift = (push * Math.PI) / 180
   function project(pt) {
-    const twist = pt.z * windTwist(s, pt.y, breeze.value, a)
+    const h = Math.max(0, pt.y)
+    const wave = s.travel ? h * h * s.dx * kick(s, lifetime.value, h) : 0
+    const twist = pt.z * windTwist(s, pt.y, breeze.value, a) + wave
     if (!s.veer) return twist
     const local = (angle(Math.cos(windHeading(s, pt.y))) * Math.PI) / 180
     return twist + pt.y * (Math.tan(local) - Math.tan(shift))
   }
-  const turn = breeze.value && (s.torsion || s.veer) ? project : null
+  const turn = s.travel || (breeze.value && (s.torsion || s.veer)) ? project : null
   if (rig && (turn || rig.twisted)) {
     rig.paths ??= element.querySelector('#stems').children
     let i = 0
@@ -439,15 +441,18 @@ export function animateSVG(element, m, s, rig) {
   for (const node of element.querySelectorAll('[data-r]')) {
     const { r, x, y } = node.dataset
     const rank = +r
-    if (rank < loss.value) {
-      const old = rank < previousLoss.value
+    const old = rank < previousLoss.value
+    const cy = Math.max(0.001, -Number(y) / 1000)
+    const release = releaseTime(s, rank, cy)
+    if (rank < loss.value && (old || !s.travel || lifetime.value >= release)) {
       const {
         fraction: f,
         hop,
         offsetX,
         settle,
         spin,
-      } = flight(s, rank, Math.max(0.001, -Number(y) / 1000), old ? Infinity : lifetime.value)
+      } = flight(s, rank, cy, old ? Infinity : lifetime.value)
+      const wave = s.travel ? cy * cy * s.dx * kick(s, release, cy) * (1 - f) : 0
       if (f >= 1 && !s.litter) {
         node.setAttribute('display', 'none')
         continue
@@ -457,7 +462,7 @@ export function animateSVG(element, m, s, rig) {
       const height = Number(y) * (1 - f) - 1000 * hop
       node.setAttribute(
         'transform',
-        `translate(${Number(x) + offsetX * 1000 + height * shift * f},${height}) scale(${size} ${size * (1 - 0.92 * settle)}) rotate(${spin * 57.2958}) translate(${-x},${-y})`,
+        `translate(${Number(x) + (offsetX + wave) * 1000 + height * shift * f},${height}) scale(${size} ${size * (1 - 0.92 * settle)}) rotate(${spin * 57.2958}) translate(${-x},${-y})`,
       )
     } else {
       node.removeAttribute('display')

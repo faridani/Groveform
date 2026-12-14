@@ -17,7 +17,15 @@ function branchResponse(r) {
   return { gain: 1 / Math.sqrt(1 + r ** 4), lag: Math.atan2(Math.SQRT2 * r, 1 - r * r) }
 }
 
-export function motionSettings(p, meters = p.height) {
+// The disturbance moves up the stem at a constant speed. Wind, death
+// and existing ground litter have no travelling impulse.
+function travelTime(p, event) {
+  return (event === 'shake' || event === 'bend') && p.force && p.flexibility
+    ? (p.shaketravel ?? 0) / 1000
+    : 0
+}
+
+export function motionSettings(p, meters = p.height, event) {
   const theta = (p.direction * Math.PI) / 180
   // Stiffer, thicker stems deflect less. Height is normalized so the same
   // species responds consistently at different presentation scales.
@@ -45,6 +53,7 @@ export function motionSettings(p, meters = p.height) {
     decay: 1.3 + 0.071 * p.damping,
     omega: 24 / Math.sqrt(0.45 + 0.55 * flex),
     force: ((0.081 * p.force) / 100) * flex,
+    travel: travelTime(p, event),
     gravity: p.gravity * 9.81,
     drag: p.drag / 100,
     updraft: p.updraft ?? 0,
@@ -74,7 +83,15 @@ function driftTravel(s, height, fraction) {
   return (windExposure(s, height) * (1 - (1 - fraction) ** power)) / power
 }
 
-export function kick(s, t) {
+export function arrival(s, height) {
+  return s.travel * clamp(height * s.inverseHeight)
+}
+export function releaseTime(s, rank, height) {
+  return 0.66 * rank + arrival(s, height)
+}
+export function kick(s, t, height = 0) {
+  if (s.travel) t -= arrival(s, height)
+  if (t <= 0) return 0
   return s.force * Math.sin(s.omega * t) * Math.exp(-s.decay * t)
 }
 
@@ -126,7 +143,8 @@ export function clipDuration(p, clip) {
   const fall = dropTime(p.height, 9.81 * p.gravity, p.drag / 100, p.updraft)
   // Maximum drag bounds the fall. Light drag in still air bounds the rebound.
   const hop = hopDuration(p.height, 9.81 * p.gravity, (0.52 * p.drag) / 100, restitution(p))
-  return Math.max(3.4, Math.ceil((fall + hop + 0.97 + retainedSpeed(p)) * 30) / 30)
+  const tail = Math.max(3.4, fall + hop + 0.97 + retainedSpeed(p))
+  return Math.ceil((tail + travelTime(p, clip)) * 30) / 30
 }
 
 // Retained lateral speed carries the leaf through the hop. Ground
@@ -145,7 +163,7 @@ function groundMotion(s, elapsed, height, drag, offsetX, offsetZ) {
   return { hop, travel }
 }
 export function flight(s, rank, cy, t) {
-  const elapsed = Math.max(0, t - 0.66 * rank)
+  const elapsed = Math.max(0, t - releaseTime(s, rank, cy))
   const distance = Math.max(0.0001, cy * s.meters)
   const k = s.drag * (0.52 + 0.48 * rank)
   const fraction = clamp(fallDistance(s.gravity, k, elapsed, s.updraft) / distance)
@@ -189,6 +207,10 @@ export function writeFallPose(out, i, s, fall, j, x, y, z, t, delta = true) {
     cy = fall.getY(j),
     cz = fall.getZ(j)
   const { fraction: f, offsetX, offsetZ, spin, settle, hop } = flight(s, rank, cy, t)
+  // Follow the parent until release, then carry its release position
+  // into the fall. Already detached leaves receive no further impulses.
+  const h = Math.max(0, y)
+  const shake = s.travel ? h * h * kick(s, Math.min(t, releaseTime(s, rank, cy)), h) * (1 - f) : 0
   const a = Math.cos(spin),
     b = Math.sin(spin)
   const u = (x - cx) * a - (y - cy) * b
@@ -199,10 +221,14 @@ export function writeFallPose(out, i, s, fall, j, x, y, z, t, delta = true) {
     st = Math.sin(tilt)
   const scale = s.litter ? 1 - 0.34 * settle : 1 - settle
   const restY = (0.0007 + rank * 0.0017) * settle
-  out[i] = cx + offsetX + u * scale - (delta ? x : 0)
+  out[i] = cx + offsetX + s.dx * shake + u * scale - (delta ? x : 0)
   out[i + 1] = Math.max(restY, cy * (1 - f) + hop + (v * ct - w * st) * (1 - settle)) - (delta ? y : 0)
   out[i + 2] =
-    cz + offsetZ + ((v * st + w * ct) * (1 - settle) + (w + 0.42 * v) * settle) * scale - (delta ? z : 0)
+    cz +
+    offsetZ +
+    s.dz * shake +
+    ((v * st + w * ct) * (1 - settle) + (w + 0.42 * v) * settle) * scale -
+    (delta ? z : 0)
 }
 
 // Torsion grows with distance up the stem. A travelling wave reaches the

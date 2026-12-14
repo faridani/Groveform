@@ -147,6 +147,12 @@ Run `node tools/cli.mjs generate --input Examples/inertia.json` to export the [8
 
 **Leaves per shake** controls how much falls. **Shake force** controls the initial displacement. The stem settles like a damped spring. Leaf descent uses gravity, plant height and quadratic air resistance. Enable **Keep fallen leaves** to leave a layer on the ground. The floor is flat, and leaves do not collide with other leaves or branches. For a looping clip choose Wind. For one-shot clips start from a live canopy and select Shake or Die in Export.
 
+**Shake travel** sets the time a push takes to reach the top of the plant. At **260 ms**, a branch halfway up starts moving after 130 ms. Higher leaves stay attached longer. **0 ms** restores an immediate shake. Try **Test bend** to see the wave without losing foliage. The comparison below shows both foxgloves at half speed.
+
+![Foxglove stems bending together at 0 ms and in a wave from bottom to top at 260 ms](docs/gallery/foxglove-shake.gif)
+
+Run `node tools/cli.mjs generate --input Examples/shake-travel.json` for the [foxglove shake](Examples/shake-travel.json) with falling flowers, ground litter and both game formats. Nonzero travel adds morph targets to the shake clip. Wind and Die keep their usual timing.
+
 Raise **Updraft** to keep falling leaves airborne longer during Shake or Die. Rising air slows the descent and softens the rebound. Set **Air resistance** above zero to see the effect. Updraft works with horizontal wind switched off. The default of 0 m/s keeps the original fall timing. Try the [autumn ginkgo example](Examples/updraft.json) with `node tools/cli.mjs generate --input Examples/updraft.json`.
 
 ![The same ginkgo 2.4 seconds after a shake with updrafts of 0, 0.75 and 1.5 metres per second](docs/gallery/ginkgo-updraft.png)

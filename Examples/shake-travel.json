@@ -1,0 +1,13 @@
+{
+  "species": "foxglove",
+  "seed": 4281,
+  "branches": 5,
+  "animation": "shake",
+  "force": 170,
+  "damping": 26,
+  "shaketravel": 260,
+  "flexibility": 145,
+  "shed": 32,
+  "litter": true,
+  "target": "both"
+}

@@ -181,6 +181,15 @@ export const fallParameters = {
     'Set the initial push without changing the fraction of foliage released.',
   ],
   damping: [0, 100, 1, 50, 'Damping', '%', 'Higher damping makes shaking settle faster.'],
+  shaketravel: [
+    0,
+    300,
+    10,
+    0,
+    'Shake travel',
+    'ms',
+    'Time for a shake to travel from the base to the top. Higher foliage starts moving and detaches later. Try Test bend.',
+  ],
   gravity: [0.4, 2, 0.05, 1, 'Gravity', 'g', 'Scale the downward acceleration of detached leaves.'],
   drag: [
     0,

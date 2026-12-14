@@ -284,7 +284,7 @@ export class Viewport {
       this.resize()
     }
     const unit = p.mode === '2D' ? 1 : this.tree.userData.heightUnit
-    const settings = motionSettings(p, p.height / unit)
+    const settings = motionSettings(p, p.height / unit, this.effect)
     this.settings = settings
     m.windAxis.value.set(settings.dx, settings.dz, settings.flex, settings.gusts)
     m.windProfile.value.set(settings.shear, settings.inverseHeight, settings.torsion, settings.direction)
@@ -300,7 +300,8 @@ export class Viewport {
     m.updraft.value = settings.updraft
     m.groundSlide.value = settings.slide
     m.groundBounce.value = settings.bounce
-    this.duration = this.effect === 'bend' ? 3.4 : clipDuration(p, this.effect)
+    m.shakeWave.value.set(settings.travel, settings.force, settings.decay, settings.omega)
+    this.duration = this.effect === 'bend' ? 3.4 + settings.travel : clipDuration(p, this.effect)
     this.dirty = true
   }
   loop(now) {
@@ -313,10 +314,14 @@ export class Viewport {
     m.clock.value = (m.clock.value + (dt * tau) / this.settings.period) % tau
     if (this.effect) {
       const t = (m.lifetime.value += dt)
-      m.impact.value = this.effect === 'shake' || this.effect === 'bend' ? kick(this.settings, t) : 0
+      m.impact.value =
+        !this.settings.travel && (this.effect === 'shake' || this.effect === 'bend')
+          ? kick(this.settings, t)
+          : 0
       m.decay.value = this.effect === 'die' ? Math.min(1, t * 1.38) : this.p.dead ? 1 : 0
       if (t >= this.duration) {
         m.previousLoss.value = m.loss.value
+        this.settings.travel = m.shakeWave.value.x = 0
         this.effect = null
         m.impact.value = 0
       }
