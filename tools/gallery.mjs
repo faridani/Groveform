@@ -105,6 +105,7 @@ try {
     'Natural',
     'Cartoon',
     'Cubism',
+    'Voxel',
     'Clay',
     'Porcelain',
     'Stained glass',
@@ -122,7 +123,7 @@ try {
       mode: flat ? '2D' : '3D',
       style,
       options: { width: 0.96 },
-      zoom: flat ? 1.18 : 1.02,
+      zoom: flat ? 1.18 : 0.96,
       labels: [style],
       active: style,
     })

@@ -6,6 +6,7 @@ export const modelStyles = [
   'Low poly',
   'Cartoon',
   'Cubism',
+  'Voxel',
   'Clay',
   'Porcelain',
   'Stained glass',

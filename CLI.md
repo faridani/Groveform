@@ -53,7 +53,7 @@ For a single job with all three dimensions, run `node tools/cli.mjs generate --i
 | `--droop`, `--variation` | Outer branch sag and per-leaf color variation in percent. |
 | `--variegation` | Cream leaf markings from 0 to 100 percent. Defaults to 0. For broad leaves try `--species calla --variegation 85`. The seed fixes the pattern. |
 | `--bloom`, `--bloomsize`, `--accent` | Flower, fruit or seed head density and size in percent plus an optional hex color. Check `accents` in `list` and choose a season with the desired features. |
-| `--style`, `--detail` | natural, low-poly, cartoon, cubism, clay, porcelain or stained-glass. Use viewport or high detail. High detail requires natural style. |
+| `--style`, `--detail` | natural, low-poly, cartoon, cubism, voxel, clay, porcelain or stained-glass. Use viewport or high detail. High detail requires natural style. |
 | `--vector` | Add an SVG with illustration, ink, cut-paper or watercolor. Watercolor uses embedded SVG filters and needs no external images. Default none. |
 | `--sprites`, `--framesize` | Use isometric or pixel-art for an eight-angle PNG. Default none. Frames are 256 px by default. Use multiples of 64 up to 1024. |
 | `--animation` | static (default), wind, shake or die. Each animated asset carries one baked morph clip. Read `durationSeconds` in the manifest for its exact duration. |

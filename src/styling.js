@@ -1,4 +1,5 @@
 import { BufferAttribute, BufferGeometry, Color, SRGBColorSpace, Vector2, Vector3 } from 'three'
+import { voxelSurface } from './voxel.js'
 
 const terra = new Color('#d79c72'),
   iron = new Color('#a05a3b')
@@ -103,6 +104,7 @@ function stainedGlass(source, p, leaves) {
 export function finishSurface(geometry, p, leaves) {
   const style = p.style
   if (style === 'Stained glass') return stainedGlass(geometry, p, leaves)
+  if (style === 'Voxel') return voxelSurface(geometry, p)
   if (!['Cartoon', 'Clay', 'Cubism', 'Porcelain'].includes(style)) return geometry
   const cubist = style === 'Cubism'
   if (cubist) {
