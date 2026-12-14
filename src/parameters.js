@@ -350,6 +350,18 @@ const bloomColors = {
 export function decoration(sp, season) {
   const color = sp.form?.petal ?? bloomColors[sp.id]
   if (!color) return null
+  if (sp.kind === 'lantern') {
+    if (season === 'Spring')
+      return { label: 'Buds', noun: 'Bud', color: sp.form.bud, seasonText: season }
+    if (season === 'Winter')
+      return { label: 'Dry husks', noun: 'Husk', color: sp.form.ribs, seasonText: season }
+    return {
+      label: season === 'Summer' ? 'Flowers & husks' : 'Lanterns',
+      noun: season === 'Summer' ? 'Cluster' : 'Lantern',
+      color: sp.form.husk,
+      seasonText: season,
+    }
+  }
   if (sp.kind === 'frangipani' || sp.kind === 'fuchsia') {
     if (season === 'Winter') return null
     if (season === 'Autumn' && sp.kind === 'frangipani')

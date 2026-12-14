@@ -40,7 +40,8 @@ import {
   Triangle,
   X,
 } from 'lucide'
-import { defaults, library, byID, clean, limits, seasons, leafAmount } from './catalog.js'
+import { defaults, library, byID, clean, limits, seasons } from './catalog.js'
+import { hasShedParts } from './grow.js'
 import { Viewport } from './viewport.js'
 import { exportModel } from './export.js'
 import { clipDuration, motionSettings, tau, windBend } from './physics.js'
@@ -501,7 +502,7 @@ function sync() {
   $('healthLabel').textContent = p.dead ? 'Plant health · Dead' : 'Plant health'
   all('.plant').forEach((b) => pressed(b, b.dataset.id === p.id))
   pressed($('windToggle'), p.windOn)
-  $('shake').disabled = p.dead || p.loss >= 1 || !leafAmount(p)
+  $('shake').disabled = p.dead || p.loss >= 1 || !hasShedParts(p)
   $('die').hidden = p.dead
   $('regrow').hidden = !p.dead && p.loss === 0
   $('grid').disabled = p.mode === '2D'
@@ -784,14 +785,11 @@ function setExport() {
       $('clip').querySelector('[value="' + id + '"]').textContent =
         label + ' · ' + Number(clipDuration(p, id).toFixed(2)) + ' seconds'
     }
-    const canBlow =
-      p.wind > 0 && (p.flexibility || (p.flutter && leafAmount(p) && p.loss < 1 && !p.dead))
+    const canShed = !p.dead && p.loss < 1 && hasShedParts(p)
+    const canBlow = p.wind > 0 && (p.flexibility || (p.flutter && canShed))
     $('clip').value = p.windOn && canBlow ? 'wind' : 'static'
     for (const opt of $('clip').options)
-      opt.disabled =
-        opt.value === 'wind'
-          ? !canBlow
-          : ['shake', 'die'].includes(opt.value) && (p.dead || !leafAmount(p) || p.loss >= 1)
+      opt.disabled = opt.value === 'wind' ? !canBlow : ['shake', 'die'].includes(opt.value) && !canShed
     $('quality').value = isSolid(p.style) ? 'preview' : $('quality').value
     update()
     $('exportDialog').showModal()

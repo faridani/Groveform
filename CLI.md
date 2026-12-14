@@ -42,7 +42,7 @@ For a single job with all three dimensions, run `node tools/cli.mjs generate --i
 | Option | Meaning |
 | --- | --- |
 | `--species`, `--seed`, `--count` | Select a preset, starting seed and consecutive variations. The last seed must be at most 999999. |
-| `--season` | spring, summer (default), autumn or winter. Deciduous winter models have bare branches. |
+| `--season` | spring, summer (default), autumn or winter. Deciduous plants lose their leaves in winter. Chinese Lantern can retain dry husks. |
 | `--height`, `--width` | Height in metres, in steps of 0.05. Width is a proportion of height, so 1.2 means a nominal spread of 120%. |
 | `--girth`, `--size` | Thickness and leaf size as percentages of species defaults. |
 | `--leafwidth` | Multiply the current blade width by a whole percentage from 40 to 200. Defaults to 100. Leaf length and flower size stay fixed. Simplified tree crowns scale their horizontal area. Prickly Pear uses `--size` for its pads. Try the [agave job](Examples/leaf-width.json) with `--leafwidth 55` for thin blades. |
@@ -109,6 +109,8 @@ Run `node tools/cli.mjs generate --input Examples/mosaic.json` for an [autumn ma
 Run `node tools/cli.mjs generate --input Examples/fuchsia.json` for a [Hardy Fuchsia](Examples/fuchsia.json) with a four-second wind loop. Use `--branches` for the number of canes. The `--bloom`, `--bloomsize` and `--accent` controls affect spring buds, summer flowers or autumn berries. In summer the accent changes the outer sepals while the inner bell stays violet. To generate berries separately, add `--season autumn --out generated/autumn`.
 
 Run `node tools/cli.mjs generate --input Examples/frangipani.json` to grow [Frangipani](Examples/frangipani.json) for both engines. Each bough from `--branches` carries two leaf fans. Use `--accent "#ee4573"` to tint the curled petal edges, or add `--season autumn --bloomsize 135 --out generated/pods` for larger paired seed pods. Adjust `--bloom` to thin the flowers or pods independently of the leaves.
+
+Run `node tools/cli.mjs generate --input Examples/lantern.json` for [Chinese Lantern](Examples/lantern.json) with autumn fruit, wind, an SVG and eight isometric views. Each shoot from `--branches` carries four fruit stalks. For a winter shake, add `--season winter --animation shake --shed 65 --litter true --out generated/dry-husks`. The berry and its surrounding ribs fall together. Use `--accent` to recolor the dry ribs. A winter plant with no husks supports static and branch wind exports.
 
 ## Unreal Engine
 

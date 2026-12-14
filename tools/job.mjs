@@ -1,4 +1,5 @@
-import { library, limits, defaults, clean, seasons, leafAmount } from '../src/catalog.js'
+import { library, limits, defaults, clean, seasons } from '../src/catalog.js'
+import { hasShedParts } from '../src/grow.js'
 import {
   defaultGradientColor,
   modelStyles,
@@ -241,9 +242,9 @@ export function plan(input = {}, flags = {}) {
   })
   if (p.dead) p.loss = 1
   if (p.seed + count - 1 > limits.seed[1]) throw Error('The last seed would be above ' + limits.seed[1])
-  if (['die', 'shake'].includes(animation) && (!leafAmount(p) || p.loss === 1))
+  if (['die', 'shake'].includes(animation) && (!hasShedParts(p) || p.loss === 1))
     throw Error('Shedding clips require a live plant with foliage')
-  if (animation === 'wind' && !p.flexibility && (!p.flutter || !leafAmount(p) || p.loss === 1))
+  if (animation === 'wind' && !p.flexibility && (!p.flutter || !hasShedParts(p) || p.loss === 1))
     throw Error('Wind needs flexible branches or live leaves with flutter')
   if (animation === 'wind' && p.wind === 0)
     throw Error('Select a nonzero wind strength to export a wind loop')

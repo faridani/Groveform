@@ -635,6 +635,7 @@ try {
   for (const [id, zoom] of [
     ['fuchsia', 1.26],
     ['frangipani', 1.18],
+    ['lantern', 1.16],
   ]) {
     for (const [index, season] of seasons.entries()) {
       await plant({

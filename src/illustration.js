@@ -10,6 +10,7 @@ import { floweringHeart, drawHeart } from './hearts.js'
 import { drawBrush } from './bottlebrush.js'
 import { drawFuchsia } from './fuchsia.js'
 import { drawFrangipani } from './frangipani.js'
+import { drawLantern } from './lantern.js'
 import { drawLemon } from './lemon.js'
 import { drawPearPad, drawPearCrop } from './prickly-pear.js'
 import { leafTint, foliagePalette, showBloom, growthStage, variegation, creamTint } from './condition.js'
@@ -336,6 +337,13 @@ export function illustration(p, rig) {
       const art = drawLemon(ornament, foliageColor(hex, shade, rank))
       const group = layer(rank, x, y, art, center)
       if (center.z < -0.04) back += group
+      else front += group
+      continue
+    }
+    if (sp.kind === 'lantern') {
+      const { pivot, art } = drawLantern(p, ornament)
+      const group = layer(rank, q(pivot.x), -q(pivot.y), art, center)
+      if (center.z < -0.13) back += group
       else front += group
       continue
     }

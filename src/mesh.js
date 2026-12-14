@@ -13,6 +13,7 @@ import { floweringHeart, heartMesh } from './hearts.js'
 import { brushMesh } from './bottlebrush.js'
 import { fuchsiaMesh } from './fuchsia.js'
 import { frangipaniMesh } from './frangipani.js'
+import { lanternMesh } from './lantern.js'
 import { lemonMesh } from './lemon.js'
 import { pearMesh } from './prickly-pear.js'
 
@@ -293,6 +294,10 @@ function foliageMesh(p, model, poly, detailed, wire) {
   for (const ornament of model.ornaments || []) {
     if (ornament.lemon) {
       lemonMesh(buf, p, ornament, poly, detailed)
+      continue
+    }
+    if (sp.kind === 'lantern') {
+      lanternMesh(buf, p, ornament, poly, detailed)
       continue
     }
     if (sp.kind === 'frangipani') {

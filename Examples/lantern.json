@@ -1,0 +1,12 @@
+{
+  "species": "lantern",
+  "seed": 4281,
+  "season": "autumn",
+  "animation": "wind",
+  "wind": 58,
+  "inertia": 43,
+  "veer": 26,
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}
