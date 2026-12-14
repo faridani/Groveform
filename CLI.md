@@ -55,7 +55,7 @@ For a single job with all three dimensions, run `node tools/cli.mjs generate --i
 | `--bloom`, `--bloomsize`, `--accent` | Flower, fruit or seed head density and size in percent plus an optional hex color. Check `accents` in `list` and choose a season with the desired features. |
 | `--style`, `--detail` | natural, low-poly, cartoon, cubism, voxel, clay, porcelain or stained-glass. Use viewport or high detail. High detail requires natural style. |
 | `--blocksize` | Voxel block size from 50 to 250 percent. Defaults to 100. Try `--style voxel --blocksize 175 --sprites isometric`. The report and manifest include `mesh.voxel.rows` and the fitted block edge length in `mesh.voxel.edgeMeters`. |
-| `--vector` | Add an SVG with illustration, ink, cut-paper or watercolor. Watercolor uses embedded SVG filters and needs no external images. Default none. |
+| `--vector` | Add an SVG with illustration, ink, cut-paper, watercolor or screen-print. Watercolor uses embedded filters. Screen print uses reusable halftone patterns. Default none. |
 | `--sprites`, `--framesize` | Use isometric or pixel-art for an eight-angle PNG. Default none. Frames are 256 px by default. Use multiples of 64 up to 1024. |
 | `--animation` | static (default), wind, shake or die. Each animated asset carries one baked morph clip. Read `durationSeconds` in the manifest for its exact duration. |
 | `--wind`, `--shed` | Wind strength and fraction of canopy shed in a shake, both in percent. Use a nonzero wind setting for wind and live foliage for shedding clips. |

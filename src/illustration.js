@@ -1,6 +1,7 @@
 import { Color } from 'three'
 import { grow } from './grow.js'
 import { canopyWash, watercolorDefs } from './watercolor.js'
+import { printedCanopy, screenPrint } from './screen-print.js'
 import { spatheRims, lotusPads } from './herbs.js'
 import { leafTint, showBloom, growthStage, variegation, creamTint } from './condition.js'
 import { flight, windExposure, windTwist } from './physics.js'
@@ -42,6 +43,7 @@ export function illustration(p, rig) {
   const trunk = p.dead ? '#705944' : p.bark
   const paper = p.style === 'Cut paper',
     ink = p.style === 'Ink',
+    print = p.style === 'Screen print',
     watercolor = p.style === 'Watercolor'
   const foliageColor = (hex, m, rank) =>
     '#' + leafTint(new Color(hex).multiplyScalar(m), p, rank).getHexString()
@@ -102,6 +104,8 @@ export function illustration(p, rig) {
           `M${x - w},${y + 0.1 * h} L${x},${y - h * 1.63} L${x + 0.5 * w},${y + 0.1 * h}Z`,
           light,
         )
+      } else if (print) {
+        mark = printedCanopy(x, y, w, h, light, dark, rank, p.id === 'willow')
       } else if (watercolor) {
         mark = canopyWash(x, y, w, h, light, dark, rank, p.id === 'willow')
       } else {
@@ -213,6 +217,12 @@ export function illustration(p, rig) {
       edge = path(rim, '#' + pigment.getHexString())
     }
     let vein = ''
+    if (print && breadth > 0.012) {
+      // Set one side of each petal or blade in a darker halftone.
+      const half =
+        'M' + pair(base) + 'Q' + pair(left) + ' ' + pair(tip) + 'Q' + pair(mid) + ' ' + pair(base)
+      vein = path(half, foliageColor(c, shade * 0.47, rank))
+    }
     if (watercolor && part === 'leaf' && breadth > 0.018) {
       const inner = mid.clone().lerp(left, 0.19)
       vein = path(
@@ -285,6 +295,11 @@ export function illustration(p, rig) {
     Math.max(1050, q(p.width * 1.38)) + q(Math.abs(Math.tan(((p.lean || 0) * Math.PI) / 180)) * 1.8)
   let art = back + twigs + front
   let defs = ''
+  if (print) {
+    const plates = screenPrint(art)
+    defs = plates.defs
+    art = '<g stroke="#142941" stroke-width="2.6" stroke-linejoin="round">' + plates.art + '</g>'
+  }
   if (watercolor) {
     defs = watercolorDefs(p.seed)
     art = '<g filter="url(#watercolor)" fill-opacity=".72" stroke-linejoin="round">' + art + '</g>'

@@ -114,6 +114,7 @@ try {
     'Ink',
     'Cut paper',
     'Watercolor',
+    'Screen print',
     'Illustration',
   ]
   for (const style of surfaces) {

@@ -61,18 +61,20 @@ try {
       await snap('isometric-blocks', true)
       await click('[data-mode="3D"]')
     }
-    if (style === 'Watercolor') {
+    if (style === 'Watercolor' || style === 'Screen print') {
       for (const format of ['svg', 'png']) {
         await click('#export')
         await page.selectOption('#format', format)
         if (format === 'png') await page.selectOption('#resolution', '512')
         const saved = page.waitForEvent('download', { timeout: 10000 })
         await click('#download')
-        const file = dir + '/watercolor-export.' + format
+        const file = dir + '/' + slug(style) + '-export.' + format
         await (await saved).saveAs(file)
         const bytes = await readFile(file)
-        if (format === 'svg') assert.match(bytes.toString(), /filter="url\(#watercolor\)"/)
-        else {
+        if (format === 'svg') {
+          if (style === 'Screen print') assert.match(bytes.toString(), /<pattern id="screen-/)
+          else assert.match(bytes.toString(), /filter="url\(#watercolor\)"/)
+        } else {
           assert.equal(bytes.readUInt32BE(16), 512)
           assert(bytes.length > 5000, 'Expected a painted PNG')
         }
