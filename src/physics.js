@@ -49,6 +49,9 @@ export function motionSettings(p, meters = p.height, event) {
     // Radians of delay per growth unit. The period is rounded to the
     // exported frame grid, so a delay in milliseconds survives speed edits.
     waveNumber: (tau * (p.windtravel ?? 0) * meters) / (1000 * period * p.height),
+    // Sway grows as h² times exposure². At a fixed wave phase its
+    // slope is (2 + 2 * shear) times the horizontal motion divided by h.
+    tilt: 2 * (1 + (p.shear ?? 0) / 100) * ((p.crowntilt ?? 0) / 100),
     flutter: p.flutter / 100,
     period,
     sway: branchResponse(ratio),
@@ -67,6 +70,10 @@ export function motionSettings(p, meters = p.height, event) {
     bounce: restitution(p),
     rebounds: reboundCount(p),
   }
+  // A single bound for both harmonics keeps even very wide, flexible
+  // crowns above ground without clipping individual animation frames.
+  const peak = Math.hypot(0.055, 0.016) * settings.sway.gain + 0.04 * settings.gusts * settings.gust.gain
+  settings.tiltBound = 2 * settings.tilt * settings.wind * flex * peak
   settings.pressure = windPressure(settings, p.windOn || event === 'wind' ? p.windload : 0)
   return settings
 }
@@ -410,11 +417,39 @@ export function windMode(out, i, s, mode, x, y, z, tip, rank) {
     const level = clamp(h * s.inverseHeight)
     twist = s.torsion * s.wind * level * exposure ** 2 * twistMode(s, level, heading, mode >= 2, wave)
   }
-  out[i] = dx * along - dz * cross + z * twist
+  const moveX = dx * along - dz * cross
+  const moveZ = dz * along + dx * cross
+  if (s.tilt && mode < 4 && h > 0) {
+    // Small-angle rotation of a stem section, projected onto the branch's
+    // lever arm. Exclude twist and leaf flutter. Soften the slope as its
+    // maximum travel approaches half the distance to the soil.
+    const limit = s.tiltBound * exposure * exposure
+    const slope = s.tilt / (h * Math.sqrt(1 + (x * x + z * z) * limit * limit))
+    up = -slope * (x * moveX + z * moveZ)
+  }
+  out[i] = moveX + z * twist
   out[i + 1] = up
-  out[i + 2] = dz * along + dx * cross - x * twist
+  out[i + 2] = moveZ - x * twist
 }
 export function windWeight(s, mode, t) {
   const phase = ((t * tau) / s.period) * windHarmonic(mode)
   return mode % 2 ? Math.cos(phase) : Math.sin(phase)
+}
+
+// Evaluate the same harmonic pairs for SVG joints and sprite bounds.
+// The fixed phase lets all joints in a frame share the six weights.
+export function windFrame(s, clock) {
+  const weights = Array.from({ length: 6 }, (_, k) => windWeight(s, k, (clock * s.period) / tau))
+  const delta = [0, 0, 0]
+  return (x, y, z, tip = 0, rank = 0, out = {}) => {
+    out.x = out.y = out.z = 0
+    const count = tip && s.flutter ? 6 : s.gusts ? 4 : 2
+    for (let k = 0; k < count; k++) {
+      windMode(delta, 0, s, k, x, y, z, tip, rank)
+      out.x += delta[0] * weights[k]
+      out.y += delta[1] * weights[k]
+      out.z += delta[2] * weights[k]
+    }
+    return out
+  }
 }

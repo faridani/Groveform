@@ -244,6 +244,7 @@ export function motionUniforms() {
     windProfile: { value: new T.Vector4(0, 1, 0, 0) },
     windVeer: { value: 0 },
     waveNumber: { value: 0 },
+    crownTilt: { value: new T.Vector2() },
     windForces: { value: new Float32Array(3 * windStations) },
     shakeWave: { value: new T.Vector4() },
     windResponse: { value: new T.Vector4(1, 0, 1, 0) },
@@ -326,6 +327,11 @@ export function addMotion(mesh, uniforms, leaf, style) {
     float impulse=shakeWave.x>0.?kickAt(lifetime,level):impact;
     vec2 pressure=windBend(level).xy;
     transformed.xz+=pressure+flow*along+orthogonal*crossSway+windAxis.xy*impulse*stemHeight*stemHeight;
+    if(crownTilt.x>0. && stemHeight>0.){
+      float limit=crownTilt.y*localSpeed*localSpeed;
+      float slope=crownTilt.x/(stemHeight*sqrt(1.+dot(position.xz,position.xz)*limit*limit));
+      transformed.y-=slope*dot(position.xz,flow*along+orthogonal*crossSway);
+    }
     if(windProfile.z>0.){
       float lag=1.1*level;
       float twist=windProfile.z*breeze*level*localSpeed*localSpeed*
@@ -432,7 +438,7 @@ export function addMotion(mesh, uniforms, leaf, style) {
   function hook(shader, depth = false) {
     Object.assign(shader.uniforms, uniforms)
     shader.vertexShader =
-      'uniform float clock,breeze,windVeer,waveNumber,lifetime,previousLoss,loss,impact,keepLitter,groundSlide,groundBounce; uniform vec4 windProfile,windResponse,windAxis,flightParams;\n' +
+      'uniform float clock,breeze,windVeer,waveNumber,lifetime,previousLoss,loss,impact,keepLitter,groundSlide,groundBounce; uniform vec2 crownTilt; uniform vec4 windProfile,windResponse,windAxis,flightParams;\n' +
       steadyWind +
       travellingShake +
       (leaf ? 'attribute vec4 fall;\n' + risingAir : '') +

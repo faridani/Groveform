@@ -4,7 +4,15 @@ import { motionUniforms, loadBark } from './materials.js'
 import { illustration, animateSVG } from './illustration.js'
 import { byID } from './catalog.js'
 import { voxelResolution } from './voxel.js'
-import { clipDuration, motionSettings, kick, tau, windBend, writeFallPose } from './physics.js'
+import {
+  clipDuration,
+  motionSettings,
+  kick,
+  tau,
+  windBend,
+  windFrame,
+  writeFallPose,
+} from './physics.js'
 
 // Limit sprites to a small set of tones. A one-pixel contour separates
 // distant foliage from the ground and keeps tiny silhouettes readable.
@@ -310,6 +318,7 @@ export class Viewport {
     m.windProfile.value.set(settings.shear, settings.inverseHeight, settings.torsion, settings.direction)
     m.windVeer.value = settings.veer
     m.waveNumber.value = settings.waveNumber
+    m.crownTilt.value.set(settings.tilt, settings.tiltBound)
     if (settings.pressure) m.windForces.value.set(settings.pressure)
     else m.windForces.value.fill(0)
     m.windResponse.value.set(
@@ -371,7 +380,7 @@ export class Viewport {
       this.p.style === 'Quilling' ||
       this.vectorRig.roots ||
       this.settings.pressure ||
-      (this.settings.waveNumber && this.m.breeze.value) ||
+      ((this.settings.waveNumber || this.settings.tilt) && this.m.breeze.value) ||
       ((this.settings.glide || this.settings.rebounds > 1) && this.m.loss.value)
     ) {
       // Fit bent stems and detached layers on a copy so an export
@@ -416,19 +425,27 @@ export class Viewport {
         bounds = box.getSize(new T.Vector3())
       const center = box.getCenter(new T.Vector3())
       let span = Math.max(bounds.x, bounds.z, bounds.y) * 1.24
-      if (turns > 1 || this.settings.pressure) {
+      const sample =
+        this.settings.tilt && this.m.breeze.value ? windFrame(this.settings, this.m.clock.value) : null
+      if (turns > 1 || this.settings.pressure || sample) {
         // Keep the same root pixel throughout an atlas and include the
         // steady deflection applied by the shader in each direction.
         if (turns > 1) center.x = center.z = 0
         const bend = { x: 0, z: 0 }
+        const swing = { x: 0, y: 0, z: 0 }
         let extent = 0
         for (const mesh of tree.children) {
-          const pos = mesh.geometry.attributes.position
+          const { position: pos, fall, uv } = mesh.geometry.attributes
           for (let i = 0; i < pos.count; i++) {
-            if (this.settings.pressure) windBend(this.settings, pos.getY(i), bend)
-            const radius = Math.hypot(pos.getX(i) + bend.x - center.x, pos.getZ(i) + bend.z - center.z)
+            if (sample && fall && fall.getW(i) < this.m.loss.value) continue
+            const x = pos.getX(i),
+              y = pos.getY(i),
+              z = pos.getZ(i)
+            if (this.settings.pressure) windBend(this.settings, y, bend)
+            if (sample) sample(x, y, z, fall ? uv.getY(i) : 0, fall?.getW(i) ?? 0, swing)
+            const radius = Math.hypot(x + bend.x + swing.x - center.x, z + bend.z + swing.z - center.z)
             const projected =
-              Math.abs(pos.getY(i) - center.y) * Math.cos(this.pitch) +
+              Math.abs(y + swing.y - center.y) * Math.cos(this.pitch) +
               radius * Math.abs(Math.sin(this.pitch))
             extent = Math.max(extent, radius, projected)
           }
@@ -438,7 +455,7 @@ export class Viewport {
       // Geometry bounds only see the attached leaves. Project the current
       // falling and resting positions through every angle at one scale.
       if (
-        (this.settings.glide || this.settings.pressure || this.settings.rebounds > 1) &&
+        (sample || this.settings.glide || this.settings.pressure || this.settings.rebounds > 1) &&
         this.m.loss.value
       ) {
         const pose = []

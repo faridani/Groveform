@@ -23,6 +23,7 @@ import {
   releaseTime,
   windBend,
   windExposure,
+  windFrame,
   windHeading,
   windPhaseLag,
   windTwist,
@@ -37,7 +38,11 @@ const path = (d, c) => '<path d="' + d + '" fill="' + c + '"/>'
 // Reproject each stem from the original samples, so a branch and its
 // parent still meet even when they are at different depths in the drawing.
 function stemPaths({ points, radius, end }, turn) {
-  if (turn) points = points.map((pt) => ({ x: pt.x + turn(pt), y: pt.y }))
+  if (turn)
+    points = points.map((pt) => {
+      const delta = turn(pt)
+      return { x: pt.x + delta.x, y: pt.y + delta.y }
+    })
   const left = [],
     right = []
   for (let k = 0; k < points.length; k++) {
@@ -546,19 +551,27 @@ export function animateSVG(element, m, s, rig) {
   const angle = (dx, motion = sway) => (dx * (motion * 3.15)) / (1 + s.shear) + s.dx * impact.value * 57
   const push = angle(s.dx)
   const shift = (push * Math.PI) / 180
+  const tilt = s.tilt && s.flex && breeze.value ? windFrame(s, a) : null
+  const sample = {}
   function project(pt) {
     const h = Math.max(0, pt.y)
     const wave = s.travel ? h * h * s.dx * kick(s, lifetime.value, h) : 0
     const steady = breeze.value && s.pressure ? windBend(s, pt.y).x : 0
     const heading = windHeading(s, pt.y)
     const time = clockAt(pt, heading)
-    const twist = pt.z * windTwist(s, pt.y, breeze.value, time) + wave + steady
-    if (!s.veer && !travelling) return twist
-    const local = (angle(Math.cos(heading), travelling ? swayAt(time) : sway) * Math.PI) / 180
-    return twist + pt.y * (Math.tan(local) - Math.tan(shift))
+    let x = (pt.z ?? 0) * windTwist(s, pt.y, breeze.value, time) + wave + steady
+    if (s.veer || travelling) {
+      const local = (angle(Math.cos(heading), travelling ? swayAt(time) : sway) * Math.PI) / 180
+      x += pt.y * (Math.tan(local) - Math.tan(shift))
+    }
+    // Compensate for the new height in the shared horizontal skew.
+    const y = tilt ? tilt(pt.x, h, pt.z ?? 0, 0, 0, sample).y : 0
+    return { x: x - y * Math.tan(shift), y }
   }
   const turn =
-    s.travel || travelling || (breeze.value && (s.torsion || s.veer || s.pressure)) ? project : null
+    tilt || s.travel || travelling || (breeze.value && (s.torsion || s.veer || s.pressure))
+      ? project
+      : null
   if (rig && (turn || rig.twisted)) {
     rig.paths ??= element.querySelector('#stems').children
     let i = 0
@@ -606,21 +619,34 @@ export function animateSVG(element, m, s, rig) {
       const ripple =
         breeze.value * windExposure(s, height) * s.flutter * 7 * Math.sin(time * 6 + rank * 81)
       let offset = ripple * (s.veer ? Math.cos(heading) : s.dx)
-      let shear = 0
+      let shear = 0,
+        pitch = 0,
+        stretch = 0
+      let vertical = ripple * 0.65
       if (joint) {
         const { base, tip } = joint
         const delta = turn(base)
-        // Slide tall blades at the tip while leaving their base on its stem.
-        if (tip && Math.abs(tip.y - base.y) > 0.02) {
-          shear = (delta - turn(tip)) / (tip.y - base.y)
+        if (tip && (tilt || Math.abs(tip.y - base.y) > 0.02)) {
+          const edge = turn(tip)
+          const dx = tip.x - base.x,
+            dy = tip.y - base.y
+          if (Math.abs(dy) > 0.02) shear = (delta.x - edge.x) / dy
+          if (tilt) {
+            // Project the rise along the drawn blade so even a horizontal
+            // leaf tilts about its stalk. Ease out for end-on projections.
+            const rate = (edge.y - delta.y) / Math.max(0.0004, dx * dx + dy * dy)
+            pitch = -rate * dx
+            stretch = rate * dy
+          }
         }
-        offset += 1000 * (delta + shear * base.y)
+        offset += 1000 * (delta.x + shear * base.y)
+        vertical += 1000 * (stretch * base.y - pitch * base.x - delta.y)
       }
       node.setAttribute(
         'transform',
-        shear
-          ? `matrix(1 0 ${shear} 1 ${offset} ${ripple * 0.65})`
-          : `translate(${offset},${ripple * 0.65})`,
+        shear || pitch || stretch
+          ? `matrix(1 ${pitch} ${shear} ${1 + stretch} ${offset} ${vertical})`
+          : `translate(${offset},${vertical})`,
       )
     }
   }

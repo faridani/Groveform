@@ -698,6 +698,14 @@ try {
     )
     number = 0
   }
+  await windComparison('acacia', 'crowntilt', 'Crown tilt', '%', 100, {
+    seed: 4281,
+    width: 1.64,
+    flexibility: 158,
+    gusts: 24,
+    inertia: 16,
+    flutter: 25,
+  })
   await windComparison('pampas', 'windtravel', 'Wind travel', ' ms', 1440, {
     seed: 4281,
     direction: 0,

@@ -1,0 +1,15 @@
+{
+  "species": "acacia",
+  "seed": 4281,
+  "width": 1.64,
+  "animation": "wind",
+  "wind": 100,
+  "flexibility": 158,
+  "gusts": 24,
+  "inertia": 16,
+  "flutter": 25,
+  "crowntilt": 100,
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}

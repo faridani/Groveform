@@ -353,6 +353,15 @@ function syncPhysics() {
         ? 'Raise wind strength and flexibility to bend the plant.'
         : 'Steady offset at top · ' + distance + ' m at ' + heading + '°'
   }
+  const tilt = $('tiltInfo')
+  tilt.hidden = !p.crowntilt
+  if (p.crowntilt) {
+    tilt.textContent = !p.windOn
+      ? 'Turn on Wind to see the crown tilt.'
+      : !p.wind || !p.flexibility
+        ? 'Raise wind strength and flexibility to tilt the crown.'
+        : 'Watch the outer tips. As one side dips, the other rises.'
+  }
   const info = $('inertiaInfo')
   info.hidden = !p.inertia
   if (p.inertia) {
@@ -604,6 +613,7 @@ function setup() {
       'gusts',
       'shear',
       'torsion',
+      'crowntilt',
       'flexibility',
       'inertia',
       'flutter',
@@ -623,6 +633,11 @@ function setup() {
     '<p class="note" id="windloadInfo" hidden></p>',
   )
   for (const id of ['windload', 'n-windload']) $(id).setAttribute('aria-describedby', 'windloadInfo')
+  $('crowntilt').parentElement.insertAdjacentHTML(
+    'afterend',
+    '<p class="note" id="tiltInfo" hidden></p>',
+  )
+  for (const id of ['crowntilt', 'n-crowntilt']) $(id).setAttribute('aria-describedby', 'tiltInfo')
   $('inertia').parentElement.insertAdjacentHTML(
     'afterend',
     '<p class="note" id="inertiaInfo" hidden></p>',

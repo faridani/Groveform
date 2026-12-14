@@ -218,6 +218,15 @@ export const windParameters = {
     '%',
     'Twist the canopy around the stem. Outer branches travel further and the upper crown follows with a delay.',
   ],
+  crowntilt: [
+    0,
+    100,
+    1,
+    0,
+    'Crown tilt',
+    '%',
+    'Let branches rise and dip as the stem sways. Tips farther from the center move more. Turn on Wind to preview.',
+  ],
   inertia: [
     0,
     100,

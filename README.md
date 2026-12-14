@@ -228,6 +228,12 @@ Run `node tools/cli.mjs generate --input Examples/veer.json` for the [bamboo win
 
 Increase **Wind torsion** to twist branches around the vertical axis as the plant sways. The upper canopy responds later and wide branches travel farther. Stiffer stems and sheltered foliage twist less. The 2D preview uses the depth of each branch, while the 2.5D and 3D previews and exported wind clips use the same motion on the mesh. At 0% earlier wind loops stay unchanged. Try the [spring wisteria example](Examples/torsion.json) with `node tools/cli.mjs generate --input Examples/torsion.json`.
 
+Turn on **Wind** and raise **Crown tilt** in the Physics tab. Watch the wide branches of the Umbrella Thorn as the trunk sways. The tips on one side dip while the opposite tips rise. Stiffer branches move less, and **Branch inertia** delays the tilt with the sway. At **0%**, existing projects keep their original wind motion.
+
+![Two synchronized Umbrella Thorn wind loops with Crown tilt at 0% on the left and 100% on the right](docs/gallery/acacia-crowntilt.gif)
+
+Run `node tools/cli.mjs generate --input Examples/crown-tilt.json` to export this [four-second loop](Examples/crown-tilt.json) for both engines, with a vector illustration and eight isometric views. The tilt uses the existing wind morph targets. It leaves the resting shape and leaf flutter unchanged.
+
 Raise **Branch inertia** to make a heavy canopy follow the wind with a delay. A damped spring model softens quick gusts more than the main sway. The readout shows the delay in seconds and the percentage of the original sway amplitude that remains. Faster wind and more flexible stems increase the effect. Leaf flutter stays independent. Set inertia to 0% to restore the original motion.
 
 ![Two identical Crimson Bottlebrush shrubs in synchronized wind loops at 0% and 85% branch inertia](docs/gallery/bottlebrush-inertia.gif)
