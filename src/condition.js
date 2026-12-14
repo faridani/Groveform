@@ -1,5 +1,5 @@
 import { Color } from 'three'
-import { stress } from './parameters.js'
+import { defaultGradientColor, stress } from './parameters.js'
 
 // Young specimens keep the requested height, with more slender stems and
 // a narrower, less branched crown. This never rewrites the user's sliders.
@@ -240,6 +240,37 @@ export function shapeGrowth(plant, p) {
     blade.bow = blade.bow * (1 - 0.56 * wilt) + 0.043 * wilt * length
   }
   return plant
+}
+
+// Use the resting height of the foliage, excluding exposed trunks and flowers.
+// All detail levels of a tree share the same crown centers. A fern or grass
+// instead samples each blade toward its tip, since many share a low base.
+export function foliagePalette(p, { sprays, blades }) {
+  const leaf = new Color(p.color)
+  if (!p.gradient) return () => leaf.clone()
+  const second = new Color(p.gradientcolor ?? defaultGradientColor)
+  const strength = Math.abs(p.gradient) / 100
+  // A lotus pad is a ring of triangles with one shared attachment.
+  const level = (base, tip) => (tip && p.id !== 'lotus' ? base.y + 0.75 * (tip.y - base.y) : base.y)
+  let bottom = Infinity,
+    top = -Infinity
+  function include(y) {
+    bottom = Math.min(bottom, y)
+    top = Math.max(top, y)
+  }
+  if (sprays.length) {
+    for (const spray of sprays) include(spray.c.y)
+  } else {
+    for (const { part, base, tip } of blades)
+      if (part === 'leaf' || p.id === 'prickly-pear') include(level(base, tip))
+  }
+  // Blend in linear color space before applying shade, stress and markings.
+  // A lone leaf or a perfectly flat canopy takes the midpoint of the ramp.
+  return (base, tip) => {
+    const t = top > bottom ? Math.max(0, Math.min(1, (level(base, tip) - bottom) / (top - bottom))) : 0.5
+    const fade = t * t * (3 - 2 * t)
+    return leaf.clone().lerp(second, strength * (p.gradient > 0 ? fade : 1 - fade))
+  }
 }
 
 // Color and coverage vary deterministically without consuming the growth

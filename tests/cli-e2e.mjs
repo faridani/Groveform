@@ -38,6 +38,8 @@ try {
       windon: true,
       spiral: -131,
       variegation: 64,
+      gradient: -78,
+      gradientcolor: '#fa7b35',
       drag: 80,
       litter: true,
       slide: 77,
@@ -53,6 +55,8 @@ try {
     assert.equal(manifest.parameters.windOn, true)
     assert.equal(manifest.parameters.spiral, -131)
     assert.equal(manifest.parameters.variegation, 64)
+    assert.equal(manifest.parameters.gradient, -78)
+    assert.equal(manifest.parameters.gradientcolor, '#fa7b35')
     assert.equal(manifest.parameters.slide, 77)
     assert.equal(manifest.mesh.animationCount, 1)
     assert.equal(manifest.mesh.warnings, 0)

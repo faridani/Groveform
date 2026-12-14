@@ -46,6 +46,7 @@ import { exportModel } from './export.js'
 import { clipDuration, motionSettings, tau } from './physics.js'
 import {
   decoration,
+  defaultGradientColor,
   isSolid,
   isVector,
   vectorStyles,
@@ -260,6 +261,7 @@ function setupProperties() {
     btn.onclick = () => apply({ ...winds[btn.dataset.weather], windOn: true }, 'motion')
   on('physicsWind', () => $('windToggle').click())
   on('restoreAccent', () => apply({ accent: null }))
+  on('restoreGradient', () => apply({ gradientcolor: defaultGradientColor }))
   on('bendTest', () => {
     if (!p.flexibility || !p.force) return toast('Raise flexibility and shake force to test bending.')
     view.set(p, 'bend')
@@ -374,6 +376,10 @@ function fieldValues() {
   }
   $('seed').value = p.seed
   $('color').value = p.color
+  $('gradientPalette').hidden = !p.gradient
+  $('gradientLabel').textContent = p.gradient < 0 ? 'Lower color' : 'Upper color'
+  $('gradientcolor').value = p.gradientcolor
+  $('restoreGradient').disabled = p.gradientcolor === defaultGradientColor
   const ornament = decoration(byID(p.id), p.season)
   $('bloomGroup').hidden = !ornament
   if (ornament) {
@@ -397,12 +403,11 @@ function fieldValues() {
   syncPhysics()
 }
 function listenFields() {
-  for (const key of [...Object.keys(controls), 'bark', 'color', 'accent', 'seed']) {
+  const colors = ['bark', 'color', 'gradientcolor', 'accent']
+  for (const key of [...Object.keys(controls), ...colors, 'seed']) {
     const changed = (val, interim = false) => {
       const mode = weatherKeys.includes(key) ? 'motion' : undefined
-      const normalized = ['bark', 'color', 'accent'].includes(key)
-        ? val
-        : Number(val) / (key === 'width' ? 100 : 1)
+      const normalized = colors.includes(key) ? val : Number(val) / (key === 'width' ? 100 : 1)
       if (val === '') {
         fieldValues()
         return
@@ -517,7 +522,7 @@ function setup() {
   for (const id of ['layerthickness', 'n-layerthickness'])
     $(id).setAttribute('aria-describedby', 'veneerInfo')
   writeFields(['bloom', 'bloomsize'], 'blooms')
-  writeFields(['fullness', 'size', 'droop', 'variation', 'variegation'], 'foliage')
+  writeFields(['fullness', 'size', 'droop', 'variation', 'variegation', 'gradient'], 'foliage')
   writeFields(['direction'], 'heading')
   writeFields(
     ['veer', 'wind', 'speed', 'gusts', 'shear', 'torsion', 'flexibility', 'inertia', 'flutter'],

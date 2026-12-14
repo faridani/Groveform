@@ -1,0 +1,14 @@
+{
+  "species": "birch",
+  "seed": 872,
+  "season": "summer",
+  "gradient": 100,
+  "gradientcolor": "#ff961a",
+  "style": "natural",
+  "vector": "watercolor",
+  "sprites": "isometric",
+  "animation": "wind",
+  "wind": 55,
+  "shear": 48,
+  "target": "both"
+}

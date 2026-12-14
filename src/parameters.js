@@ -1,5 +1,6 @@
 // Shared by the editor, project loader, procedural generators and JSON CLI.
 export const healthStates = ['Healthy', 'Semi-healthy', 'Sick']
+export const defaultGradientColor = '#f6aa29'
 export const stress = (p) => (p.health === 'Sick' ? 1 : p.health === 'Semi-healthy' ? 0.47 : 0)
 export const modelStyles = [
   'Natural',
@@ -101,6 +102,15 @@ export const shapeParameters = {
     'Color variation',
     '%',
     'Vary color across individual leaves and flower heads.',
+  ],
+  gradient: [
+    -100,
+    100,
+    1,
+    0,
+    'Leaf gradient',
+    '%',
+    'Blend in a second color near the top with positive values or near the ground with negative values. Set zero for a single base color.',
   ],
   variegation: [
     0,

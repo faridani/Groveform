@@ -643,7 +643,8 @@ aside .panelTitle {
   font-size: 12px;
   margin: 14px 0 4px;
 }
-#restoreAccent {
+#restoreAccent,
+#restoreGradient {
   font-size: 11px;
   padding: 3px 8px;
   min-height: 30px;

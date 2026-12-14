@@ -140,7 +140,7 @@ function skin(buf, body, base, axis, wide, length, width, depth, rings, sides, c
 const pale = new Color('#ffe2a0'),
   rust = new Color('#883629')
 const vertical = new Vector3(0, 1, 0)
-function padMesh(buf, p, pad, poly, detailed) {
+function padMesh(buf, p, pad, poly, detailed, colorAt) {
   const { base, tip, side, rank, shade } = pad
   const axis = tip.clone().sub(base)
   const length = axis.length()
@@ -151,7 +151,7 @@ function padMesh(buf, p, pad, poly, detailed) {
   const normal = axis.clone().cross(wide)
   const w = side.length()
   const d = w * (0.26 - 0.08 * stress(p))
-  const tint = leafTint(new Color(p.color).multiplyScalar(shade), p, rank)
+  const tint = leafTint(colorAt(base, tip).multiplyScalar(shade), p, rank)
   // Overlap the joints slightly and lock both ends against leaf flutter.
   const body = {
     pivot: base.clone().lerp(tip, 0.5),
@@ -278,8 +278,8 @@ function cropMesh(buf, p, head, poly, detailed) {
   }
 }
 
-export function pearMesh(buf, p, model, poly, detailed) {
-  for (const pad of model.blades) padMesh(buf, p, pad, poly, detailed)
+export function pearMesh(buf, p, model, poly, detailed, colorAt) {
+  for (const pad of model.blades) padMesh(buf, p, pad, poly, detailed, colorAt)
   for (const head of model.ornaments) cropMesh(buf, p, head, poly, detailed)
 }
 

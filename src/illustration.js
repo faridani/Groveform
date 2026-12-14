@@ -9,7 +9,7 @@ import { floweringHeart, drawHeart } from './hearts.js'
 import { drawBrush } from './bottlebrush.js'
 import { drawLemon } from './lemon.js'
 import { drawPearPad, drawPearCrop } from './prickly-pear.js'
-import { leafTint, showBloom, growthStage, variegation, creamTint } from './condition.js'
+import { leafTint, foliagePalette, showBloom, growthStage, variegation, creamTint } from './condition.js'
 import { flight, kick, releaseTime, windExposure, windHeading, windTwist } from './physics.js'
 import { rng, leafAmount, byID } from './catalog.js'
 
@@ -42,6 +42,7 @@ function stemPaths({ points, radius, end }, turn) {
 // The vector view uses cut paper shapes along the same boughs as the 3D mesh.
 export function illustration(p, rig) {
   const { limbs, sprays, blades, ornaments } = grow(p, 0)
+  const colorAt = foliagePalette(p, { sprays, blades })
   const age = growthStage(p)
   const sp = byID(p.id)
   const r = rng(p.seed + 55),
@@ -88,9 +89,10 @@ export function illustration(p, rig) {
         h = q(ry * s),
         lit = shade * (0.82 + c.z * 0.68 + r(-0.18, 0.22))
       const marking = variegation(p, rank)
-      const topColor = foliageColor(p.color, lit * 1.32, rank)
+      const pigment = colorAt(c)
+      const topColor = foliageColor(pigment, lit * 1.32, rank)
       const light = marking ? '#' + creamTint(new Color(topColor), marking).getHexString() : topColor,
-        dark = foliageColor(p.color, lit * 0.73, rank)
+        dark = foliageColor(pigment, lit * 0.73, rank)
       let mark = ''
       if (cyan) {
         mark = cyanSpray(
@@ -115,7 +117,7 @@ export function illustration(p, rig) {
           dark,
         )
         mark += path(`M${x},${top} L${b},${y} L${x + w * 0.46},${base - h * 0.22} L${x},${base}Z`, light)
-        mark += path(`M${x},${top} L${a},${y} L${x},${y}Z`, foliageColor(p.color, lit * 1.83, rank))
+        mark += path(`M${x},${top} L${a},${y} L${x},${y}Z`, foliageColor(pigment, lit * 1.83, rank))
       } else if (ink) {
         mark = `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="${dark}"/>`
         for (let i = 0; i < 6; i++) {
@@ -160,7 +162,7 @@ export function illustration(p, rig) {
         for (let k = 0; k < 5; k++) {
           const u = x + Math.round(r(-w * 0.7, w * 0.54)),
             v = y + Math.round(r(-h * 0.65, h * 0.08))
-          mark += path(`M${u},${v}q-5,-18 17,-21q1,16 -17,21`, tint(p.color, lit * 1.72))
+          mark += path(`M${u},${v}q-5,-18 17,-21q1,16 -17,21`, tint(pigment, lit * 1.72))
         }
       }
       if (
@@ -179,8 +181,9 @@ export function illustration(p, rig) {
   if (pads) {
     for (const pad of [...pads.values()].sort((a, b) => a[0].base.z - b[0].base.z)) {
       const { base, rank, shade } = pad[0]
-      const dark = foliageColor(p.color, shade * 0.78, rank)
-      const pale = foliageColor(p.color, shade * 1.38, rank)
+      const pigment = colorAt(base)
+      const dark = foliageColor(pigment, shade * 0.78, rank)
+      const pale = foliageColor(pigment, shade * 1.38, rank)
       const edge = '#' + creamTint(new Color(pale), variegation(p, rank)).getHexString()
       const outline = 'M' + pad.map((b) => pair(b.tip)).join('L') + 'Z'
       let art = path(outline, dark)
@@ -208,7 +211,7 @@ export function illustration(p, rig) {
     for (const pad of blades.sort((a, b) => a.tip.z - b.tip.z)) {
       const { rank, base, tip } = pad
       const mid = base.clone().lerp(tip, 0.5)
-      const art = drawPearPad(pad, p, foliageColor(p.color, pad.shade, rank))
+      const art = drawPearPad(pad, p, foliageColor(colorAt(base, tip), pad.shade, rank))
       front += layer(rank, q(mid.x), -q(mid.y), art, base, tip)
     }
   }
@@ -234,7 +237,9 @@ export function illustration(p, rig) {
         ? '#d48527'
         : part === 'petal'
           ? '#f279ac'
-          : p.color
+          : part === 'leaf'
+            ? colorAt(base, tip)
+            : p.color
     const d =
       'M' + pair(base) + 'Q' + pair(left) + ' ' + pair(tip) + 'Q' + pair(right) + ' ' + pair(base)
     const shape = sewn

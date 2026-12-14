@@ -1,5 +1,13 @@
 import { library, limits, defaults, clean, seasons, leafAmount } from '../src/catalog.js'
-import { modelStyles, vectorStyles, decoration, healthStates, slug, tuning } from '../src/parameters.js'
+import {
+  defaultGradientColor,
+  modelStyles,
+  vectorStyles,
+  decoration,
+  healthStates,
+  slug,
+  tuning,
+} from '../src/parameters.js'
 const choices = (...values) => ({ type: 'string', enum: values })
 export const properties = {
   species: choices(...library.map((sp) => sp.id)),
@@ -17,6 +25,12 @@ export const properties = {
   ),
   season: choices(...seasons.map((s) => s.toLowerCase())),
   color: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
+  gradientcolor: {
+    type: 'string',
+    pattern: '^#[0-9a-fA-F]{6}$',
+    default: defaultGradientColor,
+    description: 'Second leaf color for a nonzero gradient. Positive gradients tint the upper foliage.',
+  },
   bark: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
   accent: {
     type: 'string',
@@ -103,10 +117,9 @@ export function catalog() {
     evergreen: sp.evergreen,
     accents: decoration(sp, 'Summer')?.label ?? null,
     defaults: Object.fromEntries(
-      [...Object.keys(limits), 'color', 'bark', 'health', 'style', 'litter'].map((k) => [
-        k,
-        ['health', 'style'].includes(k) ? slug(defaults(sp.id)[k]) : defaults(sp.id)[k],
-      ]),
+      [...Object.keys(limits), 'color', 'gradientcolor', 'bark', 'health', 'style', 'litter'].map(
+        (k) => [k, ['health', 'style'].includes(k) ? slug(defaults(sp.id)[k]) : defaults(sp.id)[k]],
+      ),
     ),
   }))
 }
@@ -175,6 +188,7 @@ export function plan(input = {}, flags = {}) {
     for (const key of [
       ...Object.keys(limits),
       'color',
+      'gradientcolor',
       'bark',
       'dead',
       'loss',

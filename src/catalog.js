@@ -5,6 +5,7 @@ import {
   isVector,
   healthStates,
   stress,
+  defaultGradientColor,
   extraDefaults,
   extraLimits,
 } from './parameters.js'
@@ -257,6 +258,7 @@ export function defaults(id, season = 'Summer') {
     seed: 4281,
     season,
     color: sp.palette[seasons.indexOf(season)],
+    gradientcolor: defaultGradientColor,
     bark: sp.bark,
     wind: 28,
     windOn: false,
@@ -290,7 +292,8 @@ export function clean(input) {
   if (p.mode !== '2D' && isVector(p.style)) p.style = 'Natural'
   p.litter = input.litter === true
   if (typeof input.accent === 'string' && /^#[\da-f]{6}$/i.test(input.accent)) p.accent = input.accent
-  for (const key of ['color', 'bark']) if (/^#[\da-f]{6}$/i.test(input[key])) p[key] = input[key]
+  for (const key of ['color', 'bark', 'gradientcolor'])
+    if (typeof input[key] === 'string' && /^#[\da-f]{6}$/i.test(input[key])) p[key] = input[key]
   p.windOn = input.windOn === true
   p.dead = input.dead === true
   p.loss = Math.min(1, Math.max(0, Number(input.loss) || 0))

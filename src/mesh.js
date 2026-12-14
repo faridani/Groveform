@@ -2,7 +2,7 @@ import * as T from 'three'
 import { grow, v } from './grow.js'
 import { byID, rng, leafAmount } from './catalog.js'
 import { plantMaterial, addMotion } from './materials.js'
-import { leafTint, variegation, creamTint } from './condition.js'
+import { leafTint, variegation, creamTint, foliagePalette } from './condition.js'
 import { isSolid } from './parameters.js'
 import { finishSurface } from './styling.js'
 import { voxelResolution } from './voxel.js'
@@ -177,9 +177,9 @@ function spatheMesh(buf, p, rim, center, rings) {
 // A welded fan and concentric rings keep the leaf closed as it flexes.
 // Alternating ridges pick up the radial veins and the outer ring takes
 // the variegation color. Sample inside the opaque part of the leaf map.
-function lotusMesh(buf, p, pad, rings) {
+function lotusMesh(buf, p, pad, rings, colorAt) {
   const { base, rank, shade } = pad[0]
-  const pigment = leafTint(new T.Color(p.color).multiplyScalar(shade), p, rank)
+  const pigment = leafTint(colorAt(base).multiplyScalar(shade), p, rank)
   const rim = variegation(p, rank)
   const start = buf.n
   buf.point(base, 0.5, 0.5, pigment.clone().multiplyScalar(1.48), base, rank)
@@ -208,7 +208,7 @@ function lotusMesh(buf, p, pad, rings) {
 
 function foliageMesh(p, model, poly, detailed) {
   const buf = new Buffer(),
-    color = new T.Color(p.color)
+    colorAt = foliagePalette(p, model)
   const random = rng(p.seed + 364),
     amount = leafAmount(p)
   const shrub = p.id === 'shrub',
@@ -221,7 +221,7 @@ function foliageMesh(p, model, poly, detailed) {
       const vol = 0.27 + 0.85 * Math.pow(amount, 0.52) * Math.pow(scale, 0.55)
       if (random() > 0.42 + amount) continue
       const rad = v(rx, ry, rz).multiplyScalar(vol)
-      const clr = leafTint(color.clone().multiplyScalar(shade * random(0.68, 1.22)), p, rank)
+      const clr = leafTint(colorAt(c).multiplyScalar(shade * random(0.68, 1.22)), p, rank)
       const swirl = random(0, 6.28)
       const marking = variegation(p, rank)
       for (let j = 0; j < crown.count; j += 3) {
@@ -258,12 +258,12 @@ function foliageMesh(p, model, poly, detailed) {
     p.id === 'palm' ||
     ['palmFan', 'branchFan', 'lemon'].includes(sp.kind)
   if (sp.kind === 'opuntia') {
-    pearMesh(buf, p, model, poly, detailed)
+    pearMesh(buf, p, model, poly, detailed, colorAt)
     return buf.n ? buf.build() : null
   }
   const rims = sp.form?.spathe ? spatheRims(model.blades) : null
   const pads = sp.kind === 'lotus' ? lotusPads(model.blades) : null
-  if (pads) for (const pad of pads.values()) lotusMesh(buf, p, pad, detailed ? 9 : poly ? 3 : 5)
+  if (pads) for (const pad of pads.values()) lotusMesh(buf, p, pad, detailed ? 9 : poly ? 3 : 5, colorAt)
   const hearts = floweringHeart(sp, p)
   for (const ornament of model.ornaments || []) {
     if (ornament.lemon) {
@@ -310,7 +310,9 @@ function foliageMesh(p, model, poly, detailed) {
           ? new T.Color(shrub ? '#ebddff' : '#f2a030')
           : part === 'petal'
             ? new T.Color(shrub ? '#997ee5' : '#ed669a')
-            : color.clone()
+            : part === 'leaf'
+              ? colorAt(base, tip)
+              : new T.Color(p.color)
       clr.offsetHSL(random(-0.019, 0.019), random(-0.067, 0.051), random(-0.021, 0.048))
       leafTint(clr.multiplyScalar(shade), p, rank)
       const segments =

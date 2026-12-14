@@ -220,6 +220,20 @@ try {
   }
   comparison('calla-spiral', 606)
 
+  for (const gradient of [-100, 0, 100]) {
+    const title = 'Leaf gradient ' + (gradient > 0 ? '+' : '') + gradient + '%'
+    await plant({
+      id: 'birch',
+      style: 'Natural',
+      options: { gradient, gradientcolor: '#ff961a', seed: 872 },
+      zoom: 1.1,
+      labels: [title],
+      active: title,
+    })
+    await capture()
+  }
+  comparison('birch-gradient', 648)
+
   for (const blocksize of [50, 100, 200]) {
     const title = 'Block size ' + blocksize + '%'
     await plant({
