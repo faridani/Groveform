@@ -1,0 +1,13 @@
+{
+  "species": "bleeding-heart",
+  "season": "spring",
+  "seed": 4281,
+  "branches": 4,
+  "animation": "wind",
+  "wind": 46,
+  "torsion": 62,
+  "shear": 38,
+  "vector": "screen-print",
+  "sprites": "isometric",
+  "target": "both"
+}

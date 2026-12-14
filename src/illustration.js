@@ -3,6 +3,7 @@ import { grow } from './grow.js'
 import { canopyWash, watercolorDefs } from './watercolor.js'
 import { printedCanopy, screenPrint } from './screen-print.js'
 import { spatheRims, lotusPads } from './herbs.js'
+import { floweringHeart, drawHeart } from './hearts.js'
 import { leafTint, showBloom, growthStage, variegation, creamTint } from './condition.js'
 import { flight, windExposure, windTwist } from './physics.js'
 import { rng, leafAmount, byID } from './catalog.js'
@@ -232,9 +233,14 @@ export function illustration(p, rig) {
     }
     front += layer(rank, q(mid.x), -q(mid.y), shape + edge + vein, base, tip)
   }
+  const hearts = floweringHeart(sp, p)
   for (const { center, radii, tint: hex, rank, shade } of ornaments) {
     const x = q(center.x),
       y = -q(center.y)
+    if (hearts) {
+      front += layer(rank, x, y, drawHeart(x, y, q(radii.x), foliageColor(hex, shade, rank)), center)
+      continue
+    }
     const pollen = `<ellipse cx="${x}" cy="${y}" rx="${q(radii.x)}" ry="${q(radii.y)}" fill="${foliageColor(hex, shade, rank)}"/>`
     if (!rims) {
       front += layer(rank, x, y, pollen, center)

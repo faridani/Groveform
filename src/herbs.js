@@ -9,10 +9,97 @@ export function growHerb(ctx) {
     meadow: grass,
     calla: callaLilies,
     lotus,
+    hearts: bleedingHeart,
   }
   const fn = generators[ctx.sp.kind]
   if (!fn) throw new Error('Unknown plant architecture ' + ctx.sp.kind)
   fn(ctx)
+}
+
+function bleedingHeart({
+  p,
+  form,
+  w,
+  kink,
+  limb,
+  trunk,
+  rand,
+  offset,
+  phi,
+  radial,
+  mix,
+  leaf,
+  leafSize,
+  cluster,
+  bud,
+  decoration: d,
+}) {
+  // Fan the racemes out in opposing pairs, with shorter rows below.
+  for (let i = 0; i < p.branches; i++) {
+    const side = i % 2 ? Math.PI : 0
+    const a = side + 0.24 * Math.sin(offset) + (i < 2 ? 0 : 0.88 * Math.sin(phi * i + offset))
+    const height = i ? rand(0.96, 1) - (i % 5) * 0.084 : 0.98
+    const reach = w * rand(0.36, 0.44)
+    const root = radial(offset + i * phi, rand(0.009, 0.077) * w)
+    const bend = radial(a + 1.3, rand(-0.085, 0.085) * kink, height * 0.42)
+    const shoulder = radial(a, reach * 0.18, height * 0.87)
+    const stem = limb([root, bend, shoulder], trunk, trunk * 0.65, 'branch', 16)
+    // Compound leaves on small lateral stalks, each with a paired set
+    // of side leaflets and a longer divided tip.
+    for (let j = 0; j < 6; j++) {
+      const angle = offset + phi * (j + i * 6)
+      const start = stem[2 + j]
+      const tip = start.clone().add(radial(angle, w * rand(0.092, 0.172), rand(0.014, 0.092)))
+      const axis = limb(
+        [start, mix(start, tip, 0.53).add(radial(angle, 0, 0.036)), tip],
+        trunk * 0.52,
+        trunk * 0.21,
+      )
+      for (let k = -1; k <= 1; k++) {
+        const dir = angle + k * 0.92
+        const base = k ? axis[1] : tip
+        const span = leafSize * rand(0.78, 1.23)
+        const group = cluster()
+        const shade = d(0.69, 1.26)
+        for (let l = -1; l <= 1; l++) {
+          leaf(
+            base,
+            dir + 0.47 * l,
+            span * (l ? 0.7 : 1),
+            span * (l ? -0.27 : -0.08),
+            span * 0.29,
+            0.28 * span,
+            shade,
+            'leaf',
+            group,
+          )
+        }
+      }
+    }
+
+    const arc = Array.from({ length: 25 }, (_, j) => {
+      const t = j / 24
+      const joint = radial(a, reach * (0.18 + 0.82 * t), height * (1 - 0.65 * (t - 0.46) ** 2))
+      return j ? joint : stem[16]
+    })
+    limb(arc, trunk * 0.65, trunk * 0.21)
+    for (let j = 0; j < 6; j++) {
+      const joint = arc[3 + 4 * j]
+      const at = joint.clone().add(radial(a + 1.57, rand(-0.019, 0.019), -rand(0.049, 0.076)))
+      limb([joint, at], trunk * 0.27, trunk * 0.16)
+      const group = cluster()
+      const scale = d(0.84, 1.08) * (1 - 0.048 * j) * Math.sqrt(p.size / 100)
+      const shade = d(0.85, 1.13)
+      if (p.season === 'Winter') continue
+      if (p.season === 'Autumn') {
+        bud(at, 0.012 * scale, 0.039 * scale, form.pod, group, shade)
+      } else {
+        group.density *= p.season === 'Spring' ? 0.65 : 0.94
+        const radius = scale * (p.season === 'Spring' ? 0.048 : 0.044)
+        bud(at, radius, radius, form.petal, group, shade)
+      }
+    }
+  }
 }
 
 // The spathe and pollen share a rank. A ring of control points keeps the

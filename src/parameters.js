@@ -221,6 +221,8 @@ export function decoration(sp, season) {
       }
     return { label: 'Flowers', noun: 'Flower', color, seasonText: 'Spring' }
   }
+  if (sp.kind === 'hearts' && season === 'Autumn')
+    return { label: 'Seed pods', noun: 'Seed pod', color: sp.form.pod, seasonText: 'Autumn' }
   if (sp.kind === 'lotus' && season === 'Autumn')
     return { label: 'Seed heads', noun: 'Seed head', color: '#a47839', seasonText: 'Autumn' }
   const springFruit = sp.form?.fruit && season === 'Spring'

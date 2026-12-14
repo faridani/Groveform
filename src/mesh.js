@@ -7,6 +7,7 @@ import { isSolid } from './parameters.js'
 import { finishSurface } from './styling.js'
 import { voxelResolution } from './voxel.js'
 import { spatheRims, lotusPads } from './herbs.js'
+import { floweringHeart, heartMesh } from './hearts.js'
 
 class Buffer {
   pos = []
@@ -255,7 +256,13 @@ function foliageMesh(p, model, poly, detailed) {
   const rims = sp.form?.spathe ? spatheRims(model.blades) : null
   const pads = sp.kind === 'lotus' ? lotusPads(model.blades) : null
   if (pads) for (const pad of pads.values()) lotusMesh(buf, p, pad, detailed ? 9 : poly ? 3 : 5)
-  for (const { center, radii, tint, rank, shade } of model.ornaments || []) {
+  const hearts = floweringHeart(sp, p)
+  for (const ornament of model.ornaments || []) {
+    if (hearts) {
+      heartMesh(buf, p, ornament, detailed ? 40 : poly ? 16 : 24)
+      continue
+    }
+    const { center, radii, tint, rank, shade } = ornament
     if (rims) spatheMesh(buf, p, rims.get(rank), center, detailed ? 13 : poly ? 4 : 8)
     const shape =
       p.style === 'Cubism' ? block : rounded ? ico : poly || (!detailed && radii.x < 0.025) ? bud : ico
