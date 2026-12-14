@@ -1,7 +1,7 @@
 import { Color } from 'three'
 import { grow } from './grow.js'
 import { canopyWash, watercolorDefs } from './watercolor.js'
-import { spatheRims } from './herbs.js'
+import { spatheRims, lotusPads } from './herbs.js'
 import { leafTint, showBloom, growthStage, variegation, creamTint } from './condition.js'
 import { flight, windExposure } from './physics.js'
 import { rng, leafAmount, byID } from './catalog.js'
@@ -121,9 +121,37 @@ export function illustration(p) {
       if (c.z < -0.08) back += layer(rank, x, y, mark)
       else front += layer(rank, x, y, mark)
     }
+  const pads = sp.kind === 'lotus' ? lotusPads(blades) : null
+  if (pads) {
+    for (const pad of [...pads.values()].sort((a, b) => a[0].base.z - b[0].base.z)) {
+      const { base, rank, shade } = pad[0]
+      const dark = foliageColor(p.color, shade * 0.78, rank)
+      const pale = foliageColor(p.color, shade * 1.38, rank)
+      const edge = '#' + creamTint(new Color(pale), variegation(p, rank)).getHexString()
+      const outline = 'M' + pad.map((b) => pair(b.tip)).join('L') + 'Z'
+      let art = path(outline, dark)
+      for (let j = 0; j < pad.length; j += 3) {
+        const tip = pad[j].tip
+        const mid = base.clone().lerp(tip, 0.46)
+        mid.y += pad[j].bow
+        const next = pad[(j + 1) % pad.length].tip
+        art += path('M' + pair(base) + 'Q' + pair(mid) + ' ' + pair(tip) + 'L' + pair(next) + 'Z', pale)
+      }
+      art +=
+        '<path d="' +
+        outline +
+        '" fill="none" stroke="' +
+        edge +
+        '" stroke-width="' +
+        (2 + 9 * variegation(p, rank)) +
+        '"/>'
+      front += layer(rank, q(base.x), -q(base.y), art)
+    }
+  }
   const rims = sp.form?.spathe ? spatheRims(blades) : null
   for (const { base, tip, side, bow, shade, rank, part } of blades) {
     if (rims && part !== 'leaf') continue
+    if (pads && part === 'leaf') continue
     const mid = tip.clone().lerp(base, 0.5)
     mid.y += bow
     const breadth = Math.max(side.length(), 0.006)

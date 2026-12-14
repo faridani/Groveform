@@ -8,6 +8,7 @@ export function growHerb(ctx) {
     flowers: blooms,
     meadow: grass,
     calla: callaLilies,
+    lotus,
   }
   const fn = generators[ctx.sp.kind]
   if (!fn) throw new Error('Unknown plant architecture ' + ctx.sp.kind)
@@ -24,6 +25,116 @@ export function spatheRims(blades) {
     rims.get(blade.rank).push(blade)
   }
   return rims
+}
+
+// One petiole carries a single round leaf. Its radial control points share
+// a rank so changes in fullness or a shake remove the entire pad.
+export function lotusPads(blades) {
+  const pads = new Map()
+  for (const blade of blades) {
+    if (blade.part !== 'leaf') continue
+    if (!pads.has(blade.rank)) pads.set(blade.rank, [])
+    pads.get(blade.rank).push(blade)
+  }
+  return pads
+}
+
+function lotus({
+  p,
+  form,
+  w,
+  kink,
+  limb,
+  trunk,
+  rand,
+  offset,
+  phi,
+  tau,
+  radial,
+  mix,
+  leaf,
+  leafSize,
+  cluster,
+  bud,
+  decoration: d,
+}) {
+  const n = Math.min(32, 5 + p.branches * 2)
+  function stalk(angle, end, radius) {
+    const root = radial(angle, rand(0.024, 0.114) * w)
+    const knee = mix(root, end, 0.46).add(radial(angle + 0.35, -kink * 0.037, 0.035))
+    limb([root, knee, end], radius, radius * 0.67, 'branch', 12)
+  }
+  for (let j = 0; j < n; j++) {
+    const a = offset + j * phi
+    const t = j / (n - 1)
+    const base = radial(a, w * (0.34 - 0.195 * t), 0.09 + 0.45 * t + rand(-0.04, 0.04))
+    stalk(a, base, trunk * 0.75)
+    const group = cluster()
+    const radius = leafSize * rand(0.78, 1.12) * (1 - 0.18 * t)
+    const tilt = rand(0.16, 0.54)
+    const shade = rand(0.78, 1.12)
+    for (let k = 0; k < 48; k++) {
+      const angle = a + (tau * k) / 48
+      const wave = 0.048 * Math.sin(5 * angle + a) + 0.024 * Math.sin(9 * angle)
+      const reach = radius * (1 + wave)
+      const rise = radius * (0.23 + wave * 1.32 - tilt * Math.cos(angle - a))
+      leaf(
+        base,
+        angle,
+        reach,
+        Math.max(-base.y + 0.008, rise),
+        radius * 0.06,
+        -radius * 0.046,
+        shade,
+        'leaf',
+        group,
+      )
+    }
+  }
+
+  const spring = p.season === 'Spring',
+    pod = p.season === 'Autumn'
+  for (let i = 0; i < p.branches; i++) {
+    const a = offset + i * phi + 0.93
+    const head = radial(a, w * (i ? rand(0.16, 0.318) : 0.054), i ? rand(0.52, 0.792) : 0.85)
+    stalk(a, head, trunk)
+    if (p.season === 'Winter') continue
+    const group = cluster()
+    group.density *= i ? 0.86 : 0.3
+    const size = d(0.86, 1.05) * Math.sqrt(p.size / 100)
+    // Two staggered whorls unfurl from the spring bud. Short sepals
+    // remain under the autumn seed receptacle.
+    for (let j = 0; j < (pod ? 6 : 20); j++) {
+      const inner = j >= 12
+      const angle = a + tau * (inner ? (j - 11.5) / 8 : j / (pod ? 6 : 12))
+      const reach = pod ? 0.052 : spring ? (inner ? 0.031 : 0.057) : inner ? 0.093 : 0.159
+      const rise = pod ? -0.012 : spring ? (inner ? 0.146 : 0.125) : inner ? 0.115 : 0.043
+      const color = pod ? '#987240' : inner ? '#ffacc3' : form.petal
+      leaf(
+        head,
+        angle,
+        reach * size,
+        rise * size * d(0.84, 1.12),
+        size * (pod ? 0.018 : inner ? 0.042 : 0.055),
+        size * (pod ? 0.004 : -0.016),
+        d(0.85, 1.22),
+        color,
+        group,
+      )
+    }
+    if (spring) continue
+    const radius = size * (pod ? 0.057 : 0.042)
+    const center = head.clone()
+    center.y += 0.52 * radius
+    bud(center, radius, radius * 0.65, pod ? p.accent || '#a47839' : '#ffb521', group)
+    for (let j = 0; j < 13; j++) {
+      const t = Math.sqrt(j / 14)
+      const seed = center
+        .clone()
+        .add(radial(a + j * phi, radius * t * 0.84, radius * 0.65 * Math.sqrt(1 - 0.7 * t * t)))
+      bud(seed, radius * 0.116, radius * 0.113, pod ? '#482c20' : '#ffdf61', group)
+    }
+  }
 }
 
 function callaLilies({

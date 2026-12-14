@@ -5,7 +5,7 @@ import { plantMaterial, addMotion } from './materials.js'
 import { leafTint, variegation, creamTint } from './condition.js'
 import { isSolid } from './parameters.js'
 import { finishSurface } from './styling.js'
-import { spatheRims } from './herbs.js'
+import { spatheRims, lotusPads } from './herbs.js'
 
 class Buffer {
   pos = []
@@ -168,6 +168,38 @@ function spatheMesh(buf, p, rim, center, rings) {
   }
 }
 
+// A welded fan and concentric rings keep the leaf closed as it flexes.
+// Alternating ridges pick up the radial veins and the outer ring takes
+// the variegation color. Sample inside the opaque part of the leaf map.
+function lotusMesh(buf, p, pad, rings) {
+  const { base, rank, shade } = pad[0]
+  const pigment = leafTint(new T.Color(p.color).multiplyScalar(shade), p, rank)
+  const rim = variegation(p, rank)
+  const start = buf.n
+  buf.point(base, 0.5, 0.5, pigment.clone().multiplyScalar(1.48), base, rank)
+  for (let i = 1; i <= rings; i++) {
+    const t = i / rings
+    for (let j = 0; j < pad.length; j++) {
+      const { tip, bow } = pad[j]
+      const pt = base.clone().lerp(tip, t)
+      const vein = j % 3 === 0
+      pt.y = Math.max(0.002, pt.y + 4 * t * (1 - t) * bow * (vein ? 0.78 : 1.15))
+      const a = (2 * Math.PI * j) / pad.length
+      const tint = pigment.clone().multiplyScalar((vein ? 1.28 : 0.78) + 0.18 * t)
+      if (i === rings) creamTint(tint, rim)
+      buf.point(pt, 0.5 + 0.24 * t * Math.cos(a), 0.5 + 0.25 * t * Math.sin(a), tint, base, rank)
+      const first = start + 1 + (i - 1) * pad.length
+      const u = first + j,
+        v = first + ((j + 1) % pad.length)
+      if (i === 1) buf.face(start, v, u)
+      else {
+        buf.face(u - pad.length, v, u)
+        buf.face(u - pad.length, v - pad.length, v)
+      }
+    }
+  }
+}
+
 function foliageMesh(p, model, poly, detailed) {
   const buf = new Buffer(),
     color = new T.Color(p.color)
@@ -220,6 +252,8 @@ function foliageMesh(p, model, poly, detailed) {
     p.id === 'palm' ||
     ['palmFan', 'branchFan'].includes(sp.kind)
   const rims = sp.form?.spathe ? spatheRims(model.blades) : null
+  const pads = sp.kind === 'lotus' ? lotusPads(model.blades) : null
+  if (pads) for (const pad of pads.values()) lotusMesh(buf, p, pad, detailed ? 9 : poly ? 3 : 5)
   for (const { center, radii, tint, rank, shade } of model.ornaments || []) {
     if (rims) spatheMesh(buf, p, rims.get(rank), center, detailed ? 13 : poly ? 4 : 8)
     const shape =
@@ -244,7 +278,7 @@ function foliageMesh(p, model, poly, detailed) {
   }
   if (!poly || !model.sprays.length || shrub || sp.botanical)
     for (const { base, tip, side, bow, shade, part, rank } of model.blades) {
-      if (poly && shrub && part === 'leaf') continue
+      if (((poly && shrub) || pads) && part === 'leaf') continue
       if (rims && part !== 'leaf') continue
       let clr = part.startsWith('#')
         ? new T.Color(part)
