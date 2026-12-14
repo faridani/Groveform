@@ -66,6 +66,7 @@ For a single job with all three dimensions, run `node tools/cli.mjs generate --i
 | `--flexibility`, `--flutter` | Stem flexibility and leaf tip motion from 0 to 200 percent. |
 | `--force`, `--damping` | Shake impulse and how quickly the oscillations settle. |
 | `--gravity`, `--drag`, `--litter` | Downward acceleration from 0.4 to 2 g, drag from 0 to 100 percent and a boolean to keep fallen foliage. Shake and death clips last at least 3.4 s and extend for slower falls. |
+| `--updraft` | Rising air speed from 0 to 1.5 m/s in steps of 0.05. Defaults to 0. Try `--animation shake --drag 92 --updraft 1.35` for a longer descent and gentler impact. Zero drag disables this effect. Read `durationSeconds` for the adjusted clip length. |
 | `--bounce` | Ground bounce from 0 to 100 percent. Defaults to 0. Use `--animation shake --litter true --bounce 85 --slide 50` for one rebound followed by a glide. Ignored when litter is off. |
 | `--slide` | Sideways speed retained after landing, from 0 to 100 percent. Defaults to 0. Use `--animation shake --litter true --slide 80` for a short glide before the leaves stop. Ignored when litter is off. |
 | `--dead`, `--loss` | Initial state, a boolean and the fraction of canopy already removed from 0 to 1. |

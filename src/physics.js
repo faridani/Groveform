@@ -33,6 +33,7 @@ export function motionSettings(p, meters = p.height) {
     force: ((0.081 * p.force) / 100) * flex,
     gravity: p.gravity * 9.81,
     drag: p.drag / 100,
+    updraft: p.updraft ?? 0,
     drift: p.windOn ? p.wind / 100 : 0,
     litter: p.litter,
     slide: retainedSpeed(p),
@@ -57,24 +58,44 @@ export function kick(s, t) {
   return s.force * Math.sin(s.omega * t) * Math.exp(-s.decay * t)
 }
 
-// Quadratic drag, dv/dt = g - k*v^2. Evaluate log(cosh) without overflow.
-// In still air with k=0 this reduces to the familiar free-fall equation.
-export function fallDistance(g, k, t) {
+// Quadratic drag in rising air, positive downwards. For dv/dt = g - k(v+w)²,
+// scale time by sqrt(gk), and express updraft w as a fraction r of the
+// still-air terminal speed. The slider keeps r below one even at 0.4 g.
+function distanceInAir(u, r) {
+  return (1 - r) * u + Math.log1p(0.5 * (1 - r) * Math.expm1(-2 * u))
+}
+function speedInAir(u, r) {
+  const change = -Math.expm1(-2 * u)
+  return ((1 - r * r) * change) / (2 - (1 - r) * change)
+}
+export function fallDistance(g, k, t, updraft = 0) {
   if (k === 0) return 0.5 * g * t * t
   const u = t * Math.sqrt(g * k)
+  if (updraft) return distanceInAir(u, updraft * Math.sqrt(k / g)) / k
   return (u + Math.log((1 + Math.exp(-2 * u)) * 0.5)) / k
 }
-export function dropTime(height, g, k) {
+export function dropTime(height, g, k, updraft = 0) {
   const h = Math.max(0, height)
-  if (!k) return Math.sqrt((2 * h) / g)
-  return Math.acosh(Math.exp(k * h)) / Math.sqrt(g * k)
+  if (!k || !h) return Math.sqrt((2 * h) / g)
+  if (!updraft) return Math.acosh(Math.exp(k * h)) / Math.sqrt(g * k)
+  const r = updraft * Math.sqrt(k / g)
+  const d = k * h
+  // Start above the contact time using the initial acceleration and
+  // terminal speed, then solve for contact using the exact derivative.
+  let u = Math.sqrt((2 * d) / (1 - r * r)) + d / (1 - r)
+  for (let i = 0; i < 4; i++) u -= (distanceInAir(u, r) - d) / speedInAir(u, r)
+  return u / Math.sqrt(g * k)
 }
-// Impact speed under quadratic drag follows v² = g(1-exp(-2kh))/k.
+// Still-air impact speed follows v² = g(1-exp(-2kh))/k.
 // After contact, integrate a single short ballistic rebound. Even at the
 // highest setting, at least three quarters of the normal energy is lost.
 const restitution = (p) => (p.litter ? (p.bounce ?? 0) / 200 : 0)
-function hopDuration(height, gravity, k, coefficient) {
+function hopDuration(height, gravity, k, coefficient, updraft = 0, contact = 0) {
   if (!coefficient) return 0
+  if (updraft && k) {
+    const rate = Math.sqrt(gravity * k)
+    return (2 * coefficient * speedInAir(contact * rate, updraft * Math.sqrt(k / gravity))) / rate
+  }
   const distance = k ? -Math.expm1(-2 * k * height) / k : 2 * height
   return 2 * coefficient * Math.sqrt(distance / gravity)
 }
@@ -82,8 +103,8 @@ function hopDuration(height, gravity, k, coefficient) {
 export function clipDuration(p, clip) {
   if (clip === 'wind') return secondsPerLoop(p)
   if (!['shake', 'die'].includes(clip)) return 0
-  const fall = dropTime(p.height, 9.81 * p.gravity, p.drag / 100)
-  // Highest drag bounds the fall, lowest drag bounds the rebound.
+  const fall = dropTime(p.height, 9.81 * p.gravity, p.drag / 100, p.updraft)
+  // Maximum drag bounds the fall. Light drag in still air bounds the rebound.
   const hop = hopDuration(p.height, 9.81 * p.gravity, (0.52 * p.drag) / 100, restitution(p))
   return Math.max(3.4, Math.ceil((fall + hop + 0.97 + retainedSpeed(p)) * 30) / 30)
 }
@@ -91,9 +112,9 @@ export function clipDuration(p, clip) {
 // Retained lateral speed carries the leaf through the hop. Ground
 // friction starts at the second contact and brakes the remaining slide.
 function groundMotion(s, elapsed, height, drag, offsetX, offsetZ) {
-  const contact = dropTime(height, s.gravity, drag)
+  const contact = dropTime(height, s.gravity, drag, s.updraft)
   const since = Math.max(0, elapsed - contact)
-  const duration = hopDuration(height, s.gravity, drag, s.bounce)
+  const duration = hopDuration(height, s.gravity, drag, s.bounce, s.updraft, contact)
   const airTime = Math.min(duration, since)
   const hop = (0.5 * s.gravity * airTime * (duration - airTime)) / s.meters
   const speed = (s.slide * Math.hypot(offsetX, offsetZ) * s.meters) / contact
@@ -107,7 +128,7 @@ export function flight(s, rank, cy, t) {
   const elapsed = Math.max(0, t - 0.66 * rank)
   const distance = Math.max(0.0001, cy * s.meters)
   const k = s.drag * (0.52 + 0.48 * rank)
-  const fraction = clamp(fallDistance(s.gravity, k, elapsed) / distance)
+  const fraction = clamp(fallDistance(s.gravity, k, elapsed, s.updraft) / distance)
   const f = fraction
   const air = 0.4 + 1.2 * s.drag
   const gust = s.drift * air * driftTravel(s, cy, f) * (0.1 + 0.15 * rank)

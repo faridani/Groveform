@@ -210,6 +210,7 @@ export function motionUniforms() {
     windAxis: { value: new T.Vector4(1, 0, 1, 0.36) },
     windProfile: { value: new T.Vector4(0, 1, 0, 0) },
     flightParams: { value: new T.Vector4(9.81, 0.5, 5, 1) },
+    updraft: { value: 0 },
     keepLitter: { value: 0 },
     groundSlide: { value: 0 },
     groundBounce: { value: 0 },
@@ -220,6 +221,25 @@ export function motionUniforms() {
     impact: { value: 0 },
   }
 }
+
+// Match physics.js in the shadow and color passes. For very short falls,
+// expand the distance near zero to avoid cancellation in single precision.
+const risingAir = `
+  uniform float updraft;
+  float distanceInAir(float u, float r) {
+    if (u < .04) return .5*(1.-r*r)*u*u*(1.-2.*r*u/3.+(3.*r*r-1.)*u*u/6.);
+    return (1.-r)*u + log(.5*(1.+r+(1.-r)*exp(-2.*u)));
+  }
+  float speedInAir(float u, float r) {
+    float change=1.-exp(-2.*u);
+    return (1.-r*r)*change/(2.-(1.-r)*change);
+  }
+  float contactInAir(float d, float r) {
+    float u=sqrt(2.*d/(1.-r*r))+d/(1.-r);
+    for (int i=0;i<4;i++) u-=(distanceInAir(u,r)-d)/speedInAir(u,r);
+    return u;
+  }
+`
 
 export function addMotion(mesh, uniforms, leaf, style) {
   const displacement = `
@@ -249,9 +269,12 @@ export function addMotion(mesh, uniforms, leaf, style) {
       if(fall.w < loss){
         float elapsed=max(0.,lifetime-.66*fall.w);
         float k=flightParams.y*(.52+.48*fall.w);
-        float u=elapsed*sqrt(flightParams.x*k);
-        float drop=k==0.?.5*flightParams.x*elapsed*elapsed:
-          (u+log((1.+exp(-2.*u))*.5))/k;
+        float g=flightParams.x;
+        float rate=sqrt(g*k);
+        float u=elapsed*rate;
+        float ratio=updraft*sqrt(k/g);
+        float drop=k==0.?.5*g*elapsed*elapsed:
+          (ratio>0.?distanceInAir(u,ratio):u+log((1.+exp(-2.*u))*.5))/k;
         float f=fall.w<previousLoss?1.:clamp(drop/max(.0001,fall.y*flightParams.z),0.,1.);
         if(f>=1.&&keepLitter<.5){
           transformed=vec3(0.);
@@ -271,12 +294,18 @@ export function addMotion(mesh, uniforms, leaf, style) {
           float hop=0.;
           if(f>=1.&&(groundSlide>0.||groundBounce>0.)){
             float height=max(.0001,fall.y*flightParams.z);
-            float g=flightParams.x;
-            bool freeFall=k*height<.0001;
-            float contact=freeFall?sqrt(2.*height/g):acosh(exp(k*height))/sqrt(g*k);
+            float contact, duration;
+            if(ratio>0.){
+              float hit=contactInAir(k*height,ratio);
+              contact=hit/rate;
+              duration=2.*groundBounce*speedInAir(hit,ratio)/rate;
+            }else{
+              bool freeFall=k*height<.0001;
+              contact=freeFall?sqrt(2.*height/g):acosh(exp(k*height))/rate;
+              float travelHeight=freeFall?2.*height:(1.-exp(-2.*k*height))/k;
+              duration=2.*groundBounce*sqrt(travelHeight/g);
+            }
             float since=fall.w<previousLoss?100.:max(0.,elapsed-contact);
-            float travelHeight=freeFall?2.*height:(1.-exp(-2.*k*height))/k;
-            float duration=2.*groundBounce*sqrt(travelHeight/g);
             float airTime=min(duration,since);
             hop=.5*g*airTime*(duration-airTime)/flightParams.z;
             float speed=groundSlide*length(shift)*flightParams.z/contact;
@@ -305,7 +334,7 @@ export function addMotion(mesh, uniforms, leaf, style) {
     Object.assign(shader.uniforms, uniforms)
     shader.vertexShader =
       'uniform float clock,breeze,lifetime,previousLoss,loss,impact,keepLitter,groundSlide,groundBounce; uniform vec4 windProfile,windAxis,flightParams;\n' +
-      (leaf ? 'attribute vec4 fall;\n' : '') +
+      (leaf ? 'attribute vec4 fall;\n' + risingAir : '') +
       shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + displacement)
     if (!depth) {
       shader.fragmentShader =

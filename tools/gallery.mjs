@@ -146,7 +146,7 @@ try {
     })
     await capture()
   }
-  function comparison(name) {
+  function comparison(name, height = 536) {
     execFileSync(
       'ffmpeg',
       [
@@ -155,7 +155,7 @@ try {
         'error',
         ...[0, 1, 2].flatMap((i) => ['-i', join(frames, i + '.png')]),
         '-filter_complex',
-        'hstack=inputs=3,crop=1404:536:0:0,scale=1053:402:flags=lanczos',
+        `hstack=inputs=3,crop=1404:${height}:0:0,scale=1053:-2:flags=lanczos`,
         '-frames:v',
         '1',
         '-y',
@@ -196,6 +196,32 @@ try {
     await capture()
   }
   comparison('lotus-blocks')
+
+  for (const updraft of [0, 0.75, 1.5]) {
+    const title = 'Updraft ' + updraft + ' m/s'
+    await plant({
+      id: 'ginkgo',
+      season: 'Autumn',
+      options: {
+        seed: 813,
+        branches: 8,
+        fullness: 36,
+        shed: 100,
+        litter: true,
+        gravity: 0.85,
+        drag: 100,
+        updraft,
+        bounce: 80,
+      },
+      zoom: 0.82,
+      labels: [title],
+      active: title,
+    })
+    await page.evaluate(() => window.gallery.effect('shake'))
+    for (let i = 0; i < 30; i++) await advance()
+    await capture()
+  }
+  comparison('ginkgo-updraft', 648)
 
   const healthLabels = ['Healthy', 'Semi-healthy', 'Sick']
   for (const health of healthLabels) {

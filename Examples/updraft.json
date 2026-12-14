@@ -1,0 +1,17 @@
+{
+  "species": "ginkgo",
+  "seed": 813,
+  "season": "autumn",
+  "style": "low-poly",
+  "height": 8,
+  "animation": "shake",
+  "force": 85,
+  "shed": 76,
+  "gravity": 0.85,
+  "drag": 92,
+  "updraft": 1.35,
+  "litter": true,
+  "bounce": 85,
+  "slide": 42,
+  "target": "both"
+}

@@ -372,7 +372,7 @@ export function animateSVG(element, m, s, rig) {
         offsetX,
         settle,
         spin,
-      } = flight(s, rank, Math.max(0.001, -Number(y) / 1000), old ? 100 : lifetime.value)
+      } = flight(s, rank, Math.max(0.001, -Number(y) / 1000), old ? Infinity : lifetime.value)
       if (f >= 1 && !s.litter) {
         node.setAttribute('display', 'none')
         continue

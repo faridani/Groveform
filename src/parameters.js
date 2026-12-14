@@ -155,6 +155,15 @@ export const fallParameters = {
     '%',
     'Slow the descent, increase drift and let leaves tumble.',
   ],
+  updraft: [
+    0,
+    1.5,
+    0.05,
+    0,
+    'Updraft',
+    'm/s',
+    'Slow falling foliage with rising air. Needs air resistance and works independently of horizontal wind.',
+  ],
 }
 export const groundParameters = {
   bounce: [
