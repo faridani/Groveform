@@ -117,6 +117,7 @@ try {
     'Cut paper',
     'Watercolor',
     'Screen print',
+    'Embroidery',
     'Illustration',
   ]
   for (const style of surfaces) {

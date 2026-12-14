@@ -1,0 +1,12 @@
+{
+  "species": "sunflower",
+  "seed": 712,
+  "style": "cartoon",
+  "season": "summer",
+  "vector": "embroidery",
+  "sprites": "isometric",
+  "animation": "wind",
+  "wind": 72,
+  "inertia": 64,
+  "target": "both"
+}

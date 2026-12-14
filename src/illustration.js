@@ -2,6 +2,7 @@ import { Color } from 'three'
 import { grow } from './grow.js'
 import { canopyWash, watercolorDefs } from './watercolor.js'
 import { printedCanopy, screenPrint } from './screen-print.js'
+import { embroidery, seam, sewnCanopy } from './embroidery.js'
 import { spatheRims, lotusPads } from './herbs.js'
 import { floweringHeart, drawHeart } from './hearts.js'
 import { drawBrush } from './bottlebrush.js'
@@ -46,6 +47,7 @@ export function illustration(p, rig) {
   const paper = p.style === 'Cut paper',
     ink = p.style === 'Ink',
     print = p.style === 'Screen print',
+    sewn = p.style === 'Embroidery' ? embroidery() : null,
     watercolor = p.style === 'Watercolor'
   const foliageColor = (hex, m, rank) =>
     '#' + leafTint(new Color(hex).multiplyScalar(m), p, rank).getHexString()
@@ -54,8 +56,14 @@ export function illustration(p, rig) {
     front = ''
   for (const limb of limbs) {
     const [bark, glint] = stemPaths(limb)
-    twigs += path(bark, tint(trunk, 0.74 + limb.points[0].y * 0.6))
-    if (glint) twigs += path(glint, tint(trunk, 1.22))
+    const wood = tint(trunk, 0.74 + limb.points[0].y * 0.6)
+    twigs += path(bark, sewn ? sewn.fill(wood, 60) : wood)
+    if (glint) {
+      const highlight = tint(trunk, 1.22)
+      twigs += sewn
+        ? `<path d="${glint}" fill="${sewn.fill(highlight, 60)}" stroke="#ffebbb" stroke-width="2" stroke-dasharray="8 8"/>`
+        : path(glint, highlight)
+    }
   }
   if (rig) {
     Object.assign(rig, { limbs, layers: [], paths: null, twisted: false })
@@ -97,6 +105,18 @@ export function illustration(p, rig) {
           const a = (i * Math.PI) / 3
           mark += `<ellipse cx="${Math.round(x + Math.cos(a) * w * 0.63)}" cy="${Math.round(y + Math.sin(a) * h * 0.63)}" rx="${0.47 * w}" ry="${0.46 * h}" fill="${i > 2 ? light : dark}"/>`
         }
+      } else if (sewn) {
+        mark = sewnCanopy(
+          x,
+          y,
+          w,
+          h,
+          sewn.fill(light),
+          sewn.fill(dark, 30),
+          rank,
+          p.id === 'willow',
+          p.id === 'spruce' || sp.kind === 'evergreen',
+        )
       } else if (p.id === 'spruce' || sp.kind === 'evergreen') {
         mark = path(
           `M${x - w * 1.6},${y + h} L${x},${y - h * 1.63} L${x + w * 1.6},${y + h} Q${x},${y + 0.55 * h} ${x - w * 1.6},${y + h}`,
@@ -161,6 +181,7 @@ export function illustration(p, rig) {
         '" stroke-width="' +
         (2 + 9 * variegation(p, rank)) +
         '"/>'
+      if (sewn) art += seam(outline)
       front += layer(rank, q(base.x), -q(base.y), art, base)
     }
   }
@@ -187,16 +208,18 @@ export function illustration(p, rig) {
           : p.color
     const d =
       'M' + pair(base) + 'Q' + pair(left) + ' ' + pair(tip) + 'Q' + pair(right) + ' ' + pair(base)
-    const shape = paper
-      ? path(
-          'M' + pair(base) + 'L' + pair(left) + 'L' + pair(tip) + 'Z',
-          foliageColor(c, shade * 0.69, rank),
-        ) +
-        path(
-          'M' + pair(base) + 'L' + pair(right) + 'L' + pair(tip) + 'Z',
-          foliageColor(c, shade * 1.36, rank),
-        )
-      : path(d, foliageColor(c, shade, rank))
+    const shape = sewn
+      ? path(d, sewn.fill(foliageColor(c, shade, rank), (-a * 180) / Math.PI))
+      : paper
+        ? path(
+            'M' + pair(base) + 'L' + pair(left) + 'L' + pair(tip) + 'Z',
+            foliageColor(c, shade * 0.69, rank),
+          ) +
+          path(
+            'M' + pair(base) + 'L' + pair(right) + 'L' + pair(tip) + 'Z',
+            foliageColor(c, shade * 1.36, rank),
+          )
+        : path(d, foliageColor(c, shade, rank))
     const marking = part === 'leaf' ? variegation(p, rank) : 0
     let edge = ''
     if (marking) {
@@ -219,6 +242,11 @@ export function illustration(p, rig) {
       edge = path(rim, '#' + pigment.getHexString())
     }
     let vein = ''
+    if (sewn && breadth > 0.015) {
+      const spine = 'M' + pair(base) + 'Q' + pair(mid) + ' ' + pair(tip)
+      vein = seam(spine, Math.min(4, 100 * breadth))
+      if (breadth > 0.045) vein += seam(d, 2.2)
+    }
     if (print && breadth > 0.012) {
       // Set one side of each petal or blade in a darker halftone.
       const half =
@@ -307,6 +335,11 @@ export function illustration(p, rig) {
     Math.max(1050, q(p.width * 1.38)) + q(Math.abs(Math.tan(((p.lean || 0) * Math.PI) / 180)) * 1.8)
   let art = back + twigs + front
   let defs = ''
+  if (sewn) {
+    const stitches = sewn.finish(art)
+    defs = stitches.defs
+    art = '<g stroke="#472d30" stroke-width="2.8" stroke-linejoin="round">' + stitches.art + '</g>'
+  }
   if (print) {
     const plates = screenPrint(art)
     defs = plates.defs

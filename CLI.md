@@ -57,7 +57,7 @@ For a single job with all three dimensions, run `node tools/cli.mjs generate --i
 | `--style`, `--detail` | natural, low-poly, cartoon, cubism, voxel, snowcap, clay, porcelain or stained-glass. Use viewport or high detail. High detail requires natural style. |
 | `--blocksize` | Voxel block size from 50 to 250 percent. Defaults to 100. Try `--style voxel --blocksize 175 --sprites isometric`. The report and manifest include `mesh.voxel.rows` and the fitted block edge length in `mesh.voxel.edgeMeters`. |
 | `--snow` | Snowcap buildup from 0 to 100 percent. The default of 50 preserves existing projects. Use 0 to remove snow and frost. Try `--species fir --season winter --style snowcap --snow 85`. |
-| `--vector` | Add an SVG with illustration, ink, cut-paper, watercolor or screen-print. Watercolor uses embedded filters. Screen print uses reusable halftone patterns. Default none. |
+| `--vector` | Add an SVG with illustration, ink, cut-paper, watercolor, screen-print or embroidery. Watercolor uses embedded filters. Screen print uses reusable halftone patterns. Embroidery uses directional thread patterns and stitched borders. Default none. |
 | `--sprites`, `--framesize` | Use isometric or pixel-art for an eight-angle PNG. Default none. Frames are 256 px by default. Use multiples of 64 up to 1024. |
 | `--animation` | static (default), wind, shake or die. Each animated asset carries one baked morph clip. Read `durationSeconds` in the manifest for its exact duration. |
 | `--wind`, `--shed` | Wind strength and fraction of canopy shed in a shake, both in percent. Use a nonzero wind setting for wind and live foliage for shedding clips. |
@@ -83,6 +83,8 @@ Copy the entire `Unity` subfolder into its own asset directory, including the ad
 For natural foliage, use a two-sided shader, multiply the base texture by vertex color and clip on base texture alpha at 0.36. Treat NormalGL as a normal map. The green channel of Bark_ORM carries roughness. For stylized meshes, use vertex colors directly. Stained glass uses opaque colored panes and modeled lead seams. Its backlighting, cartoon lighting and porcelain highlights need an equivalent shader in the engine. Material setup varies by render pipeline.
 
 Use `--style snowcap` for sculpted snow on foliage and frost on upper branch surfaces. The GLB and FBX store the snow in the geometry and vertex colors. Season controls leaf retention independently. The [winter spruce example](Examples/snowcap.json) includes both formats and an isometric sprite sheet. The report and manifest include `mesh.snow.peakMeters`, the largest vertical displacement of a foliage vertex at the fitted model scale before shedding. Bare branches receive a frost tint and have a peak depth of zero.
+
+Run `node tools/cli.mjs generate --input Examples/embroidery.json` to make a [sunflower](Examples/embroidery.json) with an embroidered SVG, eight isometric views and a separate cartoon wind loop. The SVG stores its thread patterns inside the file. Each moving part keeps its stitches when you preview wind or shedding in the editor.
 
 ## Unreal Engine
 
