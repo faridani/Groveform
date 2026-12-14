@@ -94,6 +94,12 @@ Use **Stem bow** in Structure to curve the middle of a stem while keeping its ba
 
 The animation varies the slider on the same three plants. Each export keeps the chosen curve as its rest shape. Run `node tools/cli.mjs generate --input Examples/stem-bow.json` for the [coconut palm at +24%](Examples/stem-bow.json) with a wind loop, a screen print and eight isometric views.
 
+Under **Foliage**, use **Cluster spread** to open gaps between groups of leaves. Try **30%** for tight tufts, **100%** for the species default and **170%** for overlapping clusters. In Natural style the same number of leaves grows on shorter or longer shoots. Each leaf keeps its size. Apples and blossoms move with their clusters.
+
+![Cluster spread from 30% to 170% on an illustrated Japanese maple, a natural stone pine and an isometric cartoon ginkgo](docs/gallery/cluster-spread.gif)
+
+The control appears on 27 trees and shrubs with clustered foliage. Run `node tools/cli.mjs generate --input Examples/cluster-spread.json` for a [9.5 m stone pine at 45%](Examples/cluster-spread.json) with a wind loop, an SVG and eight isometric views.
+
 Under **Foliage**, use **Leaf width** to turn narrow blades into broad leaves. Set it to **50%** to halve the current width, **100%** to restore it or **200%** to double it. Leaf length, branch positions and flower size stay fixed. On stylized trees, the leaf clusters spread out gradually. Prickly Pear has its own **Pad width** setting.
 
 ![Leaf width sweeping from 40% to 200% on a Mosaic banana plant, a Natural blue agave and an isometric lotus](docs/gallery/leaf-width.gif)

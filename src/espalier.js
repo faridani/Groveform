@@ -112,13 +112,13 @@ export function trainEspalier({ limbs, sprays, blades, ornaments }, p, clusters)
 // A tier can pull a cluster away from the parent branch. Grow a
 // tapered spur into that cluster so even the simplified meshes, which
 // omit the fine twigs, have a physical connection to the scaffold.
-export function supportClusters({ sprays, limbs }, girth) {
+export function supportClusters({ sprays, limbs }, girth, maxReach = 1) {
   for (const spray of sprays) {
     const { c, anchor, rx, ry, rz } = spray
     const offset = c.clone().sub(anchor)
     const distance = Math.hypot(offset.x / rx, offset.y / ry, offset.z / rz)
     if (distance <= 0.65) continue
-    const tip = anchor.clone().addScaledVector(offset, 1 - 0.4 / distance)
+    const tip = anchor.clone().addScaledVector(offset, Math.min(maxReach, 1 - 0.4 / distance))
     const radius = Math.min(0.0045, 0.06 * tip.distanceTo(anchor)) * Math.sqrt(girth / 100)
     limbs.push({ points: [anchor, tip], radius, end: radius * 0.32, role: 'branch' })
     spray.anchor = tip

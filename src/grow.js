@@ -41,6 +41,7 @@ export function grow(p, detail = 1) {
   const ornaments = []
   const specimen = { limbs, sprays, blades, ornaments }
   const clusters = p.espalier ? new Map() : null
+  const spread = (p.clusterspread ?? 100) / 100
   const offset = rand(0, tau)
   function limb(points, radius, end, role = 'branch', divisions = 0) {
     if (divisions) points = new CatmullRomCurve3(points).getPoints(divisions)
@@ -90,7 +91,20 @@ export function grow(p, detail = 1) {
     }
   }
   function crown(c, rx, ry, rz, angle, shade, anchor) {
-    sprays.push({ c, rx, ry, rz, angle, shade, anchor, index: sprays.length })
+    // The same envelope controls twig destinations and simplified crowns.
+    // Keep the branch scaffold, random streams and individual leaf size intact.
+    const spray = {
+      c,
+      rx: rx * spread,
+      ry: ry * spread,
+      rz: rz * spread,
+      angle,
+      shade,
+      anchor,
+      index: sprays.length,
+    }
+    sprays.push(spray)
+    return spray
   }
   function broadleaf() {
     const maple = type === 'maple',
@@ -326,7 +340,11 @@ export function grow(p, detail = 1) {
   shapeCrown(specimen, p)
   if (clusters) specimen.guides = trainEspalier(specimen, p, clusters)
   if (p.stembow) bowStems(specimen, p)
+  const conifer = type === 'spruce' || type === 'evergreen'
   if (clusters) supportClusters(specimen, p.girth)
+  // Conifer branches already pass through their sprays. Elsewhere a compact
+  // cluster may need a short spur to bridge the gap to the branch tip.
+  else if (spread < 1 && !conifer) supportClusters(specimen, p.girth, 1 - spread)
   function finish() {
     shapeGrowth(specimen, p)
     if (p.rootreach) extendRoots(specimen, p)
@@ -336,8 +354,7 @@ export function grow(p, detail = 1) {
 
   // Each shoot carries its own connected whorl of leaves. Use more, smaller
   // leaves on the high-detail mesh, with the same crown and main branches.
-  const conifer = type === 'spruce' || type === 'evergreen',
-    willow = type === 'willow'
+  const willow = type === 'willow'
   for (const { c, rx, ry, rz, angle, shade, anchor, index } of sprays) {
     const r = rng(p.seed + index * 173)
     const n = sp.botanical

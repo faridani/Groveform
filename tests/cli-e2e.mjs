@@ -282,6 +282,21 @@ try {
   assert.equal(tinted.mesh.warnings, 0)
   assert(tinted.files.unity && tinted.files.unreal && tinted.files.vector && tinted.files.sprites)
   folders.push(tinted.folder)
+  const spread = JSON.parse(await readFile('Examples/cluster-spread.json', 'utf8'))
+  const stonePine = generate({ ...spread, seed: 4917 }).models[0]
+  const pineReport = JSON.parse(await readFile(stonePine.manifest, 'utf8'))
+  const pineProject = JSON.parse(await readFile(join(stonePine.folder, stonePine.files.project), 'utf8'))
+  const pineBytes = await readFile(join(stonePine.folder, stonePine.files.unreal))
+  const pineGLB = JSON.parse(pineBytes.toString('utf8', 20, 20 + pineBytes.readUInt32LE(12)))
+  assert.equal(pineReport.parameters.clusterspread, 45)
+  assert.equal(pineProject.plant.clusterspread, 45)
+  assert.equal(pineGLB.nodes.find((n) => n.extras?.groveform).extras.groveform.clusterspread, 45)
+  assert.equal(stonePine.mesh.animationCount, 1)
+  assert.equal(stonePine.mesh.warnings, 0)
+  assert(
+    stonePine.files.unity && stonePine.files.unreal && stonePine.files.vector && stonePine.files.sprites,
+  )
+  folders.push(stonePine.folder)
   const orchard = JSON.parse(await readFile('Examples/orchard.json', 'utf8'))
   const orchardModel = generate(orchard).models[0]
   const svg = await readFile(join(orchardModel.folder, orchardModel.files.vector), 'utf8')

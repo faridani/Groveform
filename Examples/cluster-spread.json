@@ -1,0 +1,14 @@
+{
+  "species": "pine",
+  "season": "summer",
+  "seed": 4281,
+  "branches": 9,
+  "style": "natural",
+  "clusterspread": 45,
+  "wind": 32,
+  "gusts": 48,
+  "animation": "wind",
+  "target": "both",
+  "vector": "illustration",
+  "sprites": "isometric"
+}

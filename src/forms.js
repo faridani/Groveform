@@ -180,21 +180,21 @@ function canopy({
         4,
         bend,
       )
-      crown(c, rx, ry, rx * rand(0.8, 1.05), angle, rand(0.76, 1.19), anchor)
+      const spray = crown(c, rx, ry, rx * rand(0.8, 1.05), angle, rand(0.76, 1.19), anchor)
       // Remember the parent of each flower or fruit when training this crown.
       const attachments = clusters && (f.fruit || f.flower) ? [] : null
       if (attachments) clusters.set(c, attachments)
       const mass = Math.sqrt(p.size / 100)
       for (let k = 0; k < 10; k++) {
         const dir = phi * k + angle
-        const near = c.clone().add(radial(dir, rx * d(0.56, 0.91), ry * d(0.17, 0.72)))
+        const near = c.clone().add(radial(dir, spray.rx * d(0.56, 0.91), spray.ry * d(0.17, 0.72)))
         attachments?.push(near)
         const group = cluster()
         if (f.fruit === 'apple' || f.fruit === 'olive') {
           if (p.season === 'Spring') {
             rosette(near, 0.028, '#fce4eb', 5, 0.009, group)
           } else if (p.season !== 'Winter' && k < (f.fruit === 'olive' ? 4 : 3)) {
-            near.y = c.y - ry * 0.65
+            near.y = c.y - spray.ry * 0.65
             if (f.fruit === 'olive')
               bud(near, 0.009 * mass, 0.014 * mass, p.season === 'Autumn' ? '#453042' : '#727533', group)
             else
@@ -463,8 +463,10 @@ function conifer({
         const rx = size * Math.min(w, 0.84) * (1 - 0.15 * k)
         const c = pt.clone()
         c.y += f.sag ? -0.17 * size : 0.154 * size
+        // Draw compact needle clusters toward the bough without moving
+        // the hanging shoots that grow from the original center.
         crown(
-          c,
+          p.clusterspread < 100 ? pt.clone().lerp(c, p.clusterspread / 100) : c,
           rx,
           size * (sp.id === 'cypress' ? 0.93 : 0.411),
           rx * 1.21,

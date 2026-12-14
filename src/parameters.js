@@ -145,6 +145,15 @@ export const shapeParameters = {
     '%',
     'Bend stems left or right halfway up, keeping the base and top joint in place. Measured as a percentage of the stem height.',
   ],
+  clusterspread: [
+    30,
+    170,
+    1,
+    100,
+    'Cluster spread',
+    '%',
+    'Tighten leafy shoots into separate clumps or spread them to close gaps. Keeps leaf count and blade size. Applies to species with clustered foliage.',
+  ],
   leafwidth: [
     40,
     200,

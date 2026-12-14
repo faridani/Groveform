@@ -42,6 +42,7 @@ window.gallery = {
     style = 'Natural',
     options = {},
     zoom = 1,
+    frameHeight,
     pan = [0, 0],
     labels = [],
     active,
@@ -50,6 +51,12 @@ window.gallery = {
     view.zoom = zoom
     view.pan.set(pan[0], pan[1] + (labels.length ? 18 : 0))
     view.frame()
+    // Keep the same world scale across a parameter sweep even when the
+    // editor widens its reset framing to accommodate a larger crown.
+    if (frameHeight && mode !== '2D') {
+      view.zoom *= (view.camera.top - view.camera.bottom) / frameHeight
+      view.frame()
+    }
     view.m.clock.value = 0
     view.last = elapsed = 0
     label(labels, active)

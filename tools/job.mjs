@@ -1,4 +1,4 @@
-import { library, limits, defaults, clean, seasons } from '../src/catalog.js'
+import { library, limits, defaults, clean, seasons, hasClusters } from '../src/catalog.js'
 import { hasShedParts } from '../src/grow.js'
 import {
   defaultGradientColor,
@@ -116,6 +116,7 @@ export function catalog() {
     latin: sp.latin,
     group: sp.group,
     evergreen: sp.evergreen,
+    clustered: hasClusters(sp),
     accents: decoration(sp, 'Summer')?.label ?? null,
     defaults: Object.fromEntries(
       [...Object.keys(limits), 'color', 'gradientcolor', 'bark', 'health', 'style', 'litter'].map(

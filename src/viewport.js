@@ -2,7 +2,7 @@ import * as T from 'three'
 import { createPlant, disposePlant } from './mesh.js'
 import { motionUniforms, loadBark } from './materials.js'
 import { illustration, animateSVG } from './illustration.js'
-import { byID } from './catalog.js'
+import { byID, hasClusters } from './catalog.js'
 import { voxelResolution } from './voxel.js'
 import {
   clipDuration,
@@ -95,6 +95,42 @@ function contact() {
       depthWrite: false,
     }),
   )
+}
+
+const restPitch = (iso) => (iso ? Math.PI / 6 : 0.168)
+const focusHeight = (iso) => (iso ? 0.468 : 0.502)
+
+// A wide cluster can project beyond the nominal plant width. Measure once
+// when rebuilding the mesh so orbiting about the trunk keeps a stable zoom.
+export function expandedCrownFrame(tree, iso) {
+  const sin = Math.sin(restPitch(iso)),
+    cos = Math.cos(restPitch(iso))
+  const center = focusHeight(iso)
+  let width = 0,
+    height = 0
+  for (const mesh of tree.children) {
+    const pos = mesh.geometry.attributes.position
+    for (let i = 0; i < pos.count; i++) {
+      const r = Math.sqrt(pos.getX(i) ** 2 + pos.getZ(i) ** 2)
+      width = Math.max(width, r)
+      height = Math.max(height, Math.abs(pos.getY(i) - center) * cos + r * sin)
+    }
+  }
+  return { width: 2.12 * width, height: 2.12 * height }
+}
+
+function fitVector(svg, copy = false) {
+  const box = svg.getBBox()
+  const frame = svg.viewBox.baseVal
+  const x = Math.min(frame.x, Math.floor(box.x - 10))
+  const y = Math.min(frame.y, Math.floor(box.y - 10))
+  const w = Math.max(frame.x + frame.width, Math.ceil(box.x + box.width + 10)) - x
+  const h = Math.max(frame.y + frame.height, Math.ceil(box.y + box.height + 10)) - y
+  if (copy) svg = svg.cloneNode(true)
+  svg.setAttribute('viewBox', [x, y, w, h].join(' '))
+  svg.setAttribute('width', w)
+  svg.setAttribute('height', h)
+  return svg
 }
 
 export class Viewport {
@@ -204,7 +240,7 @@ export class Viewport {
     this.zoom = 1
     this.pan.set(0, 0)
     this.yaw = this.p.mode === '2.5D' ? Math.PI / 4 : 0.35
-    this.pitch = this.p.mode === '2.5D' ? Math.PI / 6 : 0.168
+    this.pitch = restPitch(this.p.mode === '2.5D')
     this.frame()
   }
   resize() {
@@ -227,11 +263,12 @@ export class Viewport {
     const aspect = this.width / this.height
     const iso = p.mode === '2.5D'
     const heightFactor = T.MathUtils.clamp(Math.pow(p.height / byID(p.id).height, 0.34), 0.58, 1.19)
-    const vector = Math.min(
-      this.width / this.flat.querySelector('svg')?.width.baseVal.value || 1,
-      this.height / 1310,
-    )
     if (p.mode === '2D') {
+      const svg = this.flat.querySelector('svg')
+      const vector = Math.min(
+        this.width / svg.width.baseVal.value,
+        this.height / (this.expanded ? svg.height.baseVal.value : 1310),
+      )
       this.flat.style.transform = `translate(${pan.x}px,${pan.y}px) scale(${vector * zoom * heightFactor * 0.88})`
     }
     // Coarse blocks can extend past the canopy on both sides in a diagonal view.
@@ -241,7 +278,7 @@ export class Viewport {
         : 0) +
       (2 * Math.abs(p.stembow ?? 0)) / 100 +
       (0.23 * p.width * (p.espalier ?? 0)) / 100
-    const centerHeight = iso ? 0.468 : 0.502
+    const centerHeight = focusHeight(iso)
     const roots = p.mode !== '2D' && this.tree?.userData.roots
     const radius = roots ? (roots.radiusMeters / p.height) * this.tree.userData.heightUnit : 0
     const ground = radius ? centerHeight * Math.cos(pitch) + radius * Math.abs(Math.sin(pitch)) : 0
@@ -252,7 +289,12 @@ export class Viewport {
     )
     // At reset zoom, keep the nearest root above the motion toolbar.
     // Leave subsequent zoom and pan relative to that framing.
-    const framed = Math.max(span / heightFactor, (2 * ground) / (1 - this.bottomInset))
+    const framed = Math.max(
+      span / heightFactor,
+      (2 * ground) / (1 - this.bottomInset),
+      this.crownFrame ? this.crownFrame.width / aspect : 0,
+      this.crownFrame?.height ?? 0,
+    )
     const lift = Math.max(0, ground - (0.5 - this.bottomInset) * framed)
     const size = framed / zoom
     const shiftX = (-pan.x * size) / this.height,
@@ -290,12 +332,15 @@ export class Viewport {
       m.decay.value = p.dead ? 1 : 0
       m.impact.value = 0
       const flat = p.mode === '2D'
+      this.expanded = p.clusterspread > 100 && hasClusters(byID(p.id))
+      this.crownFrame = null
       this.flat.hidden = !flat
       this.pixel.hidden = p.style !== 'Pixel art'
       this.renderer.domElement.hidden = flat || !this.pixel.hidden
       if (flat) {
         this.vectorRig = {}
         this.flat.innerHTML = illustration(p, this.vectorRig)
+        if (this.expanded) fitVector(this.flat.querySelector('svg'))
         this.onStats(0, this.flat.querySelectorAll('path,ellipse,circle').length, this.vectorRig)
       } else {
         if (this.tree) {
@@ -303,6 +348,7 @@ export class Viewport {
           disposePlant(this.tree)
         }
         this.tree = createPlant(p, m)
+        if (this.expanded) this.crownFrame = expandedCrownFrame(this.tree, p.mode === '2.5D')
         this.scene.add(this.tree)
         this.grid.material.uniforms.stepSize.value =
           Math.pow(2, Math.round(Math.log2(p.height / 7))) / p.height
@@ -383,6 +429,7 @@ export class Viewport {
     let svg = this.flat.querySelector('svg')
     if (
       this.p.espalier ||
+      this.expanded ||
       this.p.style === 'Quilling' ||
       this.p.style === 'Art Deco' ||
       this.vectorRig.roots ||
@@ -392,16 +439,7 @@ export class Viewport {
     ) {
       // Fit bent stems and detached layers on a copy so an export
       // never changes the live camera.
-      const box = svg.getBBox()
-      const frame = svg.viewBox.baseVal
-      const x = Math.min(frame.x, Math.floor(box.x - 10))
-      const y = Math.min(frame.y, Math.floor(box.y - 10))
-      const w = Math.max(frame.x + frame.width, Math.ceil(box.x + box.width + 10)) - x
-      const h = Math.max(frame.y + frame.height, Math.ceil(box.y + box.height + 10)) - y
-      svg = svg.cloneNode(true)
-      svg.setAttribute('viewBox', [x, y, w, h].join(' '))
-      svg.setAttribute('width', w)
-      svg.setAttribute('height', h)
+      svg = fitVector(svg, true)
     }
     return new XMLSerializer().serializeToString(svg)
   }

@@ -40,7 +40,17 @@ import {
   Triangle,
   X,
 } from 'lucide'
-import { defaults, library, byID, clean, limits, seasons, leafAmount, tintStops } from './catalog.js'
+import {
+  defaults,
+  library,
+  byID,
+  clean,
+  limits,
+  seasons,
+  leafAmount,
+  tintStops,
+  hasClusters,
+} from './catalog.js'
 import { hasShedParts } from './grow.js'
 import { Viewport } from './viewport.js'
 import { exportModel } from './export.js'
@@ -577,6 +587,7 @@ function sync() {
   $('rootreach').parentElement.hidden = plant
   $('label-width').textContent = plant ? 'Spread' : 'Crown width'
   $('label-size').textContent = sp.kind === 'opuntia' ? 'Pad width' : controls.size[0]
+  $('clusterspread').parentElement.hidden = !hasClusters(sp)
   $('leafwidth').parentElement.hidden = sp.kind === 'opuntia'
   $('label-branches').textContent =
     sp.form?.unit || (plant ? 'Stems' : p.id === 'palm' ? 'Fronds' : 'Branches')
@@ -664,7 +675,7 @@ function setup() {
   all('[data-tint]').forEach((b) => (b.onclick = () => apply({ seasontint: Number(b.dataset.tint) })))
   writeFields(['bloom', 'bloomsize'], 'blooms')
   writeFields(
-    ['fullness', 'size', 'leafwidth', 'droop', 'variation', 'variegation', 'gradient'],
+    ['fullness', 'clusterspread', 'size', 'leafwidth', 'droop', 'variation', 'variegation', 'gradient'],
     'foliage',
   )
   writeFields(['direction'], 'heading')

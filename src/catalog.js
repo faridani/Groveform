@@ -230,6 +230,22 @@ export const library = [
   ...collection,
 ]
 export const byID = (id) => library.find((s) => s.id === id) || library[0]
+// These growth forms produce sprays of leaves along the woody scaffold.
+const clusteredKinds = new Set([
+  'maple',
+  'oak',
+  'pine',
+  'birch',
+  'ginkgo',
+  'willow',
+  'shrub',
+  'spruce',
+  'crown',
+  'evergreen',
+  'mangrove',
+  'wisteria',
+])
+export const hasClusters = (sp) => clusteredKinds.has(sp.kind)
 export const limits = {
   height: [0.15, 40, 0.05],
   width: [0.22, 2.3, 0.01],

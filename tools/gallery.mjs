@@ -463,6 +463,31 @@ try {
   }
   triptych('leaf-width')
 
+  // Keep leaf size, count and seed fixed as the clusters close the gaps.
+  for (const [id, mode, style, season, zoom, name, options] of [
+    ['maple', '2D', 'Illustration', 'Summer', 1.12, 'Maple', { width: 1.02, branches: 9 }],
+    ['pine', '3D', 'Natural', 'Summer', 1, 'Stone pine', { branches: 9 }],
+    ['ginkgo', '2.5D', 'Cartoon', 'Autumn', 0.98, 'Ginkgo', { branches: 10 }],
+  ]) {
+    for (let i = 0; i < 40; i++) {
+      const clusterspread = Math.round(100 - 70 * Math.cos((i * Math.PI) / 20))
+      const title = name + ' · ' + clusterspread + '%'
+      await plant({
+        id,
+        mode,
+        style,
+        season,
+        zoom,
+        frameHeight: mode === '3D' ? 1.84 : mode === '2.5D' ? 1.5 : undefined,
+        options: { seed: 4281, ...options, clusterspread },
+        labels: [title],
+        active: title,
+      })
+      await capture()
+    }
+  }
+  triptych('cluster-spread')
+
   // Keep the summer flowers and geometry fixed while leaf colors advance.
   for (const [id, mode, style, zoom, label, options] of [
     ['cherry', '2D', 'Illustration', 1.18, 'Cherry', { width: 1.08 }],
