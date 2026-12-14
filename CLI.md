@@ -55,7 +55,7 @@ For a single job with all three dimensions, run `node tools/cli.mjs generate --i
 | `--droop`, `--variation` | Outer branch sag and per-leaf color variation in percent. |
 | `--variegation` | Cream leaf markings from 0 to 100 percent. Defaults to 0. For broad leaves try `--species calla --variegation 85`. The seed fixes the pattern. |
 | `--bloom`, `--bloomsize`, `--accent` | Flower, fruit or seed head density and size in percent plus an optional hex color. Check `accents` in `list` and choose a season with the desired features. |
-| `--style`, `--detail` | natural, low-poly, cartoon, cubism, voxel, snowcap, clay, porcelain or stained-glass. Use viewport or high detail. High detail requires natural style. |
+| `--style`, `--detail` | natural, low-poly, cartoon, cubism, voxel, snowcap, layered-wood, clay, porcelain or stained-glass. Use viewport or high detail. High detail requires natural style. |
 | `--blocksize` | Voxel block size from 50 to 250 percent. Defaults to 100. Try `--style voxel --blocksize 175 --sprites isometric`. The report and manifest include `mesh.voxel.rows` and the fitted block edge length in `mesh.voxel.edgeMeters`. |
 | `--snow` | Snowcap buildup from 0 to 100 percent. The default of 50 preserves existing projects. Use 0 to remove snow and frost. Try `--species fir --season winter --style snowcap --snow 85`. |
 | `--vector` | Add an SVG with illustration, ink, cut-paper, watercolor, screen-print or embroidery. Watercolor uses embedded filters. Screen print uses reusable halftone patterns. Embroidery uses directional thread patterns and stitched borders. Default none. |
@@ -86,6 +86,8 @@ Copy the entire `Unity` subfolder into its own asset directory, including the ad
 For natural foliage, use a two-sided shader, multiply the base texture by vertex color and clip on base texture alpha at 0.36. Treat NormalGL as a normal map. The green channel of Bark_ORM carries roughness. For stylized meshes, use vertex colors directly. Stained glass uses opaque colored panes and modeled lead seams. Its backlighting, cartoon lighting and porcelain highlights need an equivalent shader in the engine. Material setup varies by render pipeline.
 
 Use `--style snowcap` for sculpted snow on foliage and frost on upper branch surfaces. The GLB and FBX store the snow in the geometry and vertex colors. Season controls leaf retention independently. The [winter spruce example](Examples/snowcap.json) includes both formats and an isometric sprite sheet. The report and manifest include `mesh.snow.peakMeters`, the largest vertical displacement of a foliage vertex at the fitted model scale before shedding. Bare branches receive a frost tint and have a peak depth of zero.
+
+Use `--style layered-wood` to cut stepped contours across foliage, flowers and branches. The GLB and FBX bake the steps into the mesh and the wood tones into vertex colors. The extra cuts increase triangle count. Try `node tools/cli.mjs generate --input Examples/layered-wood.json` for a [Japanese maple](Examples/layered-wood.json) with an animated canopy and eight isometric views.
 
 Run `node tools/cli.mjs generate --input Examples/embroidery.json` to make a [sunflower](Examples/embroidery.json) with an embroidered SVG, eight isometric views and a separate cartoon wind loop. The SVG stores its thread patterns inside the file. Each moving part keeps its stitches when you preview wind or shedding in the editor.
 

@@ -1,0 +1,13 @@
+{
+  "species": "maple",
+  "seed": 4281,
+  "style": "layered-wood",
+  "animation": "wind",
+  "wind": 53,
+  "veer": 80,
+  "inertia": 46,
+  "branches": 10,
+  "width": 1.12,
+  "sprites": "isometric",
+  "target": "both"
+}

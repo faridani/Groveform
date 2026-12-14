@@ -46,6 +46,13 @@ try {
     assert.equal((await state()).style, style)
     assert.equal(await page.locator('#voxelSettings').isVisible(), style === 'Voxel')
     assert.equal(await page.locator('#snowSettings').isVisible(), style === 'Snowcap')
+    if (style === 'Layered wood') {
+      await click('[data-mode="2.5D"]')
+      assert.equal((await state()).style, style)
+      await snap('isometric-wood', true)
+      await click('[data-mode="3D"]')
+      assert.equal((await state()).style, style)
+    }
     if (style === 'Snowcap') {
       const info = page.locator('#snowInfo')
       const original = await info.innerText()

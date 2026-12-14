@@ -12,7 +12,7 @@ Groveform is a procedural plant editor with [57 tree and plant presets](Examples
 | **Lavender · Wind** | **Apple tree · Shake** | **Jacaranda · Die** |
 | ![Lavender stems swaying in the wind](docs/gallery/lavender-wind.gif) | ![A shake dislodges part of an apple tree canopy](docs/gallery/apple-shake.gif) | ![Jacaranda foliage turns brown and falls away to reveal bare branches](docs/gallery/jacaranda-die.gif) |
 | **Japanese maple · Render styles** | **Silver birch · Plant health** | **Corn poppy · Bloom controls** |
-| ![Maple in Natural, Cartoon, Cubism, Voxel, Snowcap, Clay, Porcelain, Stained glass, Low poly, Pixel art, Ink, Cut paper, Watercolor, Screen print, Embroidery and Illustration styles](docs/gallery/maple-styles.gif) | ![A birch progressing through healthy, semi-healthy and sick states](docs/gallery/birch-health.gif) | ![Corn poppy with changing flower density, petal sizes and colors](docs/gallery/poppy-blooms.gif) |
+| ![Maple in Natural, Cartoon, Cubism, Voxel, Snowcap, Layered wood, Clay, Porcelain, Stained glass, Low poly, Pixel art, Ink, Cut paper, Watercolor, Screen print, Embroidery and Illustration styles](docs/gallery/maple-styles.gif) | ![A birch progressing through healthy, semi-healthy and sick states](docs/gallery/birch-health.gif) | ![Corn poppy with changing flower density, petal sizes and colors](docs/gallery/poppy-blooms.gif) |
 
 The first corn poppy GIF comes from the original 11.7-second screen recording. The other eight animations use Groveform's renderer.
 
@@ -96,6 +96,7 @@ Under **Foliage**, increase **Variegation** to add cream leaf margins and pale p
 | Cubism | Angular crowns and distinct color on each plane. |
 | Voxel | Square-edged blocks with lighter tops and shaded sides. Rotate the 3D model or export eight directions as an isometric sprite sheet. |
 | Snowcap | Raised snow rests on the upper canopy, petals and leaves. Frost traces exposed branches on bare trees. |
+| Layered wood | Stepped contours with alternating pale maple and warm cedar edges. The broad faces keep the plant's seasonal color. The [Japanese maple example](Examples/layered-wood.json) includes an isometric sprite sheet and a wind loop. |
 | Clay and Porcelain | Matte terracotta or glazed ivory and cobalt. |
 | Stained glass | Jewel-colored panes with dark lead seams and copper stems. The seams are part of the mesh and move with each leaf. |
 | Pixel art | Outlined raster image from a 3D model. |
