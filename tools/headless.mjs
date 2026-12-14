@@ -88,7 +88,9 @@ export async function openRenderer() {
         if (
           roots ||
           plant.espalier ||
-          ['Voxel', 'Snowcap', 'Layered wood', 'Wirework', 'Origami', 'Beadwork'].includes(plant.style)
+          ['Voxel', 'Snowcap', 'Layered wood', 'Wirework', 'Origami', 'Beadwork', 'Crystal'].includes(
+            plant.style,
+          )
         ) {
           const gltf = JSON.parse(data.toString('utf8', 20, 20 + data.readUInt32LE(12)))
           const extras = gltf.nodes.find((node) => node.extras?.groveform)?.extras
@@ -113,6 +115,15 @@ export async function openRenderer() {
             if (!veneer?.layers || !(veneer.thicknessMeters > 0))
               throw Error('Missing wood layer dimensions')
             measurements.veneer = veneer
+          } else if (plant.style === 'Crystal') {
+            const cut = extras?.crystal
+            if (
+              !Number.isInteger(cut?.prisms) ||
+              cut.prisms < 0 ||
+              cut.facets !== 3 * plant.crystalsides * cut.prisms
+            )
+              throw Error('Missing crystal cut measurements')
+            measurements.crystal = cut
           } else if (plant.style === 'Beadwork') {
             const beads = extras?.beadwork
             if (

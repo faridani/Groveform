@@ -175,6 +175,14 @@ export function finishSurface(geometry, p, leaves) {
 }
 
 export function surfaceLamps(style, leaf) {
+  if (style === 'Crystal')
+    return `
+    float edge=pow(1.-abs(normal.z),3.);
+    float glint=pow(max(0.,dot(normal, normalize(vec3(-.48,.52,.71)))),48.);
+    float bounce=pow(max(0.,dot(normal, normalize(vec3(.74,-.28,.61)))),20.);
+    outgoingLight=outgoingLight*.74+diffuseColor.rgb*(.29+.25*abs(normal.z));
+    outgoingLight+=vec3(.11,.23,.29)*edge+vec3(1.,1.,.94)*glint+vec3(.21,.35,.42)*bounce;
+    `
   if (style === 'Beadwork')
     return `
     float gleam=pow(max(0.,dot(normal,normalize(vec3(-.36,.55,.75)))),54.);

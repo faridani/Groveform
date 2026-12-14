@@ -209,6 +209,27 @@ try {
   )
   assert(beaded.files.unity && beaded.files.unreal && beaded.files.sprites)
   folders.push(beaded.folder)
+  const crystal = JSON.parse(await readFile('Examples/crystal.json', 'utf8'))
+  const gem = generate({ ...crystal, seed: crystal.seed + 2, crystalsides: 8 }).models[0]
+  const cut = JSON.parse(await readFile(gem.manifest, 'utf8'))
+  assert.equal(cut.parameters.style, 'Crystal')
+  assert.equal(cut.parameters.crystalsides, 8)
+  assert.equal(cut.parameters.crystaltip, crystal.crystaltip)
+  assert.equal(gem.mesh.animationCount, 1)
+  assert.equal(gem.mesh.warnings, 0)
+  assert.deepEqual(cut.mesh.crystal, gem.mesh.crystal)
+  assert(cut.mesh.crystal.prisms > 0)
+  assert.equal(cut.mesh.crystal.facets, 24 * cut.mesh.crystal.prisms)
+  const crystalBytes = await readFile(join(gem.folder, gem.files.unreal))
+  const crystalScene = JSON.parse(crystalBytes.toString('utf8', 20, 20 + crystalBytes.readUInt32LE(12)))
+  assert.deepEqual(crystalScene.nodes.find((n) => n.extras?.crystal).extras.crystal, cut.mesh.crystal)
+  assert(
+    crystalScene.materials.every(
+      ({ pbrMetallicRoughness: m }) => m.roughnessFactor === 0.16 && m.metallicFactor === 0.28,
+    ),
+  )
+  assert(gem.files.unity && gem.files.unreal && gem.files.sprites)
+  folders.push(gem.folder)
   const mosaic = JSON.parse(await readFile('Examples/mosaic.json', 'utf8'))
   const tiles = generate(mosaic).models[0]
   const artwork = await readFile(join(tiles.folder, tiles.files.vector), 'utf8')

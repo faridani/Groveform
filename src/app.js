@@ -229,6 +229,8 @@ function setLibrary() {
             wirewidth: p.wirewidth,
             foldangle: p.foldangle,
             beadsize: p.beadsize,
+            crystalsides: p.crystalsides,
+            crystaltip: p.crystaltip,
             tilesize: p.tilesize,
             coilspacing: p.coilspacing,
             fanrays: p.fanrays,
@@ -504,6 +506,7 @@ function fieldValues() {
   $('wireSettings').hidden = p.style !== 'Wirework'
   $('origamiSettings').hidden = p.style !== 'Origami'
   $('beadSettings').hidden = p.style !== 'Beadwork'
+  $('crystalSettings').hidden = p.style !== 'Crystal'
   $('mosaicSettings').hidden = p.style !== 'Mosaic'
   $('quillingSettings').hidden = p.style !== 'Quilling'
   $('decoSettings').hidden = p.style !== 'Art Deco'
@@ -647,6 +650,9 @@ function setup() {
   for (const id of ['foldangle', 'n-foldangle']) $(id).setAttribute('aria-describedby', 'origamiInfo')
   writeFields(['beadsize'], 'beadFields')
   for (const id of ['beadsize', 'n-beadsize']) $(id).setAttribute('aria-describedby', 'beadInfo')
+  writeFields(['crystalsides', 'crystaltip'], 'crystalFields')
+  for (const id of ['crystalsides', 'n-crystalsides', 'crystaltip', 'n-crystaltip'])
+    $(id).setAttribute('aria-describedby', 'crystalInfo')
   writeFields(['tilesize'], 'mosaicFields')
   for (const id of ['tilesize', 'n-tilesize']) $(id).setAttribute('aria-describedby', 'mosaicInfo')
   writeFields(['coilspacing'], 'quillingFields')
@@ -983,7 +989,11 @@ async function start() {
   setup()
   view = new Viewport(
     $('viewport'),
-    (triangles, shapes, { voxel, snow, veneer, wire, origami, beadwork, espalier, roots } = {}) => {
+    (
+      triangles,
+      shapes,
+      { voxel, snow, veneer, wire, origami, beadwork, crystal, espalier, roots } = {},
+    ) => {
       $('rootInfo').hidden = !roots
       if (roots) {
         $('rootInfo').textContent =
@@ -997,6 +1007,11 @@ async function start() {
         const label = guides ? guides + ' guides' : 'Fan'
         $('espalierInfo').textContent =
           label + ' · ' + widthMeters.toFixed(2) + ' m wide · ' + depthMeters.toFixed(2) + ' m deep'
+      }
+      if (crystal) {
+        $('crystalInfo').textContent = crystal.prisms
+          ? crystal.prisms + ' prisms · ' + crystal.facets + ' cut faces'
+          : 'Bare stems · Adjust Crystal sides to change the cut.'
       }
       if (beadwork) {
         $('beadInfo').textContent =

@@ -115,6 +115,7 @@ try {
     'Wirework',
     'Origami',
     'Beadwork',
+    'Crystal',
     'Low poly',
     'Pixel art',
     'Ink',
@@ -194,6 +195,12 @@ try {
     ['maple', 'Japanese maple', 80, 0.96, 0.15],
     ['sunflower', 'Sunflower', 105, 0.83, 0.18],
     ['traveler', 'Traveler’s tree', 135, 0.94, 0.19],
+  ])
+
+  await sculpture('Crystal', 'crystaltip', '%', [
+    ['ginkgo', 'Ginkgo', 20, 0.91, 0.18],
+    ['lotus', 'Sacred lotus', 42, 1.17, 0.32],
+    ['traveler', 'Traveler’s tree', 62, 0.98, 0.16],
   ])
 
   // Compare silhouettes at the same scale, with a fixed seed.

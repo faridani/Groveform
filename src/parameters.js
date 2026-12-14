@@ -16,6 +16,7 @@ export const modelStyles = [
   'Wirework',
   'Origami',
   'Beadwork',
+  'Crystal',
 ]
 export const vectorStyles = [
   'Illustration',
@@ -392,6 +393,24 @@ const styleParameters = {
     'Tile size',
     '%',
     'Mosaic only. Use small tiles for fine detail or larger tiles for broader bands of color.',
+  ],
+  crystalsides: [
+    4,
+    10,
+    1,
+    6,
+    'Crystal sides',
+    '',
+    'Crystal only. Use four sides for broad flat faces or ten for a finer cut. Also changes the stem cross section.',
+  ],
+  crystaltip: [
+    10,
+    70,
+    1,
+    32,
+    'Point length',
+    '%',
+    'Crystal only. Set the share of each crystal that tapers to a point. The base and tip stay in place.',
   ],
   beadsize: [
     60,

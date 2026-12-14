@@ -1,0 +1,13 @@
+{
+  "species": "lotus",
+  "seed": 4281,
+  "season": "summer",
+  "style": "crystal",
+  "crystalsides": 6,
+  "crystaltip": 42,
+  "animation": "wind",
+  "wind": 38,
+  "torsion": 42,
+  "sprites": "isometric",
+  "target": "both"
+}

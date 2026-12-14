@@ -11,6 +11,7 @@ import { layersPerUnit } from './laminate.js'
 import { Wirework } from './wirework.js'
 import { Origami } from './origami.js'
 import { Beadwork } from './beadwork.js'
+import { Crystal } from './crystal.js'
 import { spatheRims, lotusPads } from './herbs.js'
 import { floweringHeart, heartMesh } from './hearts.js'
 import { brushMesh } from './bottlebrush.js'
@@ -240,7 +241,7 @@ function foliageMesh(p, model, poly, detailed, craft) {
   const rounded = ['Cartoon', 'Porcelain', 'Clay', 'Snowcap'].includes(p.style)
   const crown = p.style === 'Cubism' ? block : p.style === 'Stained glass' ? bud : rounded ? round : ico
   if (poly && model.sprays.length && amount) {
-    for (const { c, rx, ry, rz, shade } of model.sprays) {
+    for (const { c, rx, ry, rz, shade, anchor } of model.sprays) {
       const rank = random()
       const vol = 0.27 + 0.85 * Math.pow(amount, 0.52) * Math.pow(scale, 0.55)
       if (random() > 0.42 + amount) continue
@@ -249,7 +250,7 @@ function foliageMesh(p, model, poly, detailed, craft) {
       const swirl = random(0, 6.28)
       const marking = variegation(p, rank)
       if (craft) {
-        craft.crown(buf, c, rad, clr, rank, swirl, marking)
+        craft.crown(buf, c, rad, clr, rank, swirl, marking, anchor)
         continue
       }
       for (let j = 0; j < crown.count; j += 3) {
@@ -405,7 +406,11 @@ function foliageMesh(p, model, poly, detailed, craft) {
       const fold = plant || detailed
       const len = side.length()
       // Preserve solid enamel details on pollen, fruit and tiny florets.
-      if (craft && (part === 'leaf' || (part !== 'pollen' && (p.style === 'Origami' || len >= 0.016)))) {
+      if (
+        craft &&
+        (part === 'leaf' ||
+          (part !== 'pollen' && (p.style === 'Origami' || p.style === 'Crystal' || len >= 0.016)))
+      ) {
         craft.blade(buf, blade, clr, marking)
         continue
       }
@@ -486,7 +491,9 @@ export function createPlant(p, uniforms, { detailed = false, model } = {}) {
         ? new Origami(p)
         : p.style === 'Beadwork'
           ? new Beadwork(p, model)
-          : null
+          : p.style === 'Crystal'
+            ? new Crystal(p)
+            : null
   const group = new T.Group()
   group.name = byID(p.id).name.replaceAll(' ', '_')
   for (const leaves of [false, true]) {
@@ -525,6 +532,8 @@ export function createPlant(p, uniforms, { detailed = false, model } = {}) {
     }
   if (craft instanceof Origami) group.userData.origami = { pieces: craft.pieces, creases: craft.creases }
   if (craft instanceof Beadwork) group.userData.beadwork = { stems: craft.stems, foliage: craft.foliage }
+  if (craft instanceof Crystal)
+    group.userData.crystal = { prisms: craft.prisms, facets: craft.prisms * craft.sides * 3 }
   if (p.style === 'Snowcap') {
     // Measure the unshaken plant in the same fitted units as the game mesh.
     const lift = group.getObjectByName('Foliage')?.geometry.userData.peakLift ?? 0

@@ -282,6 +282,10 @@ export function plantMaterial(p, leaves, poly = false) {
   if (p.style === 'Wirework') material.roughness = 0.28
   if (p.style === 'Origami') material.roughness = 0.96
   if (p.style === 'Beadwork') material.roughness = 0.21
+  if (p.style === 'Crystal') {
+    material.roughness = 0.16
+    material.metalness = 0.28
+  }
   material.name = leaves ? 'Foliage' : 'Bark'
   return material
 }

@@ -1,6 +1,6 @@
 # Groveform
 
-Groveform is a procedural plant editor with [65 tree and plant presets](Examples/Plant%20library.png) and 24 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [65 tree and plant presets](Examples/Plant%20library.png) and 25 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -12,7 +12,7 @@ Groveform is a procedural plant editor with [65 tree and plant presets](Examples
 | **Lavender · Wind** | **Apple tree · Shake** | **Jacaranda · Die** |
 | ![Lavender stems swaying in the wind](docs/gallery/lavender-wind.gif) | ![A shake dislodges part of an apple tree canopy](docs/gallery/apple-shake.gif) | ![Jacaranda foliage turns brown and falls away to reveal bare branches](docs/gallery/jacaranda-die.gif) |
 | **Japanese maple · Render styles** | **Silver birch · Plant health** | **Corn poppy · Bloom controls** |
-| ![Maple in Natural, Cartoon, Cubism, Voxel, Snowcap, Layered wood, Clay, Porcelain, Stained glass, Wirework, Origami, Beadwork, Low poly, Pixel art, Ink, Cut paper, Watercolor, Screen print, Embroidery, Cyanotype, Mosaic, Quilling, Art Deco and Illustration styles](docs/gallery/maple-styles.gif) | ![A birch progressing through healthy, semi-healthy and sick states](docs/gallery/birch-health.gif) | ![Corn poppy with changing flower density, petal sizes and colors](docs/gallery/poppy-blooms.gif) |
+| ![Maple in Natural, Cartoon, Cubism, Voxel, Snowcap, Layered wood, Clay, Porcelain, Stained glass, Wirework, Origami, Beadwork, Crystal, Low poly, Pixel art, Ink, Cut paper, Watercolor, Screen print, Embroidery, Cyanotype, Mosaic, Quilling, Art Deco and Illustration styles](docs/gallery/maple-styles.gif) | ![A birch progressing through healthy, semi-healthy and sick states](docs/gallery/birch-health.gif) | ![Corn poppy with changing flower density, petal sizes and colors](docs/gallery/poppy-blooms.gif) |
 
 The first corn poppy GIF comes from the original 11.7-second screen recording. The other eight animations use Groveform's renderer.
 
@@ -174,6 +174,7 @@ The [dandelion example](Examples/dandelion.json) exports a 30 cm plant with five
 | Wirework | Twisted copper stems, open canopy hoops and leaf outlines with brass veins. Flowers and fruit keep solid enamel details. |
 | Origami | Folded paper crowns, pleated stems and fan-shaped lotus pads. Adjust the folds in 3D or 2.5D. |
 | Beadwork | Polished beads wrap the crown and form rows on each leaf. Gold thread joins the stems and wide blades. |
+| Crystal | Clusters of pointed prisms grow from the branches. Facets catch the light as the plant turns. |
 | Pixel art | Outlined raster image from a 3D model. |
 | Illustration, Ink and Cut paper | Vector shapes, monochrome hatching or folded polygon artwork. Choose SVG or PNG. |
 | Watercolor | Layered washes, irregular brush edges and speckles on a transparent background. The SVG keeps the shapes editable. Use PNG for viewers without SVG filter support. |
@@ -236,7 +237,13 @@ Choose **Beadwork** in 3D or 2.5D. Set **Bead size** near 60% for fine rows or n
 
 Run `node tools/cli.mjs generate --input Examples/beadwork.json` for the [sunflower in the center](Examples/beadwork.json). Its 107 stem beads and 517 foliage beads are part of the exported meshes. The job makes a four-second wind loop for Unity and Unreal and eight isometric views.
 
-Mesh exports preserve shape and vertex color. The final look also depends on the target engine's lighting and shaders. Cartoon edge shading, porcelain highlights, wire glints and the backlit effect in Stained glass are viewport effects. Use a PNG or sprite sheet to preserve the rendered appearance.
+Choose **Crystal** in 3D or 2.5D. Set **Crystal sides** to 4 for broad faces or 10 for a finer cut. Raise **Point length** to start the taper closer to the stem. Each cluster stays attached to its branch and falls together during **Shake**.
+
+![Crystal ginkgo, sacred lotus and Traveler’s Tree rotating in the wind with point lengths of 20%, 42% and 62%](docs/gallery/crystal.gif)
+
+Run `node tools/cli.mjs generate --input Examples/crystal.json --out generated/crystal` for the [sacred lotus in the center](Examples/crystal.json). It has 388 six-sided prisms with 6,984 cut faces. The job exports a four-second wind loop for Unity and Unreal and eight isometric views.
+
+Mesh exports preserve shape and vertex color. The final look also depends on the target engine's lighting and shaders. Groveform’s viewport adds cartoon outlines, highlights on porcelain, glints on wire and crystal, and backlighting in Stained glass. Use a PNG or sprite sheet to preserve the rendered appearance.
 
 ## Animate the plant
 
