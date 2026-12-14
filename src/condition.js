@@ -17,6 +17,59 @@ export function growthStage(p) {
   }
 }
 
+// Shape the branch framework before detailed shoots grow. The high-detail
+// and simplified models then share a silhouette, and individual leaves
+// still grow at their usual size inside the reshaped crown.
+export function taperCrown(plant, taper) {
+  if (!taper) return
+  const amount = (0.72 * Math.abs(taper)) / 100
+  function ramp(t) {
+    const x = Math.max(0, Math.min(1, t))
+    return x * x * (3 - 2 * x)
+  }
+  function compression(y) {
+    const upper = ramp((y - 0.31) / 0.59)
+    // Ease only at soil level so even the lowest conifer tier narrows.
+    return amount * (taper > 0 ? upper : (1 - upper) * ramp(y / 0.045))
+  }
+
+  // A point may be the end of one stem, the start of the next and a
+  // flower's attachment. Remember its displacement and apply it only once.
+  const shifts = new Map()
+  function place(point, delta) {
+    if (shifts.has(point)) return shifts.get(point)
+    delta ??= point.clone().setY(0).multiplyScalar(-compression(point.y))
+    shifts.set(point, delta)
+    point.add(delta)
+    return delta
+  }
+  for (const limb of plant.limbs) {
+    if (limb.role === 'root') continue
+    for (const pt of limb.points) place(pt)
+  }
+  for (const spray of plant.sprays) {
+    const scale = 1 - compression(spray.c.y)
+    place(spray.c)
+    place(spray.anchor)
+    spray.rx *= scale
+    spray.rz *= scale
+  }
+  // Keep each flower intact. Petals, pollen and hanging clusters move
+  // with their shared base while the fan of leaves changes its reach.
+  const heads = new Map()
+  for (const blade of plant.blades) {
+    if (blade.part === 'leaf' || blade.part === 'stem') {
+      place(blade.base)
+      place(blade.tip)
+    } else {
+      const delta = place(blade.base, heads.get(blade.rank))
+      heads.set(blade.rank, delta)
+      place(blade.tip, delta)
+    }
+  }
+  for (const bud of plant.ornaments) place(bud.center, heads.get(bud.rank))
+}
+
 function dressFlowers(plant, p) {
   const scale = (p.bloomsize ?? 100) / 100
   const density = (p.bloom ?? 100) / 100

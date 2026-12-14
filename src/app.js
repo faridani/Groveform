@@ -455,7 +455,10 @@ function mode(m) {
 }
 function setup() {
   setLibrary()
-  writeFields(['height', 'width', 'girth', 'branches', 'maturity', 'twist', 'lean', 'lift'], 'structure')
+  writeFields(
+    ['height', 'width', 'girth', 'branches', 'maturity', 'twist', 'lean', 'lift', 'taper'],
+    'structure',
+  )
   writeFields(['bloom', 'bloomsize'], 'blooms')
   writeFields(['fullness', 'size', 'droop', 'variation', 'variegation'], 'foliage')
   writeFields(['direction'], 'heading')

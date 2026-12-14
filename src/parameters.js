@@ -35,6 +35,15 @@ export const shapeParameters = {
     '%',
     'Raise or lower branch attachments while holding the root and growing tip in place.',
   ],
+  taper: [
+    -100,
+    100,
+    1,
+    0,
+    'Crown taper',
+    '%',
+    'Positive values narrow the top. Negative values draw in the lower branches. Zero keeps the species profile.',
+  ],
   bloom: [
     0,
     100,

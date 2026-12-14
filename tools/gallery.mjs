@@ -130,6 +130,38 @@ try {
   }
   await finish('maple-styles')
 
+  // Compare silhouettes at the same scale, with a fixed seed.
+  for (const taper of [-80, 0, 80]) {
+    const title = 'Crown taper ' + (taper > 0 ? '+' : '') + taper + '%'
+    await plant({
+      id: 'maple',
+      season: 'Spring',
+      style: 'Natural',
+      options: { taper },
+      zoom: 0.99,
+      labels: [title],
+      active: title,
+    })
+    await capture()
+  }
+  execFileSync(
+    'ffmpeg',
+    [
+      '-hide_banner',
+      '-loglevel',
+      'error',
+      ...[0, 1, 2].flatMap((i) => ['-i', join(frames, i + '.png')]),
+      '-filter_complex',
+      'hstack=inputs=3,crop=1404:536:0:0,scale=1053:402:flags=lanczos',
+      '-frames:v',
+      '1',
+      '-y',
+      join(output, 'maple-taper.png'),
+    ],
+    { windowsHide: true },
+  )
+  number = 0
+
   const healthLabels = ['Healthy', 'Semi-healthy', 'Sick']
   for (const health of healthLabels) {
     await plant({ id: 'birch', options: { health }, zoom: 1.1, labels: healthLabels, active: health })
