@@ -137,6 +137,10 @@ Run `node tools/cli.mjs generate --input Examples/rose.json` for the [Hansa Rose
 
 Run `node tools/cli.mjs generate --input Examples/traveler.json` for a [Traveler’s Tree](Examples/traveler.json) with a wind loop, SVG illustration and eight isometric views. Set `--branches 17 --leafwidth 115` for a denser fan with broader paddles. Use `--bloom`, `--bloomsize` and `--accent` to adjust the buds, flower spikes, seed clusters or dry bracts. Add `--season autumn --animation shake --shed 90 --litter true --out generated/blue-seeds` to drop leaves and seed clusters.
 
+Run `node tools/cli.mjs generate --input Examples/dandelion.json` for a [Common Dandelion](Examples/dandelion.json) with five stalks and 64 individually animated seeds per head. The example uses `--shed 46` to release 242 of its 320 seeds before any leaves or seed heads fall. The percentage is a release threshold across the plant. Set `--shed 61` on this autumn preset to clear every seed and keep the rosette. Increasing `--detail` to `high` adds fine hairs to the parachutes and keeps their release order.
+
+Use `--branches` for stalk count, `--leafwidth` for the toothed leaves and `--bloom` to thin entire heads. Change `--bloomsize` to scale them or `--accent` to recolor them. Try `--season spring --animation wind --out generated/dandelion-spring` for buds and flowers, or `--season summer` for a mix of blooms and ripe seeds.
+
 ## Unreal Engine
 
 Use [Interchange](https://dev.epicgames.com/documentation/en-us/unreal-engine/interchange-import-reference-in-unreal-engine) to import the self-contained GLB from `Unreal`. Keep Wood and Foliage at the same transform. For static assets, check the materials for masked opacity, two-sided leaves and vertex tint. For motion, enable morph targets and animation import. In the UE 5.8 test project the wind example produced two skeletal meshes. Play their matching sequences in sync. No gameplay bindings are generated.

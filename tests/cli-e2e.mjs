@@ -281,6 +281,18 @@ try {
   assert.equal(baobab.mesh.warnings, 0)
   assert(baobab.files.unity && baobab.files.unreal && baobab.files.vector && baobab.files.sprites)
   folders.push(baobab.folder)
+  const dandelion = JSON.parse(await readFile('Examples/dandelion.json', 'utf8'))
+  const puff = generate(dandelion).models[0]
+  const puffReport = JSON.parse(await readFile(puff.manifest, 'utf8'))
+  const seedDrawing = await readFile(join(puff.folder, puff.files.vector), 'utf8')
+  const tufts = [...seedDrawing.matchAll(/data-r="([\d.]+)"/g)].filter((m) => Number(m[1]) < 0.61)
+  assert.equal(tufts.length, 64 * puffReport.parameters.branches)
+  assert.equal(puffReport.animation, 'shake')
+  assert.equal(puffReport.parameters.shed, dandelion.shed)
+  assert.equal(puff.mesh.animationCount, 1)
+  assert.equal(puff.mesh.warnings, 0)
+  assert(puff.files.unity && puff.files.unreal && puff.files.sprites)
+  folders.push(puff.folder)
   // A spreading carpet of leaves can exceed the original canopy's frame.
   const glide = JSON.parse(await readFile('Examples/glide.json', 'utf8'))
   const carpet = generate({

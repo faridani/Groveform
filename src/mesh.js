@@ -19,6 +19,7 @@ import { frangipaniMesh } from './frangipani.js'
 import { lanternMesh } from './lantern.js'
 import { roseMesh } from './rose.js'
 import { paddleMesh, travelerMesh } from './traveler.js'
+import { dandelionMesh, toothMesh } from './dandelion.js'
 import { lemonMesh } from './lemon.js'
 import { pearMesh } from './prickly-pear.js'
 
@@ -308,6 +309,10 @@ function foliageMesh(p, model, poly, detailed, craft) {
       lemonMesh(buf, p, ornament, poly, detailed)
       continue
     }
+    if (sp.kind === 'dandelion') {
+      dandelionMesh(buf, p, ornament, poly, detailed)
+      continue
+    }
     if (sp.kind === 'traveler') {
       travelerMesh(buf, p, ornament, poly, detailed)
       continue
@@ -397,6 +402,10 @@ function foliageMesh(p, model, poly, detailed, craft) {
       // Preserve solid enamel details on pollen, fruit and tiny florets.
       if (craft && (part === 'leaf' || (part !== 'pollen' && (p.style === 'Origami' || len >= 0.016)))) {
         craft.blade(buf, blade, clr, marking)
+        continue
+      }
+      if (sp.kind === 'dandelion') {
+        toothMesh(buf, blade, clr, marking, detailed)
         continue
       }
       if (sp.kind === 'traveler') {

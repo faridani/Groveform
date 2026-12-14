@@ -1,6 +1,6 @@
 # Groveform
 
-Groveform is a procedural plant editor with [63 tree and plant presets](Examples/Plant%20library.png) and 23 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [64 tree and plant presets](Examples/Plant%20library.png) and 23 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -139,6 +139,14 @@ Use **Leaf gradient** to blend a second color into the upper leaves with a posit
 **Traveler’s Tree** (`traveler`) spreads a fan of broad, split leaves above a ringed trunk. Orbit the [summer example](Examples/traveler.json) to see the two rows of stalks nearly line up. Increase **Stalks** to fill the fan, or lower **Fullness** to expose the outer stalks. In Autumn, **Shake** drops the blue seeds with their boat-shaped bracts. Groveform uses seasons to show different stages. The living tree can flower and fruit year-round, as described by [University of Florida Extension](https://ask.ifas.ufl.edu/publication/st565).
 
 ![Traveler’s Tree turning in the wind with spring buds, ivory summer flowers, blue autumn seeds and dry winter bracts](docs/gallery/traveler-seasons.gif)
+
+**Common Dandelion** (`dandelion`) grows a rosette of deeply cut leaves. Each stalk carries one head. Switch from Spring to Summer to see golden flowers beside ripe seed heads. In Autumn, try **Shake** at 46% to scatter individual seeds while the leaves stay attached. Winter leaves a low rosette and short spent stalks. The seed and its tuft of fine hairs travel together, following the structure described by [University of Wisconsin–Madison Extension](https://hort.extension.wisc.edu/articles/dandelion-taraxacum-officinale/).
+
+| Four seasons in 3D | Seed release in 2D |
+| --- | --- |
+| ![Dandelion buds, yellow flowers, pale seed heads and the winter rosette turning in the wind](docs/gallery/dandelion-seasons.gif) | ![An autumn dandelion shedding individual parachute seeds during a shake](docs/gallery/dandelion-shake.gif) |
+
+The [dandelion example](Examples/dandelion.json) exports a 30 cm plant with five seed heads, a shake clip for Unity and Unreal, an SVG and eight isometric views.
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 

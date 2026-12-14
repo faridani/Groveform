@@ -104,7 +104,21 @@ function leafMap(id, relief = false) {
     stroke(0, 0, length, 0, needle ? 0.008 : 0.005, relief ? '#7496e0' : '#fffbdab3')
     ctx.restore()
   }
-  if (id === 'traveler') {
+  if (id === 'dandelion') {
+    // The lobes are cut into the mesh. Preserve the thin seed hairs
+    // on this same sheet by keeping the entire surface opaque.
+    ctx.fillStyle = relief ? '#8080ff' : '#f5f9ea'
+    ctx.fillRect(0, 0, 1, 1)
+    for (let j = 0; j < 13; j++) {
+      const y = 0.15 + j * 0.064
+      for (const sign of [-1, 1]) {
+        const x = 0.5 + sign * r(0.36, 0.52)
+        stroke(0.5, y, x, y - 0.04, 0.005, relief ? '#858efa' : '#a0b07771')
+      }
+    }
+    stroke(0.5, 1, 0.5, 0, 0.043, relief ? '#7892f5' : '#fffed3')
+    stroke(0.527, 1, 0.527, 0, 0.011, relief ? '#926ff3' : '#a1b571')
+  } else if (id === 'traveler') {
     // The leaf outline and torn edges are already in the mesh. Keep
     // the map opaque, with parallel veins running away from the midrib.
     ctx.fillStyle = relief ? '#8080ff' : '#eef6e4'

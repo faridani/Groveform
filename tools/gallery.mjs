@@ -824,12 +824,40 @@ try {
   }
   await finish('ginkgo-seasons')
 
+  await plant({
+    id: 'dandelion',
+    season: 'Autumn',
+    mode: '2D',
+    style: 'Illustration',
+    options: {
+      fullness: 100,
+      bloomsize: 115,
+      windOn: true,
+      wind: 70,
+      shed: 46,
+      gravity: 0.55,
+      drag: 86,
+      glide: 72,
+    },
+    labels: ['Shake · 46%'],
+    active: 'Shake · 46%',
+    zoom: 1.11,
+  })
+  await capture(10)
+  await page.evaluate(() => window.gallery.effect('shake'))
+  for (let i = 0; i < 25; i++) {
+    await advance(null, 48)
+    await capture(i === 24 ? 10 : 1)
+  }
+  await finish('dandelion-shake')
+
   for (const [id, zoom] of [
     ['fuchsia', 1.26],
     ['frangipani', 1.18],
     ['lantern', 1.16],
     ['rose', 1.12],
     ['traveler', 1.01],
+    ['dandelion', 1.08],
   ]) {
     for (const [index, season] of seasons.entries()) {
       await plant({

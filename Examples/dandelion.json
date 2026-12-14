@@ -1,0 +1,18 @@
+{
+  "species": "dandelion",
+  "seed": 4281,
+  "season": "autumn",
+  "fullness": 100,
+  "style": "natural",
+  "bloomsize": 115,
+  "animation": "shake",
+  "wind": 70,
+  "windon": true,
+  "shed": 46,
+  "glide": 72,
+  "drag": 86,
+  "gravity": 0.55,
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}

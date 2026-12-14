@@ -15,6 +15,7 @@ import { drawFrangipani } from './frangipani.js'
 import { drawLantern } from './lantern.js'
 import { drawRose } from './rose.js'
 import { drawPaddle, drawTraveler } from './traveler.js'
+import { drawDandelion, drawTooth } from './dandelion.js'
 import { drawLemon } from './lemon.js'
 import { drawPearPad, drawPearCrop } from './prickly-pear.js'
 import { leafTint, foliagePalette, showBloom, growthStage, variegation, creamTint } from './condition.js'
@@ -314,6 +315,11 @@ export function illustration(p, rig) {
       front += layer(rank, q(pivotX), -q(mid.y), art, base, tip)
       continue
     }
+    if (sp.kind === 'dandelion') {
+      const art = drawTooth(blade, foliageColor(c, shade, rank), marking)
+      front += layer(rank, q(pivotX), -q(mid.y), art, base, tip)
+      continue
+    }
     if (sp.kind === 'traveler') {
       const art = drawPaddle(blade, foliageColor(c, shade, rank), marking, paper)
       front += layer(rank, q(pivotX), -q(mid.y), art, base, tip)
@@ -388,6 +394,10 @@ export function illustration(p, rig) {
       const group = layer(rank, x, y, art, center)
       if (center.z < -0.04) back += group
       else front += group
+      continue
+    }
+    if (sp.kind === 'dandelion') {
+      front += drawDandelion(p, ornament, layer)
       continue
     }
     if (sp.kind === 'traveler') {
@@ -490,7 +500,13 @@ export function illustration(p, rig) {
   // A full-length paddle extends well beyond the end of its stalk.
   let top = 1180,
     span = 1050
-  if (sp.kind === 'traveler') {
+  if (sp.kind === 'dandelion') {
+    for (const { center, radii } of ornaments) {
+      top = Math.max(top, q(center.y + 1.5 * radii.x + 0.025))
+      span = Math.max(span, q(2 * (Math.abs(center.x) + 1.5 * radii.x + 0.025)))
+    }
+  }
+  if (sp.kind === 'traveler' || sp.kind === 'dandelion') {
     for (const { base, tip, side, bow } of blades) {
       const margin = 1.25 * side.length() + 0.035
       top = Math.max(top, q(Math.max(base.y, tip.y) + margin + bow))
