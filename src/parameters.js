@@ -68,6 +68,15 @@ export const windParameters = {
     '0° blows along +X. Turn toward +Z at 90° and reverse at 180°.',
   ],
   gusts: [0, 100, 1, 36, 'Gust strength', '%', 'Layer faster gusts over the main sway.'],
+  shear: [
+    0,
+    100,
+    1,
+    0,
+    'Wind shear',
+    '%',
+    'Shelter lower foliage while keeping the top exposed. At 100%, wind strength increases linearly with height.',
+  ],
   flexibility: [
     0,
     200,

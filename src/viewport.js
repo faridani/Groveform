@@ -282,6 +282,7 @@ export class Viewport {
     const settings = motionSettings(p, p.height / unit)
     this.settings = settings
     m.windAxis.value.set(settings.dx, settings.dz, settings.flex, settings.gusts)
+    m.windProfile.value.set(settings.shear, settings.inverseHeight)
     m.flightParams.value.set(settings.gravity, settings.drag, settings.meters, settings.flutter)
     m.keepLitter.value = p.litter ? 1 : 0
     this.duration = this.effect === 'bend' ? 3.4 : clipDuration(p, this.effect)

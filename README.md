@@ -78,6 +78,8 @@ Mesh exports preserve shape and vertex color. The final look also depends on the
 
 Open **Physics**, choose **Breeze**, **Gusts** or **Storm**, and drag the compass to change the wind direction. Adjust wind speed, gust strength, flexibility and leaf flutter independently. **Test bend** applies an impulse to preview force and damping without dropping foliage.
 
+Raise **Wind shear** to shelter the lower branches. At 100%, leaves halfway up the plant feel half the wind speed, while the top stays fully exposed. Wind also carries fallen leaves a shorter distance as they descend into calmer air. The default of 0% keeps earlier projects unchanged.
+
 **Leaves per shake** controls how much falls. **Shake force** controls the initial displacement. The stem settles like a damped spring. Leaf descent uses gravity, plant height and quadratic air resistance. Enable **Keep fallen leaves** to leave a layer on the ground. The floor is flat, and leaves do not collide with other leaves or branches. For a looping clip choose Wind. For one-shot clips start from a live canopy and select Shake or Die in Export.
 
 ## Choose an export

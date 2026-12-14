@@ -4,6 +4,7 @@ import { clean, defaults, library, leafAmount } from '../src/catalog.js'
 import { healthStates, modelStyles, vectorStyles, slug } from '../src/parameters.js'
 import {
   motionSettings,
+  windExposure,
   kick,
   clipDuration,
   windMode,
@@ -13,10 +14,11 @@ import {
   flight,
 } from '../src/physics.js'
 import { grow } from '../src/grow.js'
-import { illustration } from '../src/illustration.js'
+import { illustration, animateSVG } from '../src/illustration.js'
+import { motionUniforms } from '../src/materials.js'
 import { exportScene } from '../src/export.js'
 import { disposePlant } from '../src/mesh.js'
-import { plan, schema } from '../tools/job.mjs'
+import { plan, parseFlags, schema } from '../tools/job.mjs'
 
 const near = (a, b, limit = 1e-5) => assert(Math.abs(a - b) < limit, a + ' differs from ' + b)
 test('legacy projects load with healthy leaves and standard physics, and controls round trip', () => {
@@ -111,6 +113,87 @@ test('wind reverses in the horizontal plane and loops at fractional speed, roots
   assert.equal(kick({ ...s, force: 0 }, 0.12), 0)
 })
 
+test('wind shear attenuates air speed by height and preserves older projects', () => {
+  const legacy = clean({ id: 'willow' })
+  assert.equal(legacy.shear, 0)
+  const job = plan({}, parseFlags(['--species', 'willow', '--shear', '50']))
+  assert.equal(job.plant.shear, 50)
+  assert.equal(plan({ version: 1, plant: job.plant }).plant.shear, 50)
+  assert.throws(() => plan({ species: 'willow', shear: 101 }))
+  assert.equal(schema.properties.shear.default, 0)
+  const s = motionSettings(job.plant, job.plant.height / 1.2)
+  near(windExposure(s, -1), 0)
+  near(windExposure(s, 0.3), 0.5)
+  near(windExposure(s, 1.2), 1)
+  near(windExposure(s, 2), 1)
+  near(windExposure(motionSettings(legacy), 0), 1)
+})
+
+test('wind morphs scale sway by pressure and flutter by speed at each vertex', () => {
+  const base = { ...defaults('calla'), style: 'Low poly', wind: 80, windOn: true }
+  const calm = exportScene(base, false, 'wind')
+  const sheltered = exportScene({ ...base, shear: 100 }, false, 'wind')
+  try {
+    assert.deepEqual(sheltered.animations[0].tracks, calm.animations[0].tracks)
+    for (const [index, mesh] of sheltered.group.children.entries()) {
+      const geo = mesh.geometry
+      const verts = geo.attributes.position
+      const original = calm.group.children[index].geometry.morphAttributes.position
+      assert.equal(geo.morphAttributes.position.length, index ? 6 : 4)
+      for (const [mode, morph] of geo.morphAttributes.position.entries()) {
+        let changed = false
+        for (let i = 0; i < verts.count; i++) {
+          const speed = Math.min(1, Math.max(0, verts.getY(i) / base.height))
+          const ratio = mode < 4 ? speed ** 2 : speed
+          for (const axis of ['getX', 'getY', 'getZ']) {
+            const before = original[mode][axis](i)
+            const after = morph[axis](i)
+            near(after, before * ratio, 1e-6)
+            if (Math.abs(before - after) > 1e-5) changed = true
+          }
+        }
+        assert(changed, mesh.name + ' mode ' + mode)
+      }
+    }
+  } finally {
+    disposePlant(calm.group)
+    disposePlant(sheltered.group)
+  }
+})
+
+test('a leaf accumulates wind drift even as the air becomes calmer near the ground', () => {
+  const s = motionSettings({ ...defaults('maple'), shear: 100, wind: 100, windOn: true, direction: 0 })
+  const drift = (t, settings) =>
+    flight(settings, 0.5, 0.5, t).offsetX - flight({ ...settings, drift: 0 }, 0.5, 0.5, t).offsetX
+  let last = 0
+  for (let i = 0; i < 100; i++) {
+    const next = drift(i / 20, s)
+    assert(next + 1e-9 >= last)
+    last = next
+  }
+  near(last, drift(100, { ...s, shear: 0 }) / 4)
+  assert(last > 0)
+})
+
+test('the 2D illustration shelters lower leaves without reducing flutter at the top', () => {
+  const crown = { style: {}, setAttribute() {} }
+  const leaves = [-1000, -500].map((y) => ({
+    dataset: { y, x: 0, r: 0 },
+    removeAttribute() {},
+    setAttribute(key, value) {
+      this[key] = value
+    },
+  }))
+  const element = { querySelector: () => crown, querySelectorAll: () => leaves }
+  const m = motionUniforms()
+  m.clock.value = Math.PI / 12
+  m.breeze.value = 1
+  animateSVG(element, m, motionSettings({ ...defaults('oak'), shear: 100 }))
+  const x = leaves.map((node) => Number(node.transform.slice(10).split(',')[0]))
+  near(x[0], 7)
+  near(x[1], 3.5)
+})
+
 test('free fall, drag, gravity, height and ground contact agree for every slider extreme', () => {
   near(fallDistance(9.81, 0, 1), 4.905)
   assert(fallDistance(9.81, 0.7, 1) < 4.905)
@@ -197,6 +280,7 @@ test('settled leaves in an exported static pose coincide with the last frame of 
     gravity: 0.6,
     windOn: true,
     wind: 50,
+    shear: 63,
     direction: 230,
   }
   const { group, animations } = exportScene(p, false, 'die')

@@ -197,6 +197,7 @@ export function motionUniforms() {
     clock: { value: 0 },
     breeze: { value: 0 },
     windAxis: { value: new T.Vector4(1, 0, 1, 0.36) },
+    windProfile: { value: new T.Vector2(0, 1) },
     flightParams: { value: new T.Vector4(9.81, 0.5, 5, 1) },
     keepLitter: { value: 0 },
     lifetime: { value: 9 },
@@ -213,7 +214,8 @@ export function addMotion(mesh, uniforms, leaf, style) {
     float tt=clock;
     float phaseA=position.z*2.-.62*stemHeight;
     float phaseB=-4.*position.x-.85*stemHeight;
-    float flex=stemHeight*stemHeight*breeze*windAxis.z;
+    float localSpeed=windProfile.x>0.?pow(clamp(stemHeight*windProfile.y,0.,1.),windProfile.x):1.;
+    float flex=stemHeight*stemHeight*breeze*windAxis.z*localSpeed*localSpeed;
     float along=flex*(.055*sin(tt+phaseA)+.04*windAxis.w*sin(2.*tt+phaseB))+impact*stemHeight*stemHeight;
     float crossSway=flex*.016*sin(tt+phaseB);
     vec2 orthogonal=vec2(-windAxis.y,windAxis.x);
@@ -221,7 +223,7 @@ export function addMotion(mesh, uniforms, leaf, style) {
     ${
       leaf
         ? `
-      float flutter=breeze*uv.y*.011*flightParams.w*sin(6.*tt+fall.w*81.);
+      float flutter=breeze*localSpeed*uv.y*.011*flightParams.w*sin(6.*tt+fall.w*81.);
       transformed.y+=flutter;
       transformed.xz+=orthogonal*(flutter*.65);
       if(fall.w < loss){
@@ -236,7 +238,13 @@ export function addMotion(mesh, uniforms, leaf, style) {
         }else if(f>0.){
           vec3 rel=position-fall.xyz;
           float air=.4+1.2*flightParams.y;
-          float drift=breeze*air*f*(.1+.15*fall.w);
+          float travel=f;
+          if(windProfile.x>0.){
+            float power=1.+windProfile.x;
+            float startSpeed=pow(clamp(fall.y*windProfile.y,0.,1.),windProfile.x);
+            travel=startSpeed*(1.-pow(1.-f,power))/power;
+          }
+          float drift=breeze*air*travel*(.1+.15*fall.w);
           float swirl=.028*air*sin(15.*f)*sin(3.14159265*f);
           vec2 shift=f*air*vec2(.13*sin(29.*fall.w),.12*cos(88.*fall.w))
             +drift*windAxis.xy+vec2(swirl,-.72*swirl);
@@ -259,7 +267,7 @@ export function addMotion(mesh, uniforms, leaf, style) {
   function hook(shader, depth = false) {
     Object.assign(shader.uniforms, uniforms)
     shader.vertexShader =
-      'uniform float clock,breeze,lifetime,previousLoss,loss,impact,keepLitter; uniform vec4 windAxis,flightParams;\n' +
+      'uniform float clock,breeze,lifetime,previousLoss,loss,impact,keepLitter; uniform vec2 windProfile; uniform vec4 windAxis,flightParams;\n' +
       (leaf ? 'attribute vec4 fall;\n' : '') +
       shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + displacement)
     if (!depth) {

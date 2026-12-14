@@ -19,6 +19,8 @@ export function motionSettings(p, meters = p.height) {
     flex,
     wind: p.wind / 100,
     gusts: p.gusts / 100,
+    shear: (p.shear ?? 0) / 100,
+    inverseHeight: meters / p.height,
     flutter: p.flutter / 100,
     period: secondsPerLoop(p),
     decay: 1.3 + 0.071 * p.damping,
@@ -30,6 +32,20 @@ export function motionSettings(p, meters = p.height) {
     litter: p.litter,
   }
 }
+// Wind speed follows a power profile relative to the measured canopy top.
+// Zero shear keeps existing projects and their motion clips unchanged.
+export function windExposure(s, height) {
+  return s.shear ? clamp(height * s.inverseHeight) ** s.shear : 1
+}
+
+// Integrate wind exposure along the descent. Sampling only the current
+// height would pull a drifting leaf back toward its stem as it reached soil.
+function driftTravel(s, height, fraction) {
+  if (!s.shear) return fraction
+  const power = 1 + s.shear
+  return (windExposure(s, height) * (1 - (1 - fraction) ** power)) / power
+}
+
 export function kick(s, t) {
   return s.force * Math.sin(s.omega * t) * Math.exp(-s.decay * t)
 }
@@ -60,7 +76,7 @@ export function flight(s, rank, cy, t) {
   const fraction = clamp(fallDistance(s.gravity, k, elapsed) / distance)
   const f = fraction
   const air = 0.4 + 1.2 * s.drag
-  const gust = s.drift * air * f * (0.1 + 0.15 * rank)
+  const gust = s.drift * air * driftTravel(s, cy, f) * (0.1 + 0.15 * rank)
   const swirl = 0.028 * air * Math.sin(15 * f) * Math.sin(Math.PI * f)
   const offsetX = f * 0.13 * Math.sin(29 * rank) * air + gust * s.dx + swirl
   const offsetZ = f * 0.12 * Math.cos(88 * rank) * air + gust * s.dz - swirl * 0.72
@@ -97,7 +113,9 @@ export function writeFallPose(out, i, s, fall, j, x, y, z, t, delta = true) {
 // shader. A full cycle is represented by at most six morph targets.
 export function windMode(out, i, s, mode, x, y, z, tip, rank) {
   const h = Math.max(y, 0)
-  const h2 = h * h * s.wind
+  const exposure = windExposure(s, h)
+  // Branch load follows dynamic pressure, flutter follows local air speed.
+  const h2 = h * h * s.wind * exposure * exposure
   const cos = mode % 2 === 1
   const wave = (phase) => (cos ? Math.sin(phase) : Math.cos(phase))
   let along = 0,
@@ -109,7 +127,7 @@ export function windMode(out, i, s, mode, x, y, z, tip, rank) {
   } else if (mode < 4) {
     along = 0.04 * h2 * s.flex * s.gusts * wave(-x * 4 - 0.85 * h)
   } else {
-    up = 0.011 * s.flutter * s.wind * tip * wave(rank * 81)
+    up = 0.011 * s.flutter * s.wind * exposure * tip * wave(rank * 81)
     cross = 0.65 * up
   }
   out[i] = s.dx * along - s.dz * cross

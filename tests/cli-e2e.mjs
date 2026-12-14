@@ -32,6 +32,7 @@ try {
       speed: 1.15,
       health: 'semi-healthy',
       direction: 125,
+      shear: 71,
       drag: 80,
     }
     const {
@@ -39,6 +40,7 @@ try {
     } = generate(job)
     const manifest = JSON.parse(await readFile(model.manifest, 'utf8'))
     assert.equal(manifest.animation, animation)
+    assert.equal(manifest.parameters.shear, 71)
     assert.equal(manifest.mesh.animationCount, 1)
     assert.equal(manifest.mesh.warnings, 0)
     assert.deepEqual(manifest.files, model.files)

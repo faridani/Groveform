@@ -2,7 +2,7 @@ import { Color } from 'three'
 import { grow } from './grow.js'
 import { spatheRims } from './herbs.js'
 import { leafTint, showBloom, growthStage } from './condition.js'
-import { flight } from './physics.js'
+import { flight, windExposure } from './physics.js'
 import { rng, leafAmount, byID } from './catalog.js'
 
 const q = (n) => Math.round(n * 1000)
@@ -241,7 +241,9 @@ export function animateSVG(element, m, s) {
   const sway = breeze.value * s.flex * (Math.sin(a) + 0.72 * s.gusts * Math.sin(2 * a))
   const crown = element.querySelector('#crown')
   if (!crown) return
-  const push = s.dx * (sway * 3.15 + impact.value * 57)
+  // A single skew keeps the drawn stems connected. Weight the wind load
+  // by its lever arm over the stem, then sample flutter at each leaf.
+  const push = s.dx * ((sway * 3.15) / (1 + s.shear) + impact.value * 57)
   const shift = (push * Math.PI) / 180
   crown.setAttribute('transform', 'skewX(' + -push + ')')
   crown.style.filter = decay.value
@@ -271,7 +273,8 @@ export function animateSVG(element, m, s) {
       )
     } else {
       node.removeAttribute('display')
-      const ripple = breeze.value * s.flutter * 7 * Math.sin(a * 6 + rank * 81)
+      const ripple =
+        breeze.value * windExposure(s, -Number(y) / 1000) * s.flutter * 7 * Math.sin(a * 6 + rank * 81)
       node.setAttribute('transform', `translate(${ripple * s.dx},${ripple * 0.65})`)
     }
   }
