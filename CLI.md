@@ -59,7 +59,7 @@ For a single job with all three dimensions, run `node tools/cli.mjs generate --i
 | `--blocksize` | Voxel block size from 50 to 250 percent. Defaults to 100. Try `--style voxel --blocksize 175 --sprites isometric`. The report and manifest include `mesh.voxel.rows` and the fitted block edge length in `mesh.voxel.edgeMeters`. |
 | `--snow` | Snowcap buildup from 0 to 100 percent. The default of 50 preserves existing projects. Use 0 to remove snow and frost. Try `--species fir --season winter --style snowcap --snow 85`. |
 | `--layerthickness` | Layered wood sheet thickness from 50 to 250 percent. Defaults to 100. Try `--species baobab --seed 1398 --width 1.09 --style layered-wood --layerthickness 210` for broad steps. The report and manifest include `mesh.veneer.layers` (including a partial top sheet) and the fitted thickness of a full sheet in `mesh.veneer.thicknessMeters`. |
-| `--vector` | Add an SVG with illustration, ink, cut-paper, watercolor, screen-print or embroidery. Watercolor uses embedded filters. Screen print uses reusable halftone patterns. Embroidery uses directional thread patterns and stitched borders. Default none. |
+| `--vector` | Add an SVG with illustration, ink, cut-paper, watercolor, screen-print, embroidery or cyanotype. Watercolor uses embedded filters. Screen print uses reusable halftone patterns. Embroidery uses directional thread patterns and stitched borders. Default none. |
 | `--sprites`, `--framesize` | Use isometric or pixel-art for an eight-angle PNG. Default none. Frames are 256 px by default. Use multiples of 64 up to 1024. |
 | `--animation` | static (default), wind, shake or die. Each animated asset carries one baked morph clip. Read `durationSeconds` in the manifest for its exact duration. |
 | `--wind`, `--shed` | Wind strength and fraction of canopy shed in a shake, both in percent. Use a nonzero wind setting for wind and live foliage for shedding clips. |
@@ -92,6 +92,8 @@ Use `--style snowcap` for sculpted snow on foliage and frost on upper branch sur
 Use `--style layered-wood` to cut stepped contours across foliage, flowers and branches. The GLB and FBX bake the steps into the mesh and the wood tones into vertex colors. Thinner sheets add cuts and increase triangle count. Try `node tools/cli.mjs generate --input Examples/layered-wood.json` for a [Japanese maple](Examples/layered-wood.json) at 160% thickness with an animated canopy and eight isometric views.
 
 Run `node tools/cli.mjs generate --input Examples/embroidery.json` to make a [sunflower](Examples/embroidery.json) with an embroidered SVG, eight isometric views and a separate cartoon wind loop. The SVG stores its thread patterns inside the file. Each moving part keeps its stitches when you preview wind or shedding in the editor.
+
+Run `node tools/cli.mjs generate --input Examples/cyanotype.json` to make a [sword fern sun print](Examples/cyanotype.json), eight isometric views and wind animations for Unity and Unreal. In the SVG, hide the `cyanotype` group to remove the indigo paper. The plant stays in the separate `crown` group. Changing the seed varies both the specimen and the brush marks.
 
 ## Unreal Engine
 

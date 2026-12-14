@@ -20,6 +20,7 @@ export const vectorStyles = [
   'Watercolor',
   'Screen print',
   'Embroidery',
+  'Cyanotype',
 ]
 export const isVector = (style) => vectorStyles.includes(style)
 export const isSolid = (style) => modelStyles.includes(style) && style !== 'Natural'

@@ -104,7 +104,7 @@ try {
       await snap('isometric-blocks', true)
       await click('[data-mode="3D"]')
     }
-    if (['Watercolor', 'Screen print', 'Embroidery'].includes(style)) {
+    if (['Watercolor', 'Screen print', 'Embroidery', 'Cyanotype'].includes(style)) {
       for (const format of ['svg', 'png']) {
         await click('#export')
         await page.selectOption('#format', format)
@@ -117,6 +117,7 @@ try {
         if (format === 'svg') {
           if (style === 'Screen print') assert.match(bytes.toString(), /<pattern id="screen-/)
           else if (style === 'Embroidery') assert.match(bytes.toString(), /<pattern id="thread-/)
+          else if (style === 'Cyanotype') assert.match(bytes.toString(), /<g id="cyanotype">/)
           else assert.match(bytes.toString(), /filter="url\(#watercolor\)"/)
         } else {
           assert.equal(bytes.readUInt32BE(16), 512)

@@ -12,7 +12,7 @@ Groveform is a procedural plant editor with [58 tree and plant presets](Examples
 | **Lavender · Wind** | **Apple tree · Shake** | **Jacaranda · Die** |
 | ![Lavender stems swaying in the wind](docs/gallery/lavender-wind.gif) | ![A shake dislodges part of an apple tree canopy](docs/gallery/apple-shake.gif) | ![Jacaranda foliage turns brown and falls away to reveal bare branches](docs/gallery/jacaranda-die.gif) |
 | **Japanese maple · Render styles** | **Silver birch · Plant health** | **Corn poppy · Bloom controls** |
-| ![Maple in Natural, Cartoon, Cubism, Voxel, Snowcap, Layered wood, Clay, Porcelain, Stained glass, Low poly, Pixel art, Ink, Cut paper, Watercolor, Screen print, Embroidery and Illustration styles](docs/gallery/maple-styles.gif) | ![A birch progressing through healthy, semi-healthy and sick states](docs/gallery/birch-health.gif) | ![Corn poppy with changing flower density, petal sizes and colors](docs/gallery/poppy-blooms.gif) |
+| ![Maple in Natural, Cartoon, Cubism, Voxel, Snowcap, Layered wood, Clay, Porcelain, Stained glass, Low poly, Pixel art, Ink, Cut paper, Watercolor, Screen print, Embroidery, Cyanotype and Illustration styles](docs/gallery/maple-styles.gif) | ![A birch progressing through healthy, semi-healthy and sick states](docs/gallery/birch-health.gif) | ![Corn poppy with changing flower density, petal sizes and colors](docs/gallery/poppy-blooms.gif) |
 
 The first corn poppy GIF comes from the original 11.7-second screen recording. The other eight animations use Groveform's renderer.
 
@@ -106,6 +106,9 @@ Under **Foliage**, increase **Variegation** to add cream leaf margins and pale p
 | Watercolor | Layered washes, irregular brush edges and speckles on a transparent background. The SVG keeps the shapes editable. Use PNG for viewers without SVG filter support. |
 | Screen print | A limited ink palette, dark outlines and halftone dots. Rounded canopies have an offset gold layer that moves with the foliage. Export a transparent PNG or an SVG with editable patterns. |
 | Embroidery | Scalloped crowns, cream seams and rows of thread that follow the leaves and petals. Export an editable SVG or a transparent PNG. The [sunflower example](Examples/embroidery.json) pairs the stitched SVG with a cartoon model and wind loop. |
+| Cyanotype | Botanical sun prints with pale veins and translucent leaflets on indigo paper. The paper stays still as the plant sways. The [sword fern example](Examples/cyanotype.json) pairs a print with a 3D wind loop. |
+
+![Sword fern, sunflower and lemon tree rendered as Cyanotype sun prints](docs/gallery/cyanotype.png)
 
 Choose **Voxel** to reveal **Block size**. Try **50%** for fine petals or **200%** for larger blocks and fewer triangles. **100%** restores the original grid. The readout shows the number of blocks in the plant’s height and the fitted edge length in centimeters. Changing block size keeps your seed and target height.
 
@@ -166,7 +169,7 @@ Raise **Ground slide** to let leaves glide along the floor after landing. At 0% 
 | Output | Use |
 | --- | --- |
 | 2D SVG | Editable vector paths, with foliage grouped separately for illustration. |
-| PNG | Transparent square image, automatically framed at the current viewing angle. |
+| PNG | Transparent square image, automatically framed at the current viewing angle. Cyanotype includes the blue paper with transparent margins. |
 | 2.5D sprite sheet | Eight transparent views, four columns by two rows. Start at the top left and advance in 45-degree turns. Each frame has the selected pixel size and a shared root pivot. Select Pixel art for an outlined low-resolution render. |
 | GLB | A self-contained, Y-up 3D model in metres. Choose static, looping wind, shake, or death. Each motion export includes a single baked morph-target clip. Export the desired behavior before applying it in the viewport. |
 | Studio pack | A static ZIP with a textured GLB, a packed Cycles scene, FBX, a binary USD stage, textures, an editable project, and import notes. Preserve the directory structure when extracting. |

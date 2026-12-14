@@ -3,6 +3,7 @@ import { grow } from './grow.js'
 import { canopyWash, watercolorDefs } from './watercolor.js'
 import { printedCanopy, screenPrint } from './screen-print.js'
 import { embroidery, seam, sewnCanopy } from './embroidery.js'
+import { cyanotype, cyanSpray, cyanVeins } from './cyanotype.js'
 import { spatheRims, lotusPads } from './herbs.js'
 import { floweringHeart, drawHeart } from './hearts.js'
 import { drawBrush } from './bottlebrush.js'
@@ -49,6 +50,7 @@ export function illustration(p, rig) {
   const paper = p.style === 'Cut paper',
     ink = p.style === 'Ink',
     print = p.style === 'Screen print',
+    cyan = p.style === 'Cyanotype',
     sewn = p.style === 'Embroidery' ? embroidery() : null,
     watercolor = p.style === 'Watercolor'
   const foliageColor = (hex, m, rank) =>
@@ -77,7 +79,7 @@ export function illustration(p, rig) {
   }
   const sorted = sprays.sort((a, b) => a.c.z - b.c.z)
   if (amount > 0)
-    for (const { c, rx, ry, shade } of sorted) {
+    for (const { c, rx, ry, shade, anchor } of sorted) {
       const rank = r(),
         x = q(c.x),
         y = -q(c.y),
@@ -90,7 +92,20 @@ export function illustration(p, rig) {
       const light = marking ? '#' + creamTint(new Color(topColor), marking).getHexString() : topColor,
         dark = foliageColor(p.color, lit * 0.73, rank)
       let mark = ''
-      if (paper) {
+      if (cyan) {
+        mark = cyanSpray(
+          x,
+          y,
+          w,
+          h,
+          anchor,
+          rank,
+          light,
+          dark,
+          p.id === 'willow',
+          p.id === 'spruce' || sp.kind === 'evergreen',
+        )
+      } else if (paper) {
         const a = x - w,
           b = x + w,
           top = y - h,
@@ -156,8 +171,9 @@ export function illustration(p, rig) {
         showBloom(rank, age.bloom / 100)
       )
         mark += `<circle cx="${x}" cy="${y - h}" r="${(42 * age.bloomsize) / 100}" fill="${age.accent || '#baa1f4'}"/>`
-      if (c.z < -0.08) back += layer(rank, x, y, mark, c)
-      else front += layer(rank, x, y, mark, c)
+      const group = layer(rank, x, y, mark, cyan ? anchor : c)
+      if (c.z < -0.08) back += group
+      else front += group
     }
   const pads = sp.kind === 'lotus' ? lotusPads(blades) : null
   if (pads) {
@@ -255,6 +271,7 @@ export function illustration(p, rig) {
       edge = path(rim, '#' + pigment.getHexString())
     }
     let vein = ''
+    if (cyan && breadth > 0.013) vein = cyanVeins(base, mid, tip, left, breadth, part === 'leaf')
     if (sewn && breadth > 0.015) {
       const spine = 'M' + pair(base) + 'Q' + pair(mid) + ' ' + pair(tip)
       vein = seam(spine, Math.min(4, 100 * breadth))
@@ -369,6 +386,11 @@ export function illustration(p, rig) {
     const plates = screenPrint(art)
     defs = plates.defs
     art = '<g stroke="#142941" stroke-width="2.6" stroke-linejoin="round">' + plates.art + '</g>'
+  }
+  if (cyan) {
+    const plate = cyanotype(art, width, p.seed)
+    defs = plate.paper
+    art = plate.art
   }
   if (watercolor) {
     defs = watercolorDefs(p.seed)

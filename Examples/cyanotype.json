@@ -1,0 +1,14 @@
+{
+  "species": "fern",
+  "seed": 4281,
+  "width": 1.02,
+  "branches": 12,
+  "fullness": 92,
+  "style": "natural",
+  "vector": "cyanotype",
+  "sprites": "isometric",
+  "animation": "wind",
+  "wind": 65,
+  "veer": 30,
+  "target": "both"
+}

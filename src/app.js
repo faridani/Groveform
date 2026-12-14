@@ -455,6 +455,7 @@ function sync() {
     plant = sp.group === 'Plants'
   $('name').textContent = title
   $('species').textContent = sp.name
+  $('snapshot').title = p.style === 'Cyanotype' ? 'Save sun print as PNG' : 'Transparent PNG'
   $('latin').textContent = sp.latin
   $('label-girth').textContent = plant ? 'Stem thickness' : 'Trunk thickness'
   $('label-width').textContent = plant ? 'Spread' : 'Crown width'
@@ -679,7 +680,9 @@ function setExport() {
     glb: 'GLB · 3D model',
     studio: 'Studio pack · Blender, Unreal & Houdini',
     portrait: 'PNG · Blender Cycles render',
-    png: 'PNG · transparent image',
+    get png() {
+      return p.style === 'Cyanotype' ? 'PNG · sun print' : 'PNG · transparent image'
+    },
     sheet: 'PNG · 8-direction sprite sheet',
     svg: 'SVG · vector illustration',
   }
@@ -700,7 +703,12 @@ function setExport() {
     $('quality').disabled = isSolid(p.style)
     $('clipLine').hidden = format !== 'glb'
     $('resolutionLine').hidden = !['sheet', 'png', 'portrait'].includes(format)
-    $('exportInfo').textContent = info[format]
+    $('exportInfo').textContent =
+      p.style === 'Cyanotype'
+        ? format === 'svg'
+          ? 'An editable sun print. The blue paper is a separate group in the SVG.'
+          : 'A square sun print with blue paper and transparent margins.'
+        : info[format]
     $('exportError').textContent = ''
   }
   $('format').onchange = update

@@ -119,6 +119,7 @@ try {
     'Watercolor',
     'Screen print',
     'Embroidery',
+    'Cyanotype',
     'Illustration',
   ]
   for (const style of surfaces) {
@@ -128,7 +129,7 @@ try {
       mode: flat ? '2D' : '3D',
       style,
       options: { width: 0.96 },
-      zoom: flat ? 1.18 : 0.96,
+      zoom: style === 'Cyanotype' ? 1 : flat ? 1.18 : 0.96,
       labels: [style],
       active: style,
     })
@@ -170,6 +171,25 @@ try {
     number = 0
   }
   comparison('maple-taper')
+
+  for (const [id, name] of [
+    ['fern', 'Sword fern'],
+    ['sunflower', 'Sunflower'],
+    ['lemon', 'Lemon tree'],
+  ]) {
+    const options = id === 'fern' ? { branches: 12, fullness: 92 } : {}
+    await plant({
+      id,
+      mode: '2D',
+      style: 'Cyanotype',
+      options: { ...options, width: 1.02 },
+      zoom: 1.07,
+      labels: [name],
+      active: name,
+    })
+    await capture()
+  }
+  comparison('cyanotype', 594)
 
   for (const balance of [-95, 0, 95]) {
     const title = 'Crown balance ' + (balance > 0 ? '+' : '') + balance + '%'
