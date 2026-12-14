@@ -83,7 +83,7 @@ export async function openRenderer() {
         // Read the scale embedded in the exported model. The last sprite
         // preview can use a different style from the requested 3D asset.
         const measurements = {}
-        if (['Voxel', 'Snowcap', 'Layered wood', 'Wirework'].includes(plant.style)) {
+        if (['Voxel', 'Snowcap', 'Layered wood', 'Wirework', 'Origami'].includes(plant.style)) {
           const gltf = JSON.parse(data.toString('utf8', 20, 20 + data.readUInt32LE(12)))
           const extras = gltf.nodes.find((node) => node.extras?.groveform)?.extras
           if (plant.style === 'Voxel') {
@@ -95,6 +95,10 @@ export async function openRenderer() {
             if (!veneer?.layers || !(veneer.thicknessMeters > 0))
               throw Error('Missing wood layer dimensions')
             measurements.veneer = veneer
+          } else if (plant.style === 'Origami') {
+            const origami = extras?.origami
+            if (!origami?.pieces || !origami.creases) throw Error('Missing paper fold measurements')
+            measurements.origami = origami
           } else if (plant.style === 'Wirework') {
             const wire = extras?.wire
             if (!wire?.strands || !(wire.lengthMeters > 0)) throw Error('Missing wire measurements')

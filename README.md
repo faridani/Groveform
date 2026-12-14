@@ -1,6 +1,6 @@
 # Groveform
 
-Groveform is a procedural plant editor with [61 tree and plant presets](Examples/Plant%20library.png) and 20 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [61 tree and plant presets](Examples/Plant%20library.png) and 21 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -12,7 +12,7 @@ Groveform is a procedural plant editor with [61 tree and plant presets](Examples
 | **Lavender · Wind** | **Apple tree · Shake** | **Jacaranda · Die** |
 | ![Lavender stems swaying in the wind](docs/gallery/lavender-wind.gif) | ![A shake dislodges part of an apple tree canopy](docs/gallery/apple-shake.gif) | ![Jacaranda foliage turns brown and falls away to reveal bare branches](docs/gallery/jacaranda-die.gif) |
 | **Japanese maple · Render styles** | **Silver birch · Plant health** | **Corn poppy · Bloom controls** |
-| ![Maple in Natural, Cartoon, Cubism, Voxel, Snowcap, Layered wood, Clay, Porcelain, Stained glass, Wirework, Low poly, Pixel art, Ink, Cut paper, Watercolor, Screen print, Embroidery, Cyanotype, Mosaic and Illustration styles](docs/gallery/maple-styles.gif) | ![A birch progressing through healthy, semi-healthy and sick states](docs/gallery/birch-health.gif) | ![Corn poppy with changing flower density, petal sizes and colors](docs/gallery/poppy-blooms.gif) |
+| ![Maple in Natural, Cartoon, Cubism, Voxel, Snowcap, Layered wood, Clay, Porcelain, Stained glass, Wirework, Origami, Low poly, Pixel art, Ink, Cut paper, Watercolor, Screen print, Embroidery, Cyanotype, Mosaic and Illustration styles](docs/gallery/maple-styles.gif) | ![A birch progressing through healthy, semi-healthy and sick states](docs/gallery/birch-health.gif) | ![Corn poppy with changing flower density, petal sizes and colors](docs/gallery/poppy-blooms.gif) |
 
 The first corn poppy GIF comes from the original 11.7-second screen recording. The other eight animations use Groveform's renderer.
 
@@ -130,6 +130,7 @@ Use **Leaf gradient** to blend a second color into the upper leaves with a posit
 | Clay and Porcelain | Matte terracotta or glazed ivory and cobalt. |
 | Stained glass | Jewel-colored panes with dark lead seams and copper stems. The seams are part of the mesh and move with each leaf. |
 | Wirework | Twisted copper stems, open canopy hoops and leaf outlines with brass veins. Flowers and fruit keep solid enamel details. |
+| Origami | Folded paper crowns, pleated stems and fan-shaped lotus pads. Adjust the folds in 3D or 2.5D. |
 | Pixel art | Outlined raster image from a 3D model. |
 | Illustration, Ink and Cut paper | Vector shapes, monochrome hatching or folded polygon artwork. Choose SVG or PNG. |
 | Watercolor | Layered washes, irregular brush edges and speckles on a transparent background. The SVG keeps the shapes editable. Use PNG for viewers without SVG filter support. |
@@ -165,6 +166,12 @@ Choose **Wirework** in 3D or 2.5D and orbit the plant to see through the loops. 
 ![Wirework apple tree at 70% thickness, sacred lotus at 110% and monstera at 160%, swaying as the camera moves](docs/gallery/wirework.gif)
 
 Run `node tools/cli.mjs generate --input Examples/wirework.json` for the [sacred lotus in the center](Examples/wirework.json). Each pad has a scalloped rim and radial spokes that move together in the wind. The GLB and FBX contain the wire geometry, so the openings remain visible from any angle.
+
+Choose **Origami** and try **Fold angle** on a corn poppy. At **0°** the petals spread wide. At **56°** they draw inward as the ridges deepen. The stems keep their length and each petal stays attached at its base. On a tree the same control sharpens the folds in the crown.
+
+![Origami Japanese maple at 30°, sacred lotus at 45° and corn poppy at 56° in a breeze](docs/gallery/origami.gif)
+
+Run `node tools/cli.mjs generate --input Examples/origami.json --out paper` to make the [folded lotus](Examples/origami.json) in the center. Its 132 pieces have 1,108 creases. The GLB and FBX carry the folds through a four-second wind loop. The example also exports eight isometric views.
 
 Mesh exports preserve shape and vertex color. The final look also depends on the target engine's lighting and shaders. Cartoon edge shading, porcelain highlights, wire glints and the backlit effect in Stained glass are viewport effects. Use a PNG or sprite sheet to preserve the rendered appearance.
 

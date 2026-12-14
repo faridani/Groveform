@@ -48,6 +48,7 @@ try {
     assert.equal(await page.locator('#snowSettings').isVisible(), style === 'Snowcap')
     assert.equal(await page.locator('#veneerSettings').isVisible(), style === 'Layered wood')
     assert.equal(await page.locator('#wireSettings').isVisible(), style === 'Wirework')
+    assert.equal(await page.locator('#origamiSettings').isVisible(), style === 'Origami')
     assert.equal(await page.locator('#mosaicSettings').isVisible(), style === 'Mosaic')
     if (style === 'Mosaic') {
       assert.equal((await state()).mode, '2D')
@@ -60,6 +61,22 @@ try {
       assert.equal((await state()).tilesize, 60)
       await click('#redo')
       assert.equal((await state()).tilesize, 165)
+    }
+    if (style === 'Origami') {
+      assert.match(await page.locator('#origamiInfo').innerText(), /^\d+ pieces · \d+ creases$/)
+      await num('foldangle', 0)
+      const flat = await snap('origami-flat')
+      await click('#undo')
+      assert.equal((await state()).foldangle, 35)
+      assert.notEqual(await snap('origami-restored'), flat)
+      await click('[data-mode="2.5D"]')
+      assert.equal((await state()).style, style)
+      const iso = await snap('origami-isometric')
+      await num('foldangle', 58)
+      assert.notEqual(await snap('origami-steep'), iso)
+      await snap('origami-settings', true)
+      await click('[data-mode="3D"]')
+      assert.equal((await state()).foldangle, 58)
     }
     if (style === 'Wirework') {
       assert.match(await page.locator('#wireInfo').innerText(), /^\d+ strands · [\d.]+ m of wire$/)
@@ -402,6 +419,7 @@ try {
   assert.equal(before.snow, 88)
   assert.equal(before.layerthickness, 210)
   assert.equal(before.wirewidth, 155)
+  assert.equal(before.foldangle, 58)
   assert.equal(before.tilesize, 165)
   assert.equal(before.droop, 44)
   assert.equal(before.leafwidth, 168)
@@ -445,6 +463,7 @@ try {
   assert.equal(await page.locator('#n-shaketravel').inputValue(), '240')
   assert.equal(await page.locator('#n-updraft').inputValue(), '0.65')
   assert.equal(await page.locator('#n-wirewidth').inputValue(), '155')
+  assert.equal(await page.locator('#n-foldangle').inputValue(), '58')
   assert.equal(await page.locator('#n-tilesize').inputValue(), '165')
   assert.equal(await page.locator('#n-glide').inputValue(), '85')
   await click('#physicsWind')

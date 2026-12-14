@@ -14,6 +14,7 @@ export const modelStyles = [
   'Porcelain',
   'Stained glass',
   'Wirework',
+  'Origami',
 ]
 export const vectorStyles = [
   'Illustration',
@@ -298,6 +299,15 @@ const styleParameters = {
     'Tile size',
     '%',
     'Mosaic only. Use small tiles for fine detail or larger tiles for broader bands of color.',
+  ],
+  foldangle: [
+    0,
+    65,
+    1,
+    35,
+    'Fold angle',
+    '°',
+    'Origami only. Steeper creases narrow each leaf and deepen the pleats in stems and crowns.',
   ],
   wirewidth: [
     50,

@@ -149,6 +149,23 @@ try {
   assert(gltf.materials.every((m) => m.pbrMetallicRoughness.metallicFactor > 0.5))
   assert.deepEqual(gltf.nodes.find((n) => n.extras?.wire).extras.wire, lotus.mesh.wire)
   folders.push(sculpture.folder)
+  const origami = JSON.parse(await readFile('Examples/origami.json', 'utf8'))
+  // Keep the wire and paper versions of the lotus in separate output folders.
+  const folds = generate({ ...origami, seed: origami.seed + 1 }).models[0]
+  const paper = JSON.parse(await readFile(folds.manifest, 'utf8'))
+  assert.equal(paper.parameters.style, 'Origami')
+  assert.equal(paper.parameters.foldangle, origami.foldangle)
+  assert.equal(paper.mesh.animationCount, 1)
+  assert.equal(paper.mesh.warnings, 0)
+  assert.deepEqual(paper.mesh.origami, folds.mesh.origami)
+  assert(paper.mesh.origami.creases > paper.mesh.origami.pieces && paper.mesh.origami.pieces > 10)
+  assert.equal(lotus.mesh.origami, undefined)
+  assert.equal(paper.mesh.wire, undefined)
+  const glb = await readFile(join(folds.folder, folds.files.unreal))
+  const scene = JSON.parse(glb.toString('utf8', 20, 20 + glb.readUInt32LE(12)))
+  assert(scene.materials.every((m) => m.pbrMetallicRoughness.roughnessFactor === 0.96))
+  assert.deepEqual(scene.nodes.find((n) => n.extras?.origami).extras.origami, paper.mesh.origami)
+  folders.push(folds.folder)
   const mosaic = JSON.parse(await readFile('Examples/mosaic.json', 'utf8'))
   const tiles = generate(mosaic).models[0]
   const artwork = await readFile(join(tiles.folder, tiles.files.vector), 'utf8')

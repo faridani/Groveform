@@ -226,6 +226,7 @@ function setLibrary() {
             snow: p.snow,
             layerthickness: p.layerthickness,
             wirewidth: p.wirewidth,
+            foldangle: p.foldangle,
             tilesize: p.tilesize,
             mode: p.mode,
             health: p.health,
@@ -434,6 +435,7 @@ function fieldValues() {
   $('snowSettings').hidden = p.style !== 'Snowcap'
   $('veneerSettings').hidden = p.style !== 'Layered wood'
   $('wireSettings').hidden = p.style !== 'Wirework'
+  $('origamiSettings').hidden = p.style !== 'Origami'
   $('mosaicSettings').hidden = p.style !== 'Mosaic'
   syncPhysics()
 }
@@ -560,6 +562,8 @@ function setup() {
     $(id).setAttribute('aria-describedby', 'veneerInfo')
   writeFields(['wirewidth'], 'wireFields')
   for (const id of ['wirewidth', 'n-wirewidth']) $(id).setAttribute('aria-describedby', 'wireInfo')
+  writeFields(['foldangle'], 'origamiFields')
+  for (const id of ['foldangle', 'n-foldangle']) $(id).setAttribute('aria-describedby', 'origamiInfo')
   writeFields(['tilesize'], 'mosaicFields')
   for (const id of ['tilesize', 'n-tilesize']) $(id).setAttribute('aria-describedby', 'mosaicInfo')
   writeFields(['bloom', 'bloomsize'], 'blooms')
@@ -860,7 +864,10 @@ async function start() {
   setup()
   view = new Viewport(
     $('viewport'),
-    (triangles, shapes, { voxel, snow, veneer, wire } = {}) => {
+    (triangles, shapes, { voxel, snow, veneer, wire, origami } = {}) => {
+      if (origami) {
+        $('origamiInfo').textContent = origami.pieces + ' pieces · ' + origami.creases + ' creases'
+      }
       if (wire) {
         const length = Number(wire.lengthMeters.toPrecision(4))
         $('wireInfo').textContent = wire.strands + ' strands · ' + length + ' m of wire'

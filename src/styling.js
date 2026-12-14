@@ -109,9 +109,10 @@ export function finishSurface(geometry, p, leaves) {
   if (style === 'Voxel') return voxelSurface(geometry, p)
   if (style === 'Snowcap') return snowSurface(geometry, p.snow)
   if (style === 'Layered wood') return layeredWood(geometry, p.seed, p.layerthickness)
-  if (!['Cartoon', 'Clay', 'Cubism', 'Porcelain'].includes(style)) return geometry
+  if (!['Cartoon', 'Clay', 'Cubism', 'Porcelain', 'Origami'].includes(style)) return geometry
   const cubist = style === 'Cubism'
-  if (cubist) {
+  const folded = style === 'Origami'
+  if (cubist || folded) {
     // Separate the planes to give each facet its own color and normal.
     const expanded = geometry.toNonIndexed()
     geometry.dispose()
@@ -123,7 +124,7 @@ export function finishSurface(geometry, p, leaves) {
   for (let i = 0; i < color.count; i++) {
     // Rounded crown clusters have unwelded triangle corners. Recover the
     // smooth outward normal without merging vertices from separate clusters.
-    if (fall && !cubist && uv.getX(i) === 0 && uv.getY(i) === 0.5) {
+    if (fall && !cubist && !folded && uv.getX(i) === 0 && uv.getY(i) === 0.5) {
       const x = position.getX(i) - fall.getX(i),
         y = position.getY(i) - fall.getY(i),
         z = position.getZ(i) - fall.getZ(i)
@@ -138,6 +139,18 @@ export function finishSurface(geometry, p, leaves) {
       base.getHSL(hsl, SRGBColorSpace)
       const light = Math.round(hsl.l * 7) / 7
       tint.setHSL(hsl.h, Math.min(1, hsl.s * 1.24 + 0.13), 0.128 + 0.84 * light, SRGBColorSpace)
+    } else if (folded) {
+      // Warm paper highlights and a cooler reverse face, baked into
+      // vertex colors so the folds stay legible under flat lighting.
+      const facing = 0.6 * normal.getY(i) - 0.32 * normal.getX(i) + 0.08 * normal.getZ(i)
+      base.getHSL(hsl, SRGBColorSpace)
+      const light = clamp(0.125 + hsl.l * 0.84 + 0.14 * facing)
+      tint.setHSL(
+        hsl.h + (leaves ? -0.031 : 0.017) * facing,
+        Math.min(1, 0.04 + hsl.s * 1.04),
+        light,
+        SRGBColorSpace,
+      )
     } else if (cubist) {
       const face = Math.floor(i / 3)
       const patch = Math.sin(face * 32.92 + rank * 683 + p.seed * 0.317)
