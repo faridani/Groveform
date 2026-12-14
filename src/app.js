@@ -329,6 +329,16 @@ function syncPhysics() {
   $('topHeading').textContent = 'Canopy ' + canopy + '°'
   pressed($('physicsWind'), p.windOn)
   $('windState').textContent = p.windOn ? 'On' : 'Off'
+  const wave = $('windtravelInfo')
+  wave.hidden = !p.windtravel
+  if (p.windtravel) {
+    const speed = Number(((1000 * p.height) / p.windtravel).toPrecision(3))
+    wave.textContent = !p.windOn
+      ? 'Turn on Wind to see gusts cross the plant.'
+      : !p.wind || (!p.flexibility && !p.flutter)
+        ? 'Raise wind strength and either flexibility or flutter.'
+        : 'Gusts travel ' + p.height + ' m downwind at ' + speed + ' m/s.'
+  }
   const load = $('windloadInfo')
   load.hidden = !p.windload
   if (p.windload) {
@@ -564,6 +574,7 @@ function setup() {
       'wind',
       'windload',
       'speed',
+      'windtravel',
       'gusts',
       'shear',
       'torsion',
@@ -575,6 +586,12 @@ function setup() {
   )
   for (const id of ['veer', 'n-veer', 'direction', 'n-direction'])
     $(id).setAttribute('aria-describedby', 'veerInfo')
+  $('windtravel').parentElement.insertAdjacentHTML(
+    'afterend',
+    '<p class="note" id="windtravelInfo" hidden></p>',
+  )
+  for (const id of ['windtravel', 'n-windtravel'])
+    $(id).setAttribute('aria-describedby', 'windtravelInfo')
   $('windload').parentElement.insertAdjacentHTML(
     'afterend',
     '<p class="note" id="windloadInfo" hidden></p>',

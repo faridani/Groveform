@@ -178,6 +178,12 @@ Open **Physics**, choose **Breeze**, **Gusts** or **Storm**, and drag the compas
 
 The [Silver Birch example](Examples/wind-load.json) puts the bend into the base mesh, so the wind loop needs no extra morph targets. Run `node tools/cli.mjs generate --input Examples/wind-load.json` to create the loop, SVG and isometric views. Add `--animation static --windon true --out generated/windswept` for a still 3D model. Switching Wind off restores the original shape. Earlier projects start at 0% load.
 
+Use **Wind travel** to send a wave across a stand of plants. The value sets how long a gust takes to travel one plant height horizontally. On this 1.8 m clump of Pampas Grass, **1440 ms** gives a speed of **1.25 m/s**. Watch the plumes on the left bend first, then turn the compass to reverse the wave. **Wind veer** lets the wave change direction higher up.
+
+![Pampas Grass in two synchronized four-second loops, with wind travel at 0 ms on the left and 1440 ms on the right](docs/gallery/pampas-windtravel.gif)
+
+Run `node tools/cli.mjs generate --input Examples/wind-travel.json` for the [Pampas Grass loop](Examples/wind-travel.json). **Wind speed** controls the length of the loop. **Wind travel** changes the timing across the plant and keeps the same number of morph targets. Set it to **0 ms** to restore the original motion.
+
 Raise **Wind shear** to shelter the lower branches. At 100%, leaves halfway up the plant feel half the wind speed, while the top stays fully exposed. Wind also carries fallen leaves a shorter distance as they descend into calmer air. The default of 0% keeps earlier projects unchanged.
 
 **Wind veer** changes direction with height. The green compass arrow shows the wind at the ground and the amber arrow shows it at the canopy. With a ground heading of **0°** and **+90°** of veer, the wind turns from +X to +Z. Wind shear moves more of that turn toward the top. Leaves drift through each layer on their way down. A shake still pushes the trunk along the ground heading.

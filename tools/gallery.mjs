@@ -545,6 +545,15 @@ try {
     )
     number = 0
   }
+  await windComparison('pampas', 'windtravel', 'Wind travel', ' ms', 1440, {
+    seed: 4281,
+    direction: 0,
+    width: 1.26,
+    fullness: 95,
+    flexibility: 175,
+    gusts: 30,
+    flutter: 38,
+  })
   await windComparison('birch', 'windload', 'Steady wind load', '%', 100, {
     seed: 4281,
     direction: 340,

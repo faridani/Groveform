@@ -292,6 +292,7 @@ export class Viewport {
     m.windAxis.value.set(settings.dx, settings.dz, settings.flex, settings.gusts)
     m.windProfile.value.set(settings.shear, settings.inverseHeight, settings.torsion, settings.direction)
     m.windVeer.value = settings.veer
+    m.waveNumber.value = settings.waveNumber
     if (settings.pressure) m.windForces.value.set(settings.pressure)
     else m.windForces.value.fill(0)
     m.windResponse.value.set(
@@ -347,7 +348,11 @@ export class Viewport {
   }
   svg() {
     let svg = this.flat.querySelector('svg')
-    if (this.settings.pressure || (this.settings.glide && this.m.loss.value)) {
+    if (
+      this.settings.pressure ||
+      (this.settings.waveNumber && this.m.breeze.value) ||
+      (this.settings.glide && this.m.loss.value)
+    ) {
       // Fit bent stems and detached layers on a copy so an export
       // never changes the live camera.
       const box = svg.getBBox()

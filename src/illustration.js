@@ -14,7 +14,16 @@ import { drawLantern } from './lantern.js'
 import { drawLemon } from './lemon.js'
 import { drawPearPad, drawPearCrop } from './prickly-pear.js'
 import { leafTint, foliagePalette, showBloom, growthStage, variegation, creamTint } from './condition.js'
-import { flight, kick, releaseTime, windBend, windExposure, windHeading, windTwist } from './physics.js'
+import {
+  flight,
+  kick,
+  releaseTime,
+  windBend,
+  windExposure,
+  windHeading,
+  windPhaseLag,
+  windTwist,
+} from './physics.js'
 import { rng, leafAmount, byID } from './catalog.js'
 
 const q = (n) => Math.round(n * 1000)
@@ -487,28 +496,35 @@ export function illustration(p, rig) {
 export function animateSVG(element, m, s, rig) {
   const { clock, breeze, loss, previousLoss, lifetime, impact, decay } = m
   const a = clock.value
-  const sway =
+  const swayAt = (time) =>
     breeze.value *
     s.flex *
-    (s.sway.gain * Math.sin(a - s.sway.lag) +
-      0.72 * s.gusts * s.gust.gain * Math.sin(2 * a - s.gust.lag))
+    (s.sway.gain * Math.sin(time - s.sway.lag) +
+      0.72 * s.gusts * s.gust.gain * Math.sin(2 * time - s.gust.lag))
+  const sway = swayAt(a)
+  const travelling = breeze.value && s.waveNumber
+  const clockAt = (pt, heading) =>
+    travelling ? a - windPhaseLag(s, pt.x, pt.z ?? 0, Math.cos(heading), Math.sin(heading)) : a
   const crown = element.querySelector('#crown')
   if (!crown) return
   // Keep the original skew for uniform wind. Project the change in
   // heading at each joint before applying the shared skew to the tree.
-  const angle = (dx) => (dx * (sway * 3.15)) / (1 + s.shear) + s.dx * impact.value * 57
+  const angle = (dx, motion = sway) => (dx * (motion * 3.15)) / (1 + s.shear) + s.dx * impact.value * 57
   const push = angle(s.dx)
   const shift = (push * Math.PI) / 180
   function project(pt) {
     const h = Math.max(0, pt.y)
     const wave = s.travel ? h * h * s.dx * kick(s, lifetime.value, h) : 0
     const steady = breeze.value && s.pressure ? windBend(s, pt.y).x : 0
-    const twist = pt.z * windTwist(s, pt.y, breeze.value, a) + wave + steady
-    if (!s.veer) return twist
-    const local = (angle(Math.cos(windHeading(s, pt.y))) * Math.PI) / 180
+    const heading = windHeading(s, pt.y)
+    const time = clockAt(pt, heading)
+    const twist = pt.z * windTwist(s, pt.y, breeze.value, time) + wave + steady
+    if (!s.veer && !travelling) return twist
+    const local = (angle(Math.cos(heading), travelling ? swayAt(time) : sway) * Math.PI) / 180
     return twist + pt.y * (Math.tan(local) - Math.tan(shift))
   }
-  const turn = s.travel || (breeze.value && (s.torsion || s.veer || s.pressure)) ? project : null
+  const turn =
+    s.travel || travelling || (breeze.value && (s.torsion || s.veer || s.pressure)) ? project : null
   if (rig && (turn || rig.twisted)) {
     rig.paths ??= element.querySelector('#stems').children
     let i = 0
@@ -549,11 +565,14 @@ export function animateSVG(element, m, s, rig) {
       )
     } else {
       node.removeAttribute('display')
-      const ripple =
-        breeze.value * windExposure(s, -Number(y) / 1000) * s.flutter * 7 * Math.sin(a * 6 + rank * 81)
-      let offset = ripple * (s.veer ? Math.cos(windHeading(s, -Number(y) / 1000)) : s.dx)
-      let shear = 0
       const joint = turn && rig?.layers[node.dataset.j]
+      const height = -Number(y) / 1000
+      const heading = windHeading(s, height)
+      const time = travelling ? clockAt(joint?.base ?? { x: Number(x) / 1000 }, heading) : a
+      const ripple =
+        breeze.value * windExposure(s, height) * s.flutter * 7 * Math.sin(time * 6 + rank * 81)
+      let offset = ripple * (s.veer ? Math.cos(heading) : s.dx)
+      let shear = 0
       if (joint) {
         const { base, tip } = joint
         const delta = turn(base)

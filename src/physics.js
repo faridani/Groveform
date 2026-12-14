@@ -46,6 +46,9 @@ export function motionSettings(p, meters = p.height, event) {
     // Saturate the small-angle response even for thin, heavily flexing stems.
     torsion: (0.2 * ((p.torsion ?? 0) / 100) * flex) / (0.7 + flex),
     inverseHeight: meters / p.height,
+    // Radians of delay per growth unit. The period is rounded to the
+    // exported frame grid, so a delay in milliseconds survives speed edits.
+    waveNumber: (tau * (p.windtravel ?? 0) * meters) / (1000 * period * p.height),
     flutter: p.flutter / 100,
     period,
     sway: branchResponse(ratio),
@@ -76,6 +79,12 @@ export function windExposure(s, height) {
 // power profile gives level^(1+shear), reaching the full turn at the top.
 export function windHeading(s, height, exposure = windExposure(s, height)) {
   return s.direction + s.veer * clamp(height * s.inverseHeight) * exposure
+}
+
+// Sample a travelling wave on the resting plant. Upwind points lead
+// the center, and the wavefront turns with the local wind at each level.
+export function windPhaseLag(s, x, z, dx = s.dx, dz = s.dz) {
+  return s.waveNumber ? s.waveNumber * (x * dx + z * dz) : 0
 }
 
 // Six-point Gauss–Legendre quadrature on [0, 1]. Sample air speed and
@@ -345,6 +354,8 @@ export function windTwist(s, height, breeze, clock) {
   )
 }
 
+const windHarmonic = (mode) => (mode < 2 ? 1 : mode < 4 ? 2 : 6)
+
 // Coefficients of three pairs of harmonics, also evaluated by the viewport
 // shader. A full cycle is represented by at most six morph targets.
 export function windMode(out, i, s, mode, x, y, z, tip, rank) {
@@ -358,7 +369,11 @@ export function windMode(out, i, s, mode, x, y, z, tip, rank) {
   const cos = mode % 2 === 1
   const response = mode < 2 ? s.sway : mode < 4 ? s.gust : null
   const harmonic = cos ? Math.sin : Math.cos
-  const wave = (phase) => (response ? response.gain * harmonic(phase - response.lag) : harmonic(phase))
+  // Apply the same time shift to all three frequencies. Folding it into
+  // each sine/cosine pair keeps the original loop length and target count.
+  const lag = windHarmonic(mode) * windPhaseLag(s, x, z, dx, dz)
+  const wave = (phase) =>
+    response ? response.gain * harmonic(phase - response.lag - lag) : harmonic(phase - lag)
   let along = 0,
     cross = 0,
     up = 0
@@ -383,6 +398,6 @@ export function windMode(out, i, s, mode, x, y, z, tip, rank) {
   out[i + 2] = dz * along + dx * cross - x * twist
 }
 export function windWeight(s, mode, t) {
-  const phase = ((t * tau) / s.period) * (mode < 2 ? 1 : mode < 4 ? 2 : 6)
+  const phase = ((t * tau) / s.period) * windHarmonic(mode)
   return mode % 2 ? Math.cos(phase) : Math.sin(phase)
 }

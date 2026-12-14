@@ -161,6 +161,15 @@ export const windParameters = {
     '°',
     'Turn the wind from the ground heading to a different heading at the canopy. Positive angles turn from +X toward +Z. Wind shear concentrates the turn near the top.',
   ],
+  windtravel: [
+    0,
+    1500,
+    10,
+    0,
+    'Wind travel',
+    'ms',
+    'Time for a gust to move horizontally by one plant height. Delays sway, twist and flutter farther downwind.',
+  ],
   windload: [
     0,
     100,

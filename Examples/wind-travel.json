@@ -1,0 +1,16 @@
+{
+  "species": "pampas",
+  "seed": 4281,
+  "width": 1.26,
+  "fullness": 95,
+  "animation": "wind",
+  "wind": 100,
+  "direction": 0,
+  "windtravel": 1440,
+  "flexibility": 175,
+  "gusts": 30,
+  "flutter": 38,
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}

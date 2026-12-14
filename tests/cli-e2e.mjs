@@ -34,6 +34,7 @@ try {
       direction: 125,
       shear: 71,
       windload: 84,
+      windtravel: 940,
       shaketravel: 230,
       veer: -83,
       windon: true,
@@ -55,6 +56,7 @@ try {
     assert.equal(manifest.animation, animation)
     assert.equal(manifest.parameters.shear, 71)
     assert.equal(manifest.parameters.windload, 84)
+    assert.equal(manifest.parameters.windtravel, 940)
     assert.equal(manifest.parameters.shaketravel, 230)
     assert.equal(manifest.parameters.veer, -83)
     assert.equal(manifest.parameters.windOn, true)
