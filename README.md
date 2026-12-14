@@ -115,6 +115,12 @@ Choose **Snowcap** and adjust **Snow buildup**. At 0% the cool palette remains w
 
 Try a spruce in Winter or a maple in Autumn. Season still controls which leaves remain. Wind and shedding move the snow with the leaves. Run `node tools/cli.mjs generate --input Examples/snowcap.json` for a [winter spruce](Examples/snowcap.json) with 68% buildup, a wind loop and eight isometric views.
 
+Choose **Layered wood** and adjust **Layer thickness** to cut the trunk and canopy into thinner or thicker sheets. Try **50%** for fine contours or **210%** for broad steps and fewer triangles. **100%** restores the original spacing. The readout shows the sheet count from ground to tip, including any partial top layer, and the thickness of a full sheet at the chosen plant height.
+
+The baobab below uses seed `1398` and crown width **109%**. At the same height, its GLB uses **96,788 triangles** at 50% thickness, **51,722** at 100% and **27,920** at 210%.
+
+![The same baobab carved with layer thickness at 50%, 100% and 210%](docs/gallery/baobab-layers.png)
+
 Mesh exports preserve shape and vertex color. The final look also depends on the target engine's lighting and shaders. Cartoon edge shading, porcelain highlights and the backlit effect in Stained glass are viewport effects. Use a PNG or sprite sheet to preserve the rendered appearance.
 
 ## Animate the plant

@@ -107,6 +107,17 @@ try {
   assert(winter.mesh.snow.peakMeters > 0)
   assert.equal(winter.mesh.voxel, undefined)
   assert.equal(meta.mesh.snow, undefined)
+  assert.equal(winter.mesh.veneer, undefined)
+  const layers = JSON.parse(await readFile('Examples/layered-wood.json', 'utf8'))
+  const maple = generate(layers).models[0]
+  const wood = JSON.parse(await readFile(maple.manifest, 'utf8'))
+  assert.equal(wood.parameters.layerthickness, layers.layerthickness)
+  assert.deepEqual(wood.mesh.veneer, maple.mesh.veneer)
+  const { layers: sheets, thicknessMeters } = wood.mesh.veneer
+  assert.equal(sheets, Math.ceil(wood.parameters.height / thicknessMeters))
+  assert.equal(wood.mesh.animationCount, 1)
+  assert.equal(wood.mesh.warnings, 0)
+  folders.push(maple.folder)
   const orchard = JSON.parse(await readFile('Examples/orchard.json', 'utf8'))
   const orchardModel = generate(orchard).models[0]
   const svg = await readFile(join(orchardModel.folder, orchardModel.files.vector), 'utf8')

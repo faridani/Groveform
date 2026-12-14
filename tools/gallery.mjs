@@ -230,6 +230,20 @@ try {
   }
   comparison('fir-snow', 606)
 
+  for (const layerthickness of [50, 100, 210]) {
+    const title = 'Layer thickness ' + layerthickness + '%'
+    await plant({
+      id: 'baobab',
+      style: 'Layered wood',
+      options: { layerthickness, seed: 1398, width: 1.09 },
+      zoom: 0.98,
+      labels: [title],
+      active: title,
+    })
+    await capture()
+  }
+  comparison('baobab-layers', 606)
+
   for (const updraft of [0, 0.75, 1.5]) {
     const title = 'Updraft ' + updraft + ' m/s'
     await plant({

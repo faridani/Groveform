@@ -108,7 +108,7 @@ export function finishSurface(geometry, p, leaves) {
   if (style === 'Stained glass') return stainedGlass(geometry, p, leaves)
   if (style === 'Voxel') return voxelSurface(geometry, p)
   if (style === 'Snowcap') return snowSurface(geometry, p.snow)
-  if (style === 'Layered wood') return layeredWood(geometry, p.seed)
+  if (style === 'Layered wood') return layeredWood(geometry, p.seed, p.layerthickness)
   if (!['Cartoon', 'Clay', 'Cubism', 'Porcelain'].includes(style)) return geometry
   const cubist = style === 'Cubism'
   if (cubist) {

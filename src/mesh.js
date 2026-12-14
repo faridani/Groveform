@@ -6,6 +6,7 @@ import { leafTint, variegation, creamTint } from './condition.js'
 import { isSolid } from './parameters.js'
 import { finishSurface } from './styling.js'
 import { voxelResolution } from './voxel.js'
+import { layersPerUnit } from './laminate.js'
 import { spatheRims, lotusPads } from './herbs.js'
 import { floweringHeart, heartMesh } from './hearts.js'
 import { brushMesh } from './bottlebrush.js'
@@ -402,6 +403,11 @@ export function createPlant(p, uniforms, { detailed = false, model } = {}) {
     // Measure the unshaken plant in the same fitted units as the game mesh.
     const lift = group.getObjectByName('Foliage')?.geometry.userData.peakLift ?? 0
     group.userData.snow = { peakMeters: (lift * p.height) / group.userData.heightUnit }
+  }
+  if (p.style === 'Layered wood') {
+    // Count a partial sheet at the top. Keep its full pitch for the readout.
+    const span = group.userData.heightUnit * layersPerUnit(p.layerthickness)
+    group.userData.veneer = { layers: Math.ceil(span), thicknessMeters: p.height / span }
   }
   if (p.style === 'Voxel') {
     // The exporter fits the rest mesh to the requested height, including

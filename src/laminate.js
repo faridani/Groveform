@@ -1,14 +1,23 @@
 import { BufferGeometry, Color, Float32BufferAttribute } from 'three'
+import { extraDefaults, extraLimits } from './parameters.js'
 
 // Cut each triangle along the same stack of horizontal planes. Compress
 // the broad face of a sheet and stretch the cut edge to form a step.
 // The small positive slope keeps even thin, vertical leaves continuous.
-const rows = 30
+// The original style cuts 30 sheets per model unit at 100% thickness.
+// Use a continuous spacing so even small changes move the cut planes.
+export function layersPerUnit(thickness = extraDefaults.layerthickness) {
+  const [min, max] = extraLimits.layerthickness
+  if (!Number.isInteger(thickness) || thickness < min || thickness > max)
+    throw new RangeError('Invalid layer thickness')
+  return 3000 / thickness
+}
+
 const planes = [0, 0.64, 0.94, 1]
 const profile = [0, 0.18, 0.89, 1]
 const section = (f) => (f < planes[1] ? 0 : f < planes[2] ? 1 : 2)
 
-function relief(y) {
+function relief(y, rows) {
   const row = Math.floor(y)
   const t = y - row
   const k = section(t)
@@ -21,7 +30,8 @@ const cedar = new Color('#bd7134')
 const walnut = new Color('#52301e')
 const glue = new Color('#462414')
 
-export function layeredWood(source, seed) {
+export function layeredWood(source, seed, thickness) {
+  const rows = layersPerUnit(thickness)
   const { position, color, uv, fall } = source.attributes
   const positions = [],
     colors = [],
@@ -52,9 +62,9 @@ export function layeredWood(source, seed) {
     const mix = (x, y) => x + (y - x) * t
     const x = mix(position.getX(a), position.getX(b))
     const z = mix(position.getZ(a), position.getZ(b))
-    positions.push(x, relief(level), z)
+    positions.push(x, relief(level, rows), z)
     uvs.push(mix(uv.getX(a), uv.getX(b)), mix(uv.getY(a), uv.getY(b)))
-    if (fall) anchors.push(fall.getX(a), relief(fall.getY(a) * rows), fall.getZ(a), fall.getW(a))
+    if (fall) anchors.push(fall.getX(a), relief(fall.getY(a) * rows, rows), fall.getZ(a), fall.getW(a))
 
     pigment.setRGB(
       mix(color.getX(a), color.getX(b)),

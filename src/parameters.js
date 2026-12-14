@@ -223,6 +223,15 @@ export const groundParameters = {
 }
 export const dynamics = { ...windParameters, ...fallParameters, ...groundParameters }
 const styleParameters = {
+  layerthickness: [
+    50,
+    250,
+    1,
+    100,
+    'Layer thickness',
+    '%',
+    'Layered wood only. Thin sheets follow fine details. Thicker sheets make wider steps with fewer triangles.',
+  ],
   snow: [
     0,
     100,

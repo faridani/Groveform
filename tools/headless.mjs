@@ -83,13 +83,18 @@ export async function openRenderer() {
         // Read the scale embedded in the exported model. The last sprite
         // preview can use a different style from the requested 3D asset.
         const measurements = {}
-        if (plant.style === 'Voxel' || plant.style === 'Snowcap') {
+        if (['Voxel', 'Snowcap', 'Layered wood'].includes(plant.style)) {
           const gltf = JSON.parse(data.toString('utf8', 20, 20 + data.readUInt32LE(12)))
           const extras = gltf.nodes.find((node) => node.extras?.groveform)?.extras
           if (plant.style === 'Voxel') {
             const voxel = extras?.voxel
             if (!voxel?.rows || !(voxel.edgeMeters > 0)) throw Error('Missing voxel dimensions')
             measurements.voxel = voxel
+          } else if (plant.style === 'Layered wood') {
+            const veneer = extras?.veneer
+            if (!veneer?.layers || !(veneer.thicknessMeters > 0))
+              throw Error('Missing wood layer dimensions')
+            measurements.veneer = veneer
           } else {
             const snow = extras?.snow
             if (!Number.isFinite(snow?.peakMeters) || snow.peakMeters < 0)

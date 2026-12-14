@@ -2,6 +2,7 @@
   "species": "maple",
   "seed": 4281,
   "style": "layered-wood",
+  "layerthickness": 160,
   "animation": "wind",
   "wind": 53,
   "veer": 80,

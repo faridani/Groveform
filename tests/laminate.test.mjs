@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { PlaneGeometry, Float32BufferAttribute, Box3 } from 'three'
 import { defaults, clean } from '../src/catalog.js'
 import { createPlant, disposePlant } from '../src/mesh.js'
-import { layeredWood } from '../src/laminate.js'
+import { layeredWood, layersPerUnit } from '../src/laminate.js'
 import { exportScene, motionTracks } from '../src/export.js'
 import { plan, parseFlags, schema } from '../tools/job.mjs'
 
@@ -17,6 +17,64 @@ test('Layered wood is available in 3D, isometric projects and agent jobs', () =>
   assert.deepEqual(restored.plant, job.plant)
   assert.equal(restored.sprites, 'isometric')
   assert.throws(() => plan({ ...flags, detail: 'high' }), /natural style/)
+})
+
+test('wood thickness defaults to the original spacing and round-trips through projects and flags', () => {
+  const old = { ...defaults('maple'), style: 'Layered wood', mode: '2.5D' }
+  delete old.layerthickness
+  assert.equal(clean(old).layerthickness, 100)
+  assert.equal(layersPerUnit(old.layerthickness), 30)
+  assert.equal(layersPerUnit(50), 60)
+  assert.equal(layersPerUnit(250), 12)
+  assert.throws(() => layersPerUnit(0), RangeError)
+  assert.equal(schema.properties.layerthickness.default, 100)
+  const project = { version: 1, plant: old }
+  assert.equal(plan(project).plant.layerthickness, 100)
+  for (const value of [50, 137, 250]) {
+    const job = plan(project, parseFlags(['--layerthickness', String(value)]))
+    assert.equal(job.plant.layerthickness, value)
+    assert.equal(job.sprites, 'isometric')
+    assert.equal(clean({ ...job.plant, style: 'Clay' }).layerthickness, value)
+    assert.deepEqual(plan({ version: 1, plant: job.plant }).plant, job.plant)
+  }
+  for (const layerthickness of [49, 251, 70.5])
+    assert.throws(
+      () => plan({ species: 'maple', style: 'layered-wood', layerthickness }),
+      /layerthickness/,
+    )
+})
+
+test('the fitted cut spacing matches the model at different thicknesses and preserves plant height', () => {
+  const p = { ...defaults('maple'), style: 'Layered wood', branches: 5, height: 6.5 }
+  let previous
+  for (const layerthickness of [50, 100, 137, 250]) {
+    const { group } = exportScene({ ...p, layerthickness }, false, 'static')
+    try {
+      const { layers, thicknessMeters } = group.userData.veneer
+      const triangles = group.userData.triangles
+      assert(Math.abs(new Box3().setFromObject(group).max.y - p.height) < 1e-5)
+      assert.equal(group.userData.groveform.layerthickness, layerthickness)
+      assert.equal(layers, Math.ceil(p.height / thicknessMeters))
+      if (previous) {
+        assert(layers < previous.layers && thicknessMeters > previous.thicknessMeters)
+        assert(triangles < previous.triangles)
+      }
+      previous = { layers, thicknessMeters, triangles }
+      // Read actual cut heights on both meshes. A single shared grid must run
+      // through the trunk and the crown even with a fractional number of layers.
+      for (const mesh of group.children) {
+        const pos = mesh.geometry.attributes.position
+        const rows = new Set()
+        for (let i = 0; i < pos.count; i++) {
+          const row = pos.getY(i) / thicknessMeters
+          if (row > 0 && Math.abs(row - Math.round(row)) < 1e-5) rows.add(Math.round(row))
+        }
+        assert(rows.size >= 3, mesh.name + ' is missing the expected sheet boundaries')
+      }
+    } finally {
+      disposePlant(group)
+    }
+  }
 })
 
 test('slicing a continuous sheet preserves coverage, winding and UVs across all the ledges', () => {
@@ -60,6 +118,7 @@ test('cut edges keep their sharp colors and stay joined through wind, shaking an
     ...defaults('poppy'),
     branches: 3,
     style: 'Layered wood',
+    layerthickness: 173,
     windOn: true,
     veer: 82,
     litter: true,
