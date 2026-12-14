@@ -13,6 +13,7 @@ export const modelStyles = [
   'Clay',
   'Porcelain',
   'Stained glass',
+  'Wirework',
 ]
 export const vectorStyles = [
   'Illustration',
@@ -252,6 +253,15 @@ export const groundParameters = {
 }
 export const dynamics = { ...windParameters, ...fallParameters, ...groundParameters }
 const styleParameters = {
+  wirewidth: [
+    50,
+    200,
+    1,
+    100,
+    'Wire thickness',
+    '%',
+    'Wirework only. Change the diameter of every strand without shifting its path. Wider wires fill more of the openings.',
+  ],
   layerthickness: [
     50,
     250,

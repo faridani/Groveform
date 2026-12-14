@@ -7,6 +7,7 @@ import { isSolid } from './parameters.js'
 import { finishSurface } from './styling.js'
 import { voxelResolution } from './voxel.js'
 import { layersPerUnit } from './laminate.js'
+import { Wirework } from './wirework.js'
 import { spatheRims, lotusPads } from './herbs.js'
 import { floweringHeart, heartMesh } from './hearts.js'
 import { brushMesh } from './bottlebrush.js'
@@ -45,7 +46,7 @@ class Buffer {
   }
 }
 
-function woodMesh(p, limbs, poly, detailed) {
+function woodMesh(p, limbs, poly, detailed, wire) {
   const buf = new Buffer(),
     sp = byID(p.id)
   const col = new T.Color(p.bark)
@@ -77,7 +78,8 @@ function woodMesh(p, limbs, poly, detailed) {
                 : radius > 0.007
                   ? 10
                   : 6
-    const step = p.style === 'Cubism' && line.length >= 10 ? 3 : poly && line.length > 8 ? 2 : 1
+    const step = p.style === 'Cubism' && line.length >= 10 ? 3 : poly && !wire && line.length > 8 ? 2 : 1
+    const rings = wire ? [] : null
     let normal = v(0, 0, 1),
       travel = 0,
       prev
@@ -101,13 +103,17 @@ function woodMesh(p, limbs, poly, detailed) {
         flare *
         (end +
           (radius - end) * (palm ? 1 - 0.25 * t + 0.092 * (i % 2) : Math.pow(1 - t, stem ? 0.84 : 1.16)))
+      const swell = sp.form?.barrel && stem ? 1 + 0.58 * Math.sin(Math.PI * t) : 1
+      if (wire) {
+        rings.push({ pos, normal, axis, radius: rad * swell, travel })
+        continue
+      }
       const start = buf.n
       for (let j = 0; j <= sides; j++) {
         const u = j / sides,
           a = u * 2 * Math.PI
         const furrow =
           0.065 * Math.sin(5 * a + t * 6) + 0.052 * Math.sin(8 * a - t * 3) + 0.027 * Math.cos(3 * a)
-        const swell = sp.form?.barrel && stem ? 1 + 0.58 * Math.sin(Math.PI * t) : 1
         const rr = rad * swell * (1 + (stem || root ? furrow * (1 + Math.exp(-t * 12)) : 0))
         const point = pos
           .clone()
@@ -129,7 +135,8 @@ function woodMesh(p, limbs, poly, detailed) {
       }
       prev = start
     }
-    for (let j = 2; j < sides; j++) buf.face(prev, prev + j - 1, prev + j)
+    if (wire) wire.branch(buf, rings, role)
+    else for (let j = 2; j < sides; j++) buf.face(prev, prev + j - 1, prev + j)
   }
   return buf.build()
 }
@@ -207,7 +214,7 @@ function lotusMesh(buf, p, pad, rings, colorAt) {
   }
 }
 
-function foliageMesh(p, model, poly, detailed) {
+function foliageMesh(p, model, poly, detailed, wire) {
   const buf = new Buffer(),
     colorAt = foliagePalette(p, model)
   const random = rng(p.seed + 364),
@@ -225,6 +232,10 @@ function foliageMesh(p, model, poly, detailed) {
       const clr = leafTint(colorAt(c).multiplyScalar(shade * random(0.68, 1.22)), p, rank)
       const swirl = random(0, 6.28)
       const marking = variegation(p, rank)
+      if (wire) {
+        wire.crown(buf, c, rad, clr, rank, swirl, marking)
+        continue
+      }
       for (let j = 0; j < crown.count; j += 3) {
         const base = buf.n
         for (let k = 0; k < 3; k++) {
@@ -259,12 +270,24 @@ function foliageMesh(p, model, poly, detailed) {
     p.id === 'palm' ||
     ['palmFan', 'branchFan', 'lemon'].includes(sp.kind)
   if (sp.kind === 'opuntia') {
-    pearMesh(buf, p, model, poly, detailed, colorAt)
+    if (wire) {
+      for (const pad of model.blades) {
+        const pigment = leafTint(colorAt(pad.base, pad.tip).multiplyScalar(pad.shade), p, pad.rank)
+        wire.blade(buf, pad, pigment, variegation(p, pad.rank))
+      }
+    }
+    pearMesh(buf, p, wire ? { ...model, blades: [] } : model, poly, detailed, colorAt)
     return buf.n ? buf.build() : null
   }
   const rims = sp.form?.spathe ? spatheRims(model.blades) : null
   const pads = sp.kind === 'lotus' ? lotusPads(model.blades) : null
-  if (pads) for (const pad of pads.values()) lotusMesh(buf, p, pad, detailed ? 9 : poly ? 3 : 5, colorAt)
+  if (pads)
+    for (const pad of pads.values()) {
+      if (wire) {
+        const { base, rank, shade } = pad[0]
+        wire.pad(buf, pad, leafTint(colorAt(base).multiplyScalar(shade), p, rank), variegation(p, rank))
+      } else lotusMesh(buf, p, pad, detailed ? 9 : poly ? 3 : 5, colorAt)
+    }
   const hearts = floweringHeart(sp, p)
   for (const ornament of model.ornaments || []) {
     if (ornament.lemon) {
@@ -306,7 +329,8 @@ function foliageMesh(p, model, poly, detailed) {
     }
   }
   if (!poly || !model.sprays.length || shrub || sp.botanical)
-    for (const { base, tip, side, bow, shade, part, rank } of model.blades) {
+    for (const blade of model.blades) {
+      const { base, tip, side, bow, shade, part, rank } = blade
       if (((poly && shrub) || pads) && part === 'leaf') continue
       if (rims && part !== 'leaf') continue
       let clr = part.startsWith('#')
@@ -339,6 +363,11 @@ function foliageMesh(p, model, poly, detailed) {
       const marking = part === 'leaf' ? variegation(p, rank) : 0
       const fold = plant || detailed
       const len = side.length()
+      // Preserve solid enamel details on pollen, fruit and tiny florets.
+      if (wire && (part === 'leaf' || (part !== 'pollen' && len >= 0.016))) {
+        wire.blade(buf, blade, clr, marking)
+        continue
+      }
       // Separate the cream margin from the green interior on wide blades.
       // Tiny foliage cards can use the existing corners for a soft gradient.
       const banded = marking > 0 && plant && len >= 0.018
@@ -394,13 +423,14 @@ function foliageMesh(p, model, poly, detailed) {
 
 export function createPlant(p, uniforms, { detailed = false, model } = {}) {
   const poly = isSolid(p.style)
+  const wire = p.style === 'Wirework' ? new Wirework(p) : null
   model ??= grow(p, poly && p.id !== 'shrub' ? 0 : detailed ? 2 : 1)
   const group = new T.Group()
   group.name = byID(p.id).name.replaceAll(' ', '_')
   for (const leaves of [false, true]) {
     const geometry = leaves
-      ? foliageMesh(p, model, poly, detailed)
-      : woodMesh(p, model.limbs, poly, detailed)
+      ? foliageMesh(p, model, poly, detailed, wire)
+      : woodMesh(p, model.limbs, poly, detailed, wire)
     if (!geometry) continue
     const mesh = new T.Mesh(finishSurface(geometry, p, leaves), plantMaterial(p, leaves, poly))
     mesh.name = leaves ? 'Foliage' : 'Wood'
@@ -411,6 +441,11 @@ export function createPlant(p, uniforms, { detailed = false, model } = {}) {
   // Measure the actual mesh including tips so the exported height is in metres.
   const box = new T.Box3().setFromObject(group)
   group.userData.heightUnit = box.max.y || 1
+  if (wire)
+    group.userData.wire = {
+      strands: wire.strands,
+      lengthMeters: (wire.length * p.height) / group.userData.heightUnit,
+    }
   if (p.style === 'Snowcap') {
     // Measure the unshaken plant in the same fitted units as the game mesh.
     const lift = group.getObjectByName('Foliage')?.geometry.userData.peakLift ?? 0

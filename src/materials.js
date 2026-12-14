@@ -199,7 +199,7 @@ export function plantMaterial(p, leaves, poly = false) {
             : leaves
               ? 0.72
               : 1,
-    metalness: 0,
+    metalness: p.style === 'Wirework' ? 0.56 : 0,
     map: poly
       ? null
       : leaves
@@ -214,6 +214,7 @@ export function plantMaterial(p, leaves, poly = false) {
     normalScale: new T.Vector2().setScalar(leaves ? 0.5 : surface === 'pale' ? 0.19 : 0.83),
     alphaTest: leaves && !poly ? 0.36 : 0,
   })
+  if (p.style === 'Wirework') material.roughness = 0.28
   material.name = leaves ? 'Foliage' : 'Bark'
   return material
 }

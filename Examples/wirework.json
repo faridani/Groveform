@@ -1,0 +1,12 @@
+{
+  "species": "lotus",
+  "seed": 4281,
+  "season": "summer",
+  "style": "wirework",
+  "wirewidth": 110,
+  "animation": "wind",
+  "wind": 38,
+  "torsion": 42,
+  "sprites": "isometric",
+  "target": "both"
+}

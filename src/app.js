@@ -224,6 +224,7 @@ function setLibrary() {
             blocksize: p.blocksize,
             snow: p.snow,
             layerthickness: p.layerthickness,
+            wirewidth: p.wirewidth,
             mode: p.mode,
             health: p.health,
             ...weatherOf(p),
@@ -408,6 +409,7 @@ function fieldValues() {
   $('voxelSettings').hidden = p.style !== 'Voxel'
   $('snowSettings').hidden = p.style !== 'Snowcap'
   $('veneerSettings').hidden = p.style !== 'Layered wood'
+  $('wireSettings').hidden = p.style !== 'Wirework'
   syncPhysics()
 }
 function listenFields() {
@@ -529,6 +531,8 @@ function setup() {
   writeFields(['layerthickness'], 'veneerFields')
   for (const id of ['layerthickness', 'n-layerthickness'])
     $(id).setAttribute('aria-describedby', 'veneerInfo')
+  writeFields(['wirewidth'], 'wireFields')
+  for (const id of ['wirewidth', 'n-wirewidth']) $(id).setAttribute('aria-describedby', 'wireInfo')
   writeFields(['bloom', 'bloomsize'], 'blooms')
   writeFields(['fullness', 'size', 'droop', 'variation', 'variegation', 'gradient'], 'foliage')
   writeFields(['direction'], 'heading')
@@ -804,7 +808,11 @@ async function start() {
   setup()
   view = new Viewport(
     $('viewport'),
-    (triangles, shapes, { voxel, snow, veneer } = {}) => {
+    (triangles, shapes, { voxel, snow, veneer, wire } = {}) => {
+      if (wire) {
+        const length = Number(wire.lengthMeters.toPrecision(4))
+        $('wireInfo').textContent = wire.strands + ' strands · ' + length + ' m of wire'
+      }
       if (veneer) {
         const cm = Number((100 * veneer.thicknessMeters).toPrecision(3))
         $('veneerInfo').textContent = veneer.layers + ' layers · ' + cm + ' cm per sheet'

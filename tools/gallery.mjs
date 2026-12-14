@@ -112,6 +112,7 @@ try {
     'Clay',
     'Porcelain',
     'Stained glass',
+    'Wirework',
     'Low poly',
     'Pixel art',
     'Ink',
@@ -136,6 +137,42 @@ try {
     await capture(14)
   }
   await finish('maple-styles')
+
+  // Follow the open wire loops through a camera arc and a full wind cycle.
+  for (const [id, name, wirewidth, zoom, tilt] of [
+    ['apple', 'Apple tree', 70, 0.92, 0.15],
+    ['lotus', 'Sacred lotus', 110, 1.03, 0.41],
+    ['monstera', 'Monstera', 160, 0.96, 0.18],
+  ]) {
+    const title = name + ' · ' + wirewidth + '%'
+    await plant({
+      id,
+      style: 'Wirework',
+      options: { seed: 4281, wirewidth, windOn: true, wind: 38, torsion: 42 },
+      zoom,
+      labels: [title],
+      active: title,
+    })
+    for (let i = 0; i < 50; i++) {
+      const phase = (i * 2 * Math.PI) / 50
+      await advance([0.38 + 0.95 * Math.sin(phase), tilt + 0.18 * (1 - Math.cos(phase))])
+      await capture()
+    }
+  }
+  encode(
+    'wirework',
+    [0, 50, 100].flatMap((start) => [
+      '-framerate',
+      '25/2',
+      '-start_number',
+      String(start),
+      '-i',
+      join(frames, '%d.png'),
+    ]),
+    '[0:v][1:v][2:v]hstack=inputs=3,trim=end_frame=50,fps=10,crop=1404:568:0:0,scale=702:284:flags=lanczos,' +
+      palette.replace('max_colors=192', 'max_colors=128'),
+  )
+  number = 0
 
   // Compare silhouettes at the same scale, with a fixed seed.
   for (const taper of [-80, 0, 80]) {

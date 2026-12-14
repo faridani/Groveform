@@ -162,6 +162,12 @@ export function finishSurface(geometry, p, leaves) {
 }
 
 export function surfaceLamps(style, leaf) {
+  if (style === 'Wirework')
+    return `
+    float shine = pow(max(0.,dot(normal, normalize(vec3(.36,.54,.77)))),24.);
+    vec3 brushed = diffuseColor.rgb*(.3+.33*max(0.,normal.z));
+    outgoingLight=outgoingLight*.82+brushed+vec3(.43,.35,.21)*shine;
+  `
   if (style === 'Snowcap' && leaf)
     return `
     float snow = smoothstep(.16,.55,diffuseColor.b);
