@@ -6,6 +6,7 @@ import { embroidery, seam, sewnCanopy } from './embroidery.js'
 import { spatheRims, lotusPads } from './herbs.js'
 import { floweringHeart, drawHeart } from './hearts.js'
 import { drawBrush } from './bottlebrush.js'
+import { drawLemon } from './lemon.js'
 import { leafTint, showBloom, growthStage, variegation, creamTint } from './condition.js'
 import { flight, windExposure, windTwist } from './physics.js'
 import { rng, leafAmount, byID } from './catalog.js'
@@ -186,6 +187,9 @@ export function illustration(p, rig) {
     }
   }
   const rims = sp.form?.spathe ? spatheRims(blades) : null
+  // Paint the citrus blossoms above the dense leaves, just below their pollen.
+  if (sp.kind === 'lemon' && p.season === 'Spring')
+    blades.sort((a, b) => Number(b.part === 'leaf') - Number(a.part === 'leaf'))
   for (const { base, tip, side, bow, shade, rank, part } of blades) {
     if (rims && part !== 'leaf') continue
     if (pads && part === 'leaf') continue
@@ -267,6 +271,13 @@ export function illustration(p, rig) {
     const { center, radii, tint: hex, rank, shade } = ornament
     const x = q(center.x),
       y = -q(center.y)
+    if (ornament.lemon) {
+      const art = drawLemon(ornament, foliageColor(hex, shade, rank))
+      const group = layer(rank, x, y, art, center)
+      if (center.z < -0.04) back += group
+      else front += group
+      continue
+    }
     if (sp.kind === 'bottlebrush') {
       front += layer(rank, x, y, drawBrush(ornament, foliageColor(hex, shade, rank)), center)
       continue

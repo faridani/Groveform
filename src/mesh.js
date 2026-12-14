@@ -9,6 +9,7 @@ import { voxelResolution } from './voxel.js'
 import { spatheRims, lotusPads } from './herbs.js'
 import { floweringHeart, heartMesh } from './hearts.js'
 import { brushMesh } from './bottlebrush.js'
+import { lemonMesh } from './lemon.js'
 
 class Buffer {
   pos = []
@@ -253,12 +254,16 @@ function foliageMesh(p, model, poly, detailed) {
   const plant =
     (sp.group === 'Plants' && sp.kind !== 'crown') ||
     p.id === 'palm' ||
-    ['palmFan', 'branchFan'].includes(sp.kind)
+    ['palmFan', 'branchFan', 'lemon'].includes(sp.kind)
   const rims = sp.form?.spathe ? spatheRims(model.blades) : null
   const pads = sp.kind === 'lotus' ? lotusPads(model.blades) : null
   if (pads) for (const pad of pads.values()) lotusMesh(buf, p, pad, detailed ? 9 : poly ? 3 : 5)
   const hearts = floweringHeart(sp, p)
   for (const ornament of model.ornaments || []) {
+    if (ornament.lemon) {
+      lemonMesh(buf, p, ornament, poly, detailed)
+      continue
+    }
     if (sp.kind === 'bottlebrush') {
       brushMesh(buf, p, ornament, poly, detailed)
       continue

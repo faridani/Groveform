@@ -1,0 +1,13 @@
+{
+  "species": "lemon",
+  "seed": 4281,
+  "season": "summer",
+  "animation": "shake",
+  "shed": 52,
+  "drag": 58,
+  "bounce": 46,
+  "litter": true,
+  "vector": "watercolor",
+  "sprites": "isometric",
+  "target": "both"
+}

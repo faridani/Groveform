@@ -868,4 +868,23 @@ export const collection = [
     true,
     { petal: '#f31c33', pod: '#a75f32', unit: 'Canes', flower: 'brush', surface: 'bark' },
   ),
+  tree(
+    'lemon',
+    'Lemon Tree',
+    'Citrus × limon',
+    'lemon',
+    2.45,
+    1.09,
+    12,
+    0.029,
+    0.083,
+    '88bd47 427d31 537f26 2d693c',
+    '805936',
+    true,
+    {
+      petal: '#fffbec',
+      fruit: 'lemon',
+      rind: { Summer: '#ffdf18', Autumn: '#ffbf12', Winter: '#ffab28' },
+    },
+  ),
 ]
