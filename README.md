@@ -1,6 +1,6 @@
 # Groveform
 
-Groveform is a procedural plant editor with [53 tree and plant presets](Examples/Plant%20library.png). Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [54 tree and plant presets](Examples/Plant%20library.png). Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -69,6 +69,8 @@ Under **Foliage**, increase **Variegation** to add cream leaf margins and pale p
 **Japanese Wisteria** (`wisteria`) grows as a trained tree with winding stems. Choose Spring for long hanging violet flower clusters, Summer for a lighter bloom or Autumn for gold foliage. **Flower size** scales each hanging cluster from its branch. **Flower density** thins whole clusters. Run `node tools/cli.mjs generate --input Examples/wisteria.json` to export the [spring example](Examples/wisteria.json) with a wind loop, SVG and sprite sheet.
 
 **Sacred Lotus** (`lotus`) has cupped leaves with radial veins, upright spring buds, layered pink summer flowers and autumn seed heads. **Flower stems** controls the size of the clump. **Variegation** adds pale rims to the leaves. Run `node tools/cli.mjs generate --input Examples/lotus.json` for a [summer lotus](Examples/lotus.json) with wind, a watercolor SVG and eight isometric views.
+
+**Red Mangrove** (`mangrove`) stands on branching stilt roots. The seasonal presets show cream flowers in Spring, hanging green seedlings (propagules) in Summer and bronze propagules in Autumn. Winter keeps a green canopy. Use **Crown taper** to shape the branches while the root tips stay planted. Run `node tools/cli.mjs generate --input Examples/mangrove.json` for the [autumn model](Examples/mangrove.json) with a wind loop and an isometric sprite sheet.
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 

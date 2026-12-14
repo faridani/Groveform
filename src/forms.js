@@ -42,6 +42,8 @@ export function growForm(ctx) {
       return conifer(kit)
     case 'palmFan':
       return palm(kit)
+    case 'mangrove':
+      return mangrove(kit)
     case 'wisteria':
       return wisteria(kit)
     case 'branchFan':
@@ -279,6 +281,107 @@ function wisteria({
       crown(center, volume, rand(0.057, 0.081), volume * 0.88, side, rand(0.79, 1.24), anchor)
       raceme(anchor, side, false)
       raceme(path[6], side + phi, true)
+    }
+  }
+}
+
+// The trunk starts above the soil. Primary props radiate from it and
+// the low boughs, with slimmer forks branching off on the way down.
+function mangrove({
+  p,
+  form,
+  w,
+  kink,
+  trunk,
+  limb,
+  fork,
+  crown,
+  mix,
+  radial,
+  v,
+  offset,
+  phi,
+  rand,
+  decoration: d,
+  cluster,
+  leaf,
+  rosette,
+  bud,
+}) {
+  const axis = Array.from({ length: 41 }, (_, i) => {
+    const t = i / 40
+    return radial(offset + 7 * t, 0.043 * kink * Math.sin(Math.PI * t), 0.207 + 0.614 * t)
+  })
+  limb(axis, trunk, trunk * 0.11, 'trunk')
+
+  function prop(start, angle, reach, radius, split) {
+    const foot = start.clone().add(radial(angle, reach, -start.y))
+    const knee = mix(start, foot, 0.79)
+    knee.y = start.y * 0.64
+    knee.add(radial(angle + Math.PI / 2, rand(-0.032, 0.032) * kink))
+    const base = mix(knee, foot, 0.7).add(radial(angle, 0.023 * kink))
+    const path = limb(
+      [start, mix(start, knee, 0.48).add(v(0, start.y * 0.066)), knee, base, foot],
+      radius,
+      radius * 0.31,
+      'root',
+      18,
+    )
+    // Keep the joint shared and the foot exactly at soil level after resampling.
+    path[0] = start
+    path[path.length - 1] = foot
+    if (split) prop(path[8], angle + rand(0.7, 1.29), reach * 0.63, radius * 0.51, false)
+  }
+  const count = 5 + Math.ceil(p.branches * 0.36)
+  for (let i = 0; i < count; i++) {
+    const origin = axis[i < 3 ? 0 : Math.floor(rand(2, 14))]
+    prop(origin, offset + i * phi, w * rand(0.129, 0.289), trunk * rand(0.38, 0.67), i % 2 === 0)
+  }
+
+  function floweringShoot(at, a) {
+    if (p.season === 'Winter') return
+    const group = cluster()
+    const size = Math.sqrt(p.size / 100)
+    if (p.season === 'Spring') {
+      rosette(at, 0.035 * size, form.petal, 4, 0.016, group)
+      bud(at, 0.011 * size, 0.011 * size, '#f9bd34', group)
+      return
+    }
+    // Crossed faces keep each slender hanging propagule visible from
+    // every side. The cap and both faces share the same shedding rank.
+    const ripe = p.season === 'Autumn'
+    const length = d(0.091, 0.155) * size * (ripe ? 1.27 : 1)
+    const tint = ripe ? form.ripe : form.young
+    for (const turn of [0, Math.PI / 2])
+      leaf(at, a + turn, 0, -length, 0.008 * size, 0, d(0.84, 1.11), tint, group)
+    bud(at, 0.011 * size, 0.017 * size, '#995536', group)
+  }
+
+  for (let i = 0; i < p.branches; i++) {
+    const t = i / (p.branches - 1)
+    const a = offset + i * phi + rand(-0.16, 0.16)
+    const start = axis[10 + Math.floor(26 * t)]
+    const span = w * 0.354 * (1 - t) ** 0.55 * rand(0.89, 1.08)
+    const top = radial(a, span, 0.598 + 0.293 * t + rand(-0.043, 0.041) * (1 - t))
+    const elbow = mix(start, top, 0.62).add(radial(a + 1.57, rand(-0.046, 0.046) * kink, 0.022))
+    const r = trunk * (0.52 - 0.29 * t)
+    const branch = fork(start, elbow, r, 0.48 * r, 0.017, 6, 0.059)
+    if (t < 0.48 && i % 2 === 0) prop(branch[8], a - 0.25, w * rand(0.134, 0.24), 0.65 * r, true)
+    for (let j = 0; j < 4; j++) {
+      const dir = a + phi * j
+      const center = top.clone().add(radial(dir, j ? w * rand(0.048, 0.101) : 0, rand(-0.048, 0.044)))
+      const ry = rand(0.074, 0.118)
+      center.y = Math.min(0.995 - ry, center.y)
+      const rx = w * rand(0.095, 0.129)
+      const anchor = center.clone().add(radial(dir, 0.28 * rx, -0.71 * ry))
+      const twig = fork(branch[12 - j], anchor, r * 0.51, 0.0017, 0.019, 4, 0.06)
+      crown(center, rx, ry, rx * 0.93, dir, rand(0.8, 1.18), anchor)
+      if (j < 3) {
+        // Outer shoots carry flowers and developing propagules past the leaves.
+        const tip = center.clone().add(radial(dir, 1.14 * rx, j ? 0.57 * ry : -0.72 * ry))
+        const spur = limb([twig[8], mix(twig[8], tip, 0.53).add(v(0, 0.013, 0)), tip], 0.0021, 0.0009)
+        floweringShoot(spur[2], dir)
+      }
     }
   }
 }

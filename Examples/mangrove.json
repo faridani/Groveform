@@ -1,0 +1,13 @@
+{
+  "species": "mangrove",
+  "seed": 923,
+  "season": "autumn",
+  "style": "low-poly",
+  "bloomsize": 125,
+  "animation": "wind",
+  "wind": 48,
+  "shear": 67,
+  "vector": "watercolor",
+  "sprites": "isometric",
+  "target": "both"
+}

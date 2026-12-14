@@ -193,6 +193,16 @@ const bloomColors = {
 export function decoration(sp, season) {
   const color = sp.form?.petal ?? bloomColors[sp.id]
   if (!color) return null
+  if (sp.kind === 'mangrove') {
+    if (season === 'Summer' || season === 'Autumn')
+      return {
+        label: 'Propagules',
+        noun: 'Propagule',
+        color: season === 'Autumn' ? sp.form.ripe : sp.form.young,
+        seasonText: 'Summer and autumn',
+      }
+    return { label: 'Flowers', noun: 'Flower', color, seasonText: 'Spring' }
+  }
   if (sp.kind === 'lotus' && season === 'Autumn')
     return { label: 'Seed heads', noun: 'Seed head', color: '#a47839', seasonText: 'Autumn' }
   const springFruit = sp.form?.fruit && season === 'Spring'

@@ -44,7 +44,16 @@ export function taperCrown(plant, taper) {
     return delta
   }
   for (const limb of plant.limbs) {
-    if (limb.role === 'root') continue
+    if (limb.role === 'root') {
+      // A stilt root follows its parent bough at the joint, fading the
+      // displacement to zero at the soil. Ordinary roots stay fixed.
+      const shift = shifts.get(limb.points[0])
+      if (shift) {
+        const end = limb.points.length - 1
+        for (let j = 1; j < end; j++) place(limb.points[j], shift.clone().multiplyScalar(1 - j / end))
+      }
+      continue
+    }
     for (const pt of limb.points) place(pt)
   }
   for (const spray of plant.sprays) {
