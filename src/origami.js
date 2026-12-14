@@ -38,11 +38,12 @@ export class Origami {
     const first = buf.n
     // The section alternates outward ridges and recessed valleys. Follow
     // the transported stem axes so the pleats wrap continuously around bends.
-    for (const [i, { pos, normal, axis, radius, travel }] of rings.entries()) {
+    for (const [i, { pos, normal, axis, radius, travel, relief = 0 }] of rings.entries()) {
       const start = buf.n
       for (let j = 0; j < n; j++) {
         const a = (tau * j) / n
-        const r = radius * (1 + this.rise * (j % 2 ? -0.38 : 0.14))
+        const r =
+          radius * (1 + this.rise * (j % 2 ? -0.38 : 0.14)) * (1 + relief * (j % 2 ? -0.12 : 0.72))
         const pt = pos
           .clone()
           .addScaledVector(normal, r * Math.cos(a))

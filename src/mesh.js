@@ -4,6 +4,7 @@ import { byID, rng, leafAmount } from './catalog.js'
 import { plantMaterial, addMotion } from './materials.js'
 import { leafTint, variegation, creamTint, foliagePalette } from './condition.js'
 import { isSolid } from './parameters.js'
+import { fluteDepth, fluteCrest } from './fluting.js'
 import { finishSurface } from './styling.js'
 import { voxelResolution } from './voxel.js'
 import { layersPerUnit } from './laminate.js'
@@ -52,6 +53,21 @@ class Buffer {
   }
 }
 
+function ringSides(style, poly, detailed, role, radius, fluting) {
+  if (role === 'trunk') {
+    // Sample both crests and valleys even in the coarsest fluted trunk.
+    if (style === 'Cubism') return fluting ? 10 : 5
+    if (poly) return fluting ? 15 : 9
+    if (detailed) return fluting ? 40 : 34
+    return fluting ? 25 : 21
+  }
+  if (style === 'Cubism') return 4
+  if (poly) return 5
+  if (role === 'root') return 11
+  if (role === 'twig') return 3
+  return radius > 0.007 ? 10 : 6
+}
+
 function woodMesh(p, limbs, poly, detailed, craft) {
   const buf = new Buffer(),
     sp = byID(p.id)
@@ -66,26 +82,8 @@ function woodMesh(p, limbs, poly, detailed, craft) {
     if (poly && role === 'twig') continue
     const stalk = sp.form?.stalk && (role === 'branch' || role === 'spike')
     const pigment = stalk ? new T.Color(sp.form.stalk) : col
-    const sides =
-      p.style === 'Cubism'
-        ? stem
-          ? 5
-          : 4
-        : poly
-          ? stem
-            ? 9
-            : 5
-          : stem
-            ? detailed
-              ? 34
-              : 21
-            : root
-              ? 11
-              : role === 'twig'
-                ? 3
-                : radius > 0.007
-                  ? 10
-                  : 6
+    const fluting = stem && sp.group === 'Trees' ? (p.fluting ?? 0) / 100 : 0
+    const sides = ringSides(p.style, poly, detailed, role, radius, fluting)
     const step =
       p.style === 'Cubism' && line.length >= 10 ? 3 : poly && !craft && line.length > 8 ? 2 : 1
     const rings = craft ? [] : null
@@ -114,8 +112,9 @@ function woodMesh(p, limbs, poly, detailed, craft) {
           (radius - end) * (palm ? 1 - 0.25 * t + 0.092 * (i % 2) : Math.pow(1 - t, stem ? 0.84 : 1.16)))
       const scar = sp.kind === 'traveler' && stem && i % 3 === 1
       const swell = scar ? 1.12 : sp.form?.barrel && stem ? 1 + 0.58 * Math.sin(Math.PI * t) : 1
+      const relief = fluting ? fluteDepth(fluting, t) : 0
       if (craft) {
-        rings.push({ pos, normal, axis, radius: rad * swell, travel })
+        rings.push({ pos, normal, axis, radius: rad * swell, travel, relief })
         continue
       }
       const start = buf.n
@@ -124,13 +123,18 @@ function woodMesh(p, limbs, poly, detailed, craft) {
           a = u * 2 * Math.PI
         const furrow =
           0.065 * Math.sin(5 * a + t * 6) + 0.052 * Math.sin(8 * a - t * 3) + 0.027 * Math.cos(3 * a)
-        const rr = rad * swell * (1 + (stem || root ? furrow * (1 + Math.exp(-t * 12)) : 0))
+        const crest = relief ? fluteCrest(a, t) : 0
+        const rr =
+          rad *
+          swell *
+          (1 + (stem || root ? furrow * (1 + Math.exp(-t * 12)) : 0) + relief * (0.96 * crest - 0.12))
         const point = pos
           .clone()
           .addScaledVector(normal, rr * Math.cos(a))
           .addScaledVector(axis, rr * Math.sin(a))
-        if (root || (stem && i === 0)) point.y = Math.max(0, point.y)
+        if (root || (stem && (i === 0 || fluting))) point.y = Math.max(0, point.y)
         let shade = (0.94 + furrow * 0.8) * Math.min(1, 0.49 + Math.max(0, pos.y) * 6)
+        if (relief) shade *= 1 + relief * (0.87 * crest - 0.49)
         if (p.id === 'birch' && !stem) shade *= role === 'twig' ? 0.12 : 0.37
         buf.point(
           point,

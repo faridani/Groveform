@@ -230,6 +230,21 @@ try {
   }
   comparison('maple-taper')
 
+  for (const fluting of [0, 50, 100]) {
+    const title = 'Trunk fluting · ' + fluting + '%'
+    await plant({
+      id: 'baobab',
+      style: 'Natural',
+      options: { seed: 4281, fluting, width: 0.88, twist: 22, branches: 9 },
+      zoom: 1.02,
+      labels: [title],
+      active: title,
+    })
+    await advance([0.35, 0.095])
+    await capture()
+  }
+  comparison('baobab-fluting', 626)
+
   for (const [id, name] of [
     ['fern', 'Sword fern'],
     ['sunflower', 'Sunflower'],

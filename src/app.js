@@ -521,6 +521,7 @@ function sync() {
   $('snapshot').title = p.style === 'Cyanotype' ? 'Save sun print as PNG' : 'Transparent PNG'
   $('latin').textContent = sp.latin
   $('label-girth').textContent = plant ? 'Stem thickness' : 'Trunk thickness'
+  $('fluting').parentElement.hidden = plant
   $('rootreach').parentElement.hidden = plant
   $('label-width').textContent = plant ? 'Spread' : 'Crown width'
   $('label-size').textContent = sp.kind === 'opuntia' ? 'Pad width' : controls.size[0]
@@ -563,6 +564,7 @@ function setup() {
       'height',
       'width',
       'girth',
+      'fluting',
       'rootreach',
       'branches',
       'maturity',

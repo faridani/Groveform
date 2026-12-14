@@ -90,14 +90,15 @@ export class Wirework {
   // along the branch, independent of the number of growth samples.
   branch(buf, rings, role) {
     const size = rings[0].radius
-    const count = size > 0.035 ? 5 : size > 0.008 ? 3 : 1
-    const radius = rings.map(({ radius }) =>
-      Math.max(0.00085, radius * (count === 5 ? 0.43 : count === 3 ? 0.54 : 1)),
+    const count = size > 0.035 || rings[0].relief ? 5 : size > 0.008 ? 3 : 1
+    const radius = rings.map(
+      ({ radius, relief = 0 }) =>
+        Math.max(0.00085, radius * (count === 5 ? 0.43 : count === 3 ? 0.54 : 1)) * (1 + relief * 0.48),
     )
     for (let i = 0; i < count; i++) {
-      const path = rings.map(({ pos, normal, axis, radius, travel }) => {
+      const path = rings.map(({ pos, normal, axis, radius, travel, relief = 0 }) => {
         const a = tau * (i / count + travel * (count === 5 ? 2.9 : 4.1))
-        const offset = radius * (count === 5 ? 0.63 : count === 3 ? 0.52 : 0)
+        const offset = radius * (count === 5 ? 0.63 : count === 3 ? 0.52 : 0) * (1 + relief * 0.7)
         return pos
           .clone()
           .addScaledVector(normal, offset * Math.cos(a))

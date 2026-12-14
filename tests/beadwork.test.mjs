@@ -31,7 +31,12 @@ test('Beadwork and bead size round-trip through the CLI, saved projects and isom
 
 test('a pearl is a closed surface with outward faces, even when compressed against the ground', () => {
   const beads = workshop()
-  for (const size of [0.01, 0.02, 0.04]) {
+  for (const [size, relief] of [
+    [0.01, 0],
+    [0.02, 0],
+    [0.04, 0],
+    [0.04, 1],
+  ]) {
     const pts = [],
       faces = [],
       edges = new Map()
@@ -58,8 +63,7 @@ test('a pearl is a closed surface with outward faces, even when compressed again
       new Vector3(0, 2 * size, 0),
       new Vector3(0, 0, size),
       new Color('#ff4334'),
-      pivot,
-      0.37,
+      { center: pivot, rank: 0.37, relief },
     )
     const mid = pts.reduce((sum, x) => sum.add(x), new Vector3()).divideScalar(pts.length)
     for (const [a, b, c] of faces) {
@@ -77,7 +81,7 @@ test('a pearl is a closed surface with outward faces, even when compressed again
     assert([...edges.values()].every((n) => n === 2))
     assert.equal(pts.length - edges.size + faces.length, 2)
   }
-  assert.equal(beads.foliage, 3)
+  assert.equal(beads.foliage, 4)
 })
 
 test('equal spacing on a stem follows arc length and spans both endpoints', () => {

@@ -34,6 +34,15 @@ export const slug = (style) => style.toLowerCase().replaceAll(' ', '-')
 
 // Values are [minimum, maximum, step, default, label, unit, tooltip].
 export const shapeParameters = {
+  fluting: [
+    0,
+    100,
+    1,
+    0,
+    'Trunk fluting',
+    '%',
+    'Sculpt five vertical ridges around the trunk. Relief is deepest at the base and fades toward the crown.',
+  ],
   rootreach: [
     0,
     100,

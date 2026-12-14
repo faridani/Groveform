@@ -1,6 +1,7 @@
 import { Color, Vector3 } from 'three'
 import { creamTint } from './condition.js'
 import { Wirework } from './wirework.js'
+import { fluteCrest, fluteDepth } from './fluting.js'
 
 const tau = 2 * Math.PI
 const gold = new Color('#f8b342')
@@ -34,6 +35,7 @@ function round(sides, rows) {
   return { points, faces }
 }
 
+const ribbed = round(20, 5)
 const fine = round(9, 5)
 const medium = round(7, 3)
 const small = round(6, 2)
@@ -62,18 +64,23 @@ export class Beadwork {
 
   // The three axes include the radii. Compress beads touching the ground
   // into a flatter oval instead of collapsing triangles below soil level.
-  bead(buf, at, u, v, w, tint, center, rank, weight = 0.5, spread = 0) {
+  bead(buf, at, u, v, w, tint, { center, rank, weight = 0.5, spread = 0, relief = 0 } = {}) {
     const start = buf.n
-    const radius = Math.hypot(u.y, v.y, w.y)
+    const maxWidth = 1 + 0.7 * relief
+    const radius = Math.hypot(u.y * maxWidth, v.y, w.y * maxWidth)
     const compress = at.y < radius && radius > 0
     // Spend triangles on wide beads. Long grains on the thinnest
     // twigs and grass blades need only a few sides around their string.
     const area = Math.sqrt(u.lengthSq() * w.lengthSq())
-    const shape = area > 0.00057 ? fine : area > 0.00017 ? medium : small
+    const shape = relief ? ribbed : area > 0.00057 ? fine : area > 0.00017 ? medium : small
     const pt = new Vector3(),
       color = new Color()
     for (const [x, y, z] of shape.points) {
-      pt.copy(u).multiplyScalar(x).addScaledVector(v, y).addScaledVector(w, z)
+      const scale = relief ? 1 + relief * (0.82 * fluteCrest(Math.atan2(z, x), 0) - 0.12) : 1
+      pt.copy(u)
+        .multiplyScalar(x * scale)
+        .addScaledVector(v, y)
+        .addScaledVector(w, z * scale)
       const light = radius ? pt.y / radius : 0
       if (compress) pt.y = (light + 1) * 0.5 * (Math.max(0, at.y) + radius) - at.y
       pt.add(at)
@@ -126,6 +133,9 @@ export class Beadwork {
       const width = Math.max(0.006, a.radius * (1 - t) + b.radius * t)
       const r = width * 1.08 + Math.min(this.pitch * 0.12, width * 0.67)
       const pigment = spacer ? gold : this.bark.clone().multiplyScalar(i % 2 ? 0.82 : 1.2)
+      // Sample the bead center. A short, thick trunk may have a single
+      // bead whose far pole lies at the fully tapered tip.
+      const relief = rings[0].relief ? fluteDepth(rings[0].relief, (i - 0.5) / count) : 0
       this.bead(
         buf,
         at,
@@ -133,6 +143,7 @@ export class Beadwork {
         along.multiplyScalar(0.5),
         across.cross(direction).multiplyScalar(r),
         pigment,
+        { relief },
       )
     }
   }
@@ -158,7 +169,7 @@ export class Beadwork {
       const paint = color.clone().multiplyScalar(1.12 + 0.27 * h + 0.25 * Math.cos(a * 3))
       creamTint(paint, marking * (0.55 + 0.45 * Math.sin(a * 2)))
       if (i % 17 === 10) paint.lerp(gold, 0.72)
-      this.bead(buf, pt, u, v, w, paint, center, rank)
+      this.bead(buf, pt, u, v, w, paint, { center, rank })
     }
   }
 
@@ -225,10 +236,7 @@ export class Beadwork {
           along.clone().multiplyScalar(0.5),
           normal.clone().multiplyScalar(depth),
           pigment,
-          pivot,
-          rank,
-          t,
-          0.5 / rows,
+          { center: pivot, rank, weight: t, spread: 0.5 / rows },
         )
       }
     }
@@ -248,9 +256,7 @@ export class Beadwork {
         axisY.clone().multiplyScalar(r * 0.82),
         axisZ.clone().multiplyScalar(r),
         color,
-        base,
-        rank,
-        t,
+        { center: base, rank, weight: t },
       )
     bead(base, gold, 0)
     for (let i = 1; i <= rows; i++) {

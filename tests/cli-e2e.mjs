@@ -268,6 +268,19 @@ try {
   assert.equal(oak.mesh.warnings, 0)
   assert(oak.files.unity && oak.files.unreal && oak.files.vector && oak.files.sprites)
   folders.push(oak.folder)
+  const fluting = JSON.parse(await readFile('Examples/fluting.json', 'utf8'))
+  const baobab = generate(fluting).models[0]
+  const fluted = JSON.parse(await readFile(baobab.manifest, 'utf8'))
+  const baobabProject = JSON.parse(await readFile(join(baobab.folder, baobab.files.project), 'utf8'))
+  const bytes = await readFile(join(baobab.folder, baobab.files.unreal))
+  const baobabGLB = JSON.parse(bytes.toString('utf8', 20, 20 + bytes.readUInt32LE(12)))
+  assert.equal(fluted.parameters.fluting, 100)
+  assert.equal(baobabProject.plant.fluting, 100)
+  assert.equal(baobabGLB.nodes.find((n) => n.extras?.groveform).extras.groveform.fluting, 100)
+  assert.equal(baobab.mesh.animationCount, 1)
+  assert.equal(baobab.mesh.warnings, 0)
+  assert(baobab.files.unity && baobab.files.unreal && baobab.files.vector && baobab.files.sprites)
+  folders.push(baobab.folder)
   // A spreading carpet of leaves can exceed the original canopy's frame.
   const glide = JSON.parse(await readFile('Examples/glide.json', 'utf8'))
   const carpet = generate({

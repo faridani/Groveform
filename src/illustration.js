@@ -1,5 +1,6 @@
 import { Color } from 'three'
 import { grow } from './grow.js'
+import { fluteDepth } from './fluting.js'
 import { canopyWash, watercolorDefs } from './watercolor.js'
 import { printedCanopy, screenPrint } from './screen-print.js'
 import { embroidery, seam, sewnCanopy } from './embroidery.js'
@@ -37,7 +38,7 @@ const path = (d, c) => '<path d="' + d + '" fill="' + c + '"/>'
 
 // Reproject each stem from the original samples, so a branch and its
 // parent still meet even when they are at different depths in the drawing.
-function stemPaths({ points, radius, end }, turn) {
+function stemPaths({ points, radius, end, role }, turn, fluting) {
   if (turn)
     points = points.map((pt) => {
       const delta = turn(pt)
@@ -45,18 +46,36 @@ function stemPaths({ points, radius, end }, turn) {
     })
   const left = [],
     right = []
+  // Three lit ridges and two channels face the viewer. Sample them
+  // across the same changing tangent as the outline, including in wind.
+  const bands =
+    role === 'trunk' && fluting
+      ? [-0.81, -0.48, -0.09, 0.34, 0.7].map((offset) => ({ offset, a: [], b: [] }))
+      : null
   for (let k = 0; k < points.length; k++) {
     const f = k / (points.length - 1)
-    const rad = radius * (1 - f) + end * f
+    const depth = bands ? fluteDepth(fluting, f) : 0
+    const rad = (radius * (1 - f) + end * f) * (1 + depth * (0.47 + 0.29 * Math.exp(-f * 15)))
     const next = points[Math.min(points.length - 1, k + 1)]
     const prev = points[Math.max(0, k - 1)]
     const a = Math.atan2(next.y - prev.y, next.x - prev.x) + Math.PI / 2
     const { x, y } = points[k]
     left.push(pair({ x: x + Math.cos(a) * rad, y: y + Math.sin(a) * rad }))
     right.unshift(pair({ x: x - Math.cos(a) * rad, y: y - Math.sin(a) * rad }))
+    if (bands) {
+      const edge = (s) => pair({ x: x + Math.cos(a) * rad * s, y: y + Math.sin(a) * rad * s })
+      for (const band of bands) {
+        const center = band.offset + 0.045 * Math.sin(7 * f + band.offset)
+        const half = depth * (0.19 - Math.abs(band.offset) * 0.085)
+        band.a.push(edge(center - half))
+        band.b.unshift(edge(center + half))
+      }
+    }
   }
   const paths = ['M' + [...left, ...right].join('L') + 'Z']
-  if (radius > 0.006) paths.push('M' + left.join('L') + 'L' + points.map(pair).reverse().join('L') + 'Z')
+  if (radius > 0.006 || bands)
+    paths.push('M' + left.join('L') + 'L' + points.map(pair).reverse().join('L') + 'Z')
+  if (bands) for (const { a, b } of bands) paths.push('M' + [...a, ...b].join('L') + 'Z')
   return paths
 }
 
@@ -69,6 +88,7 @@ export function illustration(p, rig) {
   const r = rng(p.seed + 55),
     amount = leafAmount(p)
   const trunk = p.dead ? '#705944' : p.bark
+  const fluting = sp.group === 'Trees' ? (p.fluting ?? 0) / 100 : 0
   const paper = p.style === 'Cut paper',
     ink = p.style === 'Ink',
     print = p.style === 'Screen print',
@@ -82,7 +102,7 @@ export function illustration(p, rig) {
     back = '',
     front = ''
   for (const limb of limbs) {
-    const [bark, glint] = stemPaths(limb)
+    const [bark, glint, ...bands] = stemPaths(limb, null, fluting)
     const stalk = !p.dead && sp.form?.stalk && (limb.role === 'branch' || limb.role === 'spike')
     const pigment = stalk ? sp.form.stalk : trunk
     const wood = tint(pigment, 0.74 + limb.points[0].y * 0.6)
@@ -93,9 +113,13 @@ export function illustration(p, rig) {
         ? `<path d="${glint}" fill="${sewn.fill(highlight, 60)}" stroke="#ffebbb" stroke-width="2" stroke-dasharray="8 8"/>`
         : path(glint, highlight)
     }
+    for (const [i, d] of bands.entries()) {
+      const color = tint(pigment, [1.72, 0.46, 1.4, 0.35, 1.05][i])
+      twigs += path(d, sewn ? sewn.fill(color, 60) : color)
+    }
   }
   if (rig) {
-    Object.assign(rig, { limbs, layers: [], paths: null, twisted: false })
+    Object.assign(rig, { limbs, fluting, layers: [], paths: null, twisted: false })
     if (roots) rig.roots = { paths: roots.paths }
     twigs = '<g id="stems">' + twigs + '</g>'
   }
@@ -576,7 +600,7 @@ export function animateSVG(element, m, s, rig) {
     rig.paths ??= element.querySelector('#stems').children
     let i = 0
     for (const limb of rig.limbs)
-      for (const d of stemPaths(limb, turn)) rig.paths[i++].setAttribute('d', d)
+      for (const d of stemPaths(limb, turn, rig.fluting)) rig.paths[i++].setAttribute('d', d)
     rig.twisted = !!turn
   }
   crown.setAttribute('transform', 'skewX(' + -push + ')')

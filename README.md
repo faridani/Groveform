@@ -60,6 +60,10 @@ node tools/cli.mjs generate --input Examples/orchard.json
 
 Select **Plant** in Properties. **Maturity** controls branching, girth and spread while preserving the target model height. Use **Crown lift** to raise or lower the branches, **Lean** to bend the growth axis and **Droop** to curl blades and lower the outer canopy. Change **Color variation** to add differences between leaves.
 
+On a tree, open **Structure** and raise **Trunk fluting** to sculpt five ridges that widen toward the ground. The branches and crown stay in place. Try the [baobab example](Examples/fluting.json) and orbit the base to see the channels between ridges. Set fluting to **0%** to restore the original bark profile.
+
+![The same baobab with trunk fluting at 0%, 50% and 100%, showing the widening ridges at the base](docs/gallery/baobab-fluting.png)
+
 In **Structure**, raise **Root reach** to extend visible roots across the soil and grow a side branch from each one. On the red mangrove, runners start at the feet of the stilts and leave the arches intact. The crown, flowers and fruit keep their positions. The control appears on trees and starts at 0% for existing projects.
 
 ![Root reach changing from 0% to 100% on an English oak, a cartoon Japanese maple and a red mangrove](docs/gallery/root-reach.gif)
