@@ -127,16 +127,22 @@
             <i data-lucide="rotate-ccw"></i>
           </button>
         </div>
-        <div class="scroll">
+        <div id="propTabs" role="group" aria-label="Property controls">
+          <button id="plantTab" aria-controls="plantSettings" aria-pressed="true">
+            <i data-lucide="sprout"></i>Plant
+          </button>
+          <button id="physicsTab" aria-controls="physicsSettings" aria-pressed="false">
+            <i data-lucide="wind"></i>Physics
+          </button>
+        </div>
+        <div id="plantSettings" class="scroll">
           <div class="appearance">
             <label for="style">Render style</label>
             <div class="select">
               <i data-lucide="cuboid"></i
               ><select id="style">
-                <option>Natural</option>
-                <option>Low poly</option>
-                <option>Illustration</option>
-                <option>Pixel art</option></select
+                <optgroup label="3D and 2.5D" id="surfaceStyles"></optgroup>
+                <optgroup label="2D artwork" id="drawingStyles"></optgroup></select
               ><i data-lucide="chevron-down"></i>
             </div>
             <label>Season</label>
@@ -146,7 +152,32 @@
               <button data-season="Autumn"><i data-lucide="leaf"></i>Autumn</button>
               <button data-season="Winter"><i data-lucide="snowflake"></i>Winter</button>
             </div>
+            <label class="healthLabel" id="healthLabel">Plant health</label>
+            <div class="health" role="group" aria-labelledby="healthLabel">
+              <button data-health="Healthy" title="Vigorous growth and full color">Healthy</button>
+              <button data-health="Semi-healthy" title="Partial thinning and yellowing">
+                Semi-healthy
+              </button>
+              <button data-health="Sick" title="Widespread discoloration and drooping leaves">
+                Sick
+              </button>
+            </div>
           </div>
+          <details id="bloomGroup" hidden>
+            <summary>
+              <i data-lucide="flower-2"></i><span id="bloomTitle">Flowers</span
+              ><i data-lucide="chevron-down"></i>
+            </summary>
+            <p class="note" id="bloomHint" hidden></p>
+            <div id="blooms"></div>
+            <div class="palette">
+              <label
+                ><span id="accentText">Flower color</span
+                ><input type="color" id="accent" aria-label="Flower color"
+              /></label>
+              <button class="secondary" id="restoreAccent">Use default</button>
+            </div>
+          </details>
           <details open>
             <summary><i data-lucide="git-fork"></i>Structure<i data-lucide="chevron-down"></i></summary>
             <div id="structure"></div>
@@ -158,6 +189,43 @@
               <label>Leaf color<input type="color" id="color" aria-label="Leaf color" /></label>
               <label>Bark color<input type="color" id="bark" aria-label="Bark color" /></label>
             </div>
+          </details>
+        </div>
+        <div id="physicsSettings" class="scroll" hidden>
+          <div class="weather">
+            <div class="switchRow">
+              <b>Wind</b
+              ><button id="physicsWind" aria-pressed="false" title="Switch wind on or off">
+                <span id="windState">Off</span><i class="toggle"></i>
+              </button>
+            </div>
+            <div class="presets" role="group" aria-label="Wind presets">
+              <button data-weather="Breeze">Breeze</button>
+              <button data-weather="Gusts">Gusts</button>
+              <button data-weather="Storm">Storm</button>
+            </div>
+            <div id="windDirection">
+              <div id="compass" title="Drag to set wind direction in the XZ plane" aria-hidden="true">
+                <i></i><b></b>
+              </div>
+              <div id="heading"></div>
+            </div>
+            <div id="windFields"></div>
+          </div>
+          <details open>
+            <summary>
+              <i data-lucide="vibrate"></i>Shake &amp; fall<i data-lucide="chevron-down"></i>
+            </summary>
+            <div id="fallFields"></div>
+            <button
+              class="secondary"
+              id="bendTest"
+              title="Apply a single impulse without dropping leaves"
+            >
+              <i data-lucide="vibrate"></i>Test bend
+            </button>
+            <label class="litter"><input type="checkbox" id="litter" />Keep fallen leaves</label>
+            <p class="note">Shake or Die drops foliage. Regrow clears the ground.</p>
           </details>
         </div>
         <div class="seed">
@@ -181,7 +249,8 @@
       </div>
       <p>
         Start with a plant in the library. Changing the seed grows a new variation. Adjust the sliders or
-        type exact values into the boxes.
+        type exact values into the boxes. Plant health sets vigor, color and wilt. Maturity changes the
+        plant's proportions at its specified height.
       </p>
       <p>
         Drag to orbit in 3D or rotate in 2.5D. Shift-drag or right-drag to pan. Scroll to zoom.
@@ -189,10 +258,12 @@
       </p>
       <p>
         Wind runs until switched off. Shake removes a fraction of the foliage. Die strips the plant, and
-        Regrow restores it. Use the arrow beside Wind to set the strength and leaf loss.
+        Regrow restores it. In Physics, choose a breeze or a storm, drag the compass to change wind
+        direction, or adjust the force, gravity and air resistance. Keep fallen leaves for a layer of
+        litter.
       </p>
       <p>
-        2D makes a vector illustration. 2.5D locks the camera angle for isometric sprites. Export 3D
+        Illustration, Ink and Cut paper make vector artwork. Use 2.5D for isometric sprites. Export 3D
         models at their specified height in metres, with the origin at the roots.
       </p>
       <p>

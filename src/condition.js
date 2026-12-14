@@ -1,0 +1,121 @@
+import { Color } from 'three'
+import { stress } from './parameters.js'
+
+// Young specimens keep the requested height, with more slender stems and
+// a narrower, less branched crown. This never rewrites the user's sliders.
+export function growthStage(p) {
+  const stage = (p.maturity ?? 100) / 100
+  if (stage === 1) return p
+  return {
+    ...p,
+    branches: Math.max(3, Math.round(p.branches * (0.32 + 0.68 * stage))),
+    girth: p.girth * (0.42 + 0.58 * stage),
+    width: p.width * (0.54 + 0.46 * stage),
+    twist: p.twist * (0.63 + 0.37 * stage),
+    size: p.size * (0.69 + 0.31 * stage),
+    bloom: (p.bloom ?? 100) * Math.min(1, stage * 1.85),
+  }
+}
+
+function dressFlowers(plant, p) {
+  const scale = (p.bloomsize ?? 100) / 100
+  const density = (p.bloom ?? 100) / 100
+  if (scale === 1 && density === 1 && !p.accent) return
+  const anchors = new Map()
+  plant.blades = plant.blades.filter((blade) => {
+    if (blade.part === 'leaf' || blade.part === 'stem') return true
+    // A flower head shares a rank across its petals, pollen and seeds.
+    if (!showBloom(blade.rank, density)) return false
+    if (!anchors.has(blade.rank)) anchors.set(blade.rank, blade.base)
+    if (p.accent && blade.part !== 'pollen') blade.part = p.accent
+    if (scale !== 1) {
+      blade.tip = blade.base.clone().lerp(blade.tip, scale)
+      blade.side = blade.side.clone().multiplyScalar(scale)
+      blade.bow *= scale
+    }
+    return true
+  })
+  plant.ornaments = plant.ornaments.filter((bud) => {
+    if (!showBloom(bud.rank, density)) return false
+    const anchor = anchors.get(bud.rank)
+    if (scale !== 1) {
+      if (anchor) bud.center = anchor.clone().lerp(bud.center, scale)
+      bud.radii.multiplyScalar(scale)
+    }
+    if (p.accent && !anchor) bud.tint = p.accent
+    return true
+  })
+}
+
+export function showBloom(rank, density) {
+  const random = Math.sin(rank * 716.781) * 1387.49
+  return random - Math.floor(random) < density
+}
+
+// Deform in growth space. Segments often share endpoints, including points
+// used as leaf origins. Moving a shared point twice tears a shoot apart.
+export function shapeGrowth(plant, p) {
+  dressFlowers(plant, p)
+  const lift = (p.lift || 0) / 100
+  const strain = stress(p)
+  const slope = Math.tan(((p.lean || 0) * Math.PI) / 180)
+  const droop = (p.droop || 0) / 100
+  if (!slope && !droop && !strain && !lift) return plant
+  const moved = new Set()
+  function move(point) {
+    if ((!slope && !droop && !lift) || moved.has(point)) return
+    moved.add(point)
+    const h = Math.max(point.y, 0)
+    const spread = Math.min(1, (Math.hypot(point.x, point.z) * 1.9) / Math.max(0.45, p.width))
+    point.y += lift * h * Math.max(0, 1 - h) - droop * spread * spread * Math.min(0.32, h * 0.68)
+    point.x += slope * h * (0.7 + 0.3 * h)
+  }
+  for (const limb of plant.limbs) for (const vertex of limb.points) move(vertex)
+  for (const spray of plant.sprays) move(spray.c)
+  for (const decoration of plant.ornaments) move(decoration.center)
+  for (const blade of plant.blades) {
+    move(blade.base)
+    move(blade.tip)
+    const wilt = Math.min(1, strain * (0.58 + 0.42 * blade.rank) + droop * 0.65)
+    if (!wilt || blade.part === 'stem') continue
+    const length = blade.tip.distanceTo(blade.base)
+    const tip = blade.tip.clone()
+    const delta = tip.clone().sub(blade.base)
+    // Bend a lamina around its attachment and preserve the blade length.
+    // A near-vertical blade needs a lateral direction to fold along.
+    if (Math.hypot(delta.x, delta.z) < 0.001 * length) {
+      delta.x += wilt * length * Math.cos(blade.rank * 31) * 0.3
+      delta.z += wilt * length * Math.sin(blade.rank * 31) * 0.3
+    }
+    delta.y -= length * wilt * (blade.part === 'leaf' ? 1.04 : 0.48)
+    tip.copy(blade.base).add(delta.setLength(length))
+    tip.y = Math.max(0.001, tip.y)
+    blade.tip = tip
+    blade.bow = blade.bow * (1 - 0.56 * wilt) + 0.043 * wilt * length
+  }
+  return plant
+}
+
+const yellow = new Color('#d7b647')
+const russet = new Color('#91502a')
+const dry = new Color('#a88958')
+// The same deterministic discoloration drives vector fills, surface colors
+// and game exports. The editor's original color remains available on recovery.
+export function leafTint(color, p, rank) {
+  const strain = stress(p)
+  if (!strain && !p.variation) return color
+  const hash = Math.sin(541.7 * rank + p.seed * 0.103) * 43758.5453
+  const patch = hash - Math.floor(hash)
+  if (p.variation) {
+    const spread = p.variation / 100
+    color.offsetHSL((patch - 0.5) * 0.25 * spread, (rank - 0.4) * 0.32 * spread, 0)
+    color.multiplyScalar(1 + spread * (0.52 * rank - 0.21))
+  }
+  if (strain) {
+    const light = Math.max(0.26, Math.min(1.35, Math.sqrt(Math.max(color.r, color.g, color.b)) * 1.55))
+    const stain = patch < 0.35 ? russet : patch < 0.77 ? yellow : dry
+    const severity = strain * (patch < 0.12 ? 0.13 : 0.49 + 0.43 * rank)
+    color.lerp(stain.clone().multiplyScalar(light), severity)
+  }
+  return color
+}

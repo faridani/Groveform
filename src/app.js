@@ -1,5 +1,6 @@
 import {
   createIcons,
+  Flower2,
   Box,
   Square,
   Layers2,
@@ -42,6 +43,18 @@ import {
 import { defaults, library, byID, clean, limits, seasons, leafAmount } from './catalog.js'
 import { Viewport } from './viewport.js'
 import { exportModel } from './export.js'
+import { clipDuration } from './physics.js'
+import {
+  decoration,
+  isSolid,
+  isVector,
+  vectorStyles,
+  modelStyles,
+  weatherOf,
+  weatherKeys,
+  tuning,
+  fallParameters,
+} from './parameters.js'
 
 const $ = (id) => document.getElementById(id)
 const all = (selector) => Array.from(document.querySelectorAll(selector))
@@ -53,6 +66,7 @@ function refreshIcons() {
     icons: {
       Box,
       Square,
+      Flower2,
       Layers2,
       ChevronDown,
       ChevronUp,
@@ -131,6 +145,7 @@ const controls = {
   size: ['Leaf size', '%'],
   wind: ['Wind strength', '%'],
   shed: ['Leaves per shake', '%'],
+  ...Object.fromEntries(Object.entries(tuning).map(([k, spec]) => [k, spec.slice(4, 6)])),
 }
 const project = () => ({ version: 1, name: title, plant: p })
 const stem = () => title.replace(/[^a-z0-9_-]+/gi, '-').slice(0, 56) + '-' + p.id + '-' + p.seed
@@ -201,13 +216,103 @@ function setLibrary() {
       (b.onclick = () => {
         if (b.dataset.id !== p.id) {
           const next = defaults(b.dataset.id, p.season)
-          apply({ ...next, style: p.style, mode: p.mode, windOn: p.windOn, wind: p.wind, shed: p.shed })
+          apply({ ...next, style: p.style, mode: p.mode, health: p.health, ...weatherOf(p) })
         }
         if (innerWidth <= 960) document.body.classList.add('leftClosed')
       }),
   )
   $('search').oninput = filter
   filter()
+}
+const winds = {
+  Breeze: { wind: 25, gusts: 20, flutter: 72, speed: 0.8, flexibility: 95 },
+  Gusts: { wind: 64, gusts: 80, flutter: 124, speed: 1.15, flexibility: 110 },
+  Storm: { wind: 100, gusts: 97, flutter: 172, speed: 1.55, flexibility: 135 },
+}
+function setupProperties() {
+  function panel(physics) {
+    $('plantSettings').hidden = physics
+    $('physicsSettings').hidden = !physics
+    pressed($('physicsTab'), physics)
+    pressed($('plantTab'), !physics)
+    document.body.classList.remove('rightClosed')
+  }
+  on('plantTab', () => panel(false))
+  on('physicsTab', () => panel(true))
+  for (const style of [...modelStyles, 'Pixel art']) $('surfaceStyles').append(new Option(style, style))
+  for (const style of vectorStyles) $('drawingStyles').append(new Option(style, style))
+  for (const btn of all('[data-health]'))
+    btn.onclick = () => {
+      const restore = p.dead ? { dead: false, loss: 0 } : {}
+      apply({ health: btn.dataset.health, ...restore })
+    }
+  for (const btn of all('[data-weather]'))
+    btn.onclick = () => apply({ ...winds[btn.dataset.weather], windOn: true }, 'motion')
+  on('physicsWind', () => $('windToggle').click())
+  on('restoreAccent', () => apply({ accent: null }))
+  on('bendTest', () => {
+    if (!p.flexibility || !p.force) return toast('Raise flexibility and shake force to test bending.')
+    view.set(p, 'bend')
+  })
+  $('litter').onchange = (e) => apply({ litter: e.target.checked }, 'motion')
+  const compass = $('compass')
+  const turn = (e) => {
+    const box = compass.getBoundingClientRect()
+    const angle = Math.atan2(e.clientY - box.top - box.height / 2, e.clientX - box.left - box.width / 2)
+    apply({ direction: Math.round((angle * 180) / Math.PI + 360) % 360 }, 'motion', true)
+  }
+  compass.onpointerdown = (e) => {
+    compass.setPointerCapture(e.pointerId)
+    turn(e)
+  }
+  compass.onpointermove = (e) => {
+    if (compass.hasPointerCapture(e.pointerId)) turn(e)
+  }
+  compass.onlostpointercapture = () => {
+    if (selection) addHistory(selection)
+    selection = null
+    sync()
+  }
+  // Keep the two frequently used sliders in the compact viewport menu as well.
+  for (const key of ['wind', 'shed']) {
+    const quick = $(key).parentElement.cloneNode(true)
+    for (const field of quick.querySelectorAll('[id]')) {
+      const source = $(field.id)
+      field.id = 'quick-' + field.id
+      if (field.tagName === 'LABEL') field.htmlFor = 'quick-' + key
+      if (field.tagName === 'INPUT')
+        for (const type of ['input', 'change']) {
+          field.addEventListener(type, () => {
+            source.value = field.value
+            source.dispatchEvent(new Event(type))
+          })
+        }
+    }
+    $('motionMenu').append(quick)
+  }
+  const more = document.createElement('button')
+  more.className = 'secondary'
+  more.textContent = 'All physics settings'
+  more.onclick = () => {
+    $('motionMenu').hidden = true
+    panel(true)
+  }
+  $('motionMenu').append(more)
+}
+function syncPhysics() {
+  for (const key of ['wind', 'shed']) {
+    $('quick-' + key).value = p[key]
+    $('quick-' + key).style.cssText = $(key).style.cssText
+    $('quick-n-' + key).value = p[key]
+  }
+  $('compass').style.setProperty('--heading', p.direction + 'deg')
+  pressed($('physicsWind'), p.windOn)
+  $('windState').textContent = p.windOn ? 'On' : 'Off'
+  $('litter').checked = p.litter
+  for (const button of all('[data-weather]')) {
+    const values = winds[button.dataset.weather]
+    pressed(button, p.windOn && Object.keys(values).every((k) => p[k] === values[k]))
+  }
 }
 function writeFields(keys, container) {
   for (const key of keys) {
@@ -216,7 +321,7 @@ function writeFields(keys, container) {
     let [min, max, step] = limits[key].map((v) => Math.round(v * mult * 100) / 100)
     $(container).insertAdjacentHTML(
       'beforeend',
-      `<div class="param">
+      `<div class="param" title="${tuning[key]?.[6] || ''}">
       <label id="label-${key}" for="${key}">${label}</label>
       <span class="num"><input id="n-${key}" aria-label="${label} value" type="number" min="${min}" max="${max}" step="${step}">${units}</span>
       <input id="${key}" type="range" min="${min}" max="${max}" step="${step}">
@@ -234,14 +339,30 @@ function fieldValues() {
   }
   $('seed').value = p.seed
   $('color').value = p.color
+  const ornament = decoration(byID(p.id), p.season)
+  $('bloomGroup').hidden = !ornament
+  if (ornament) {
+    $('accent').value = p.accent || ornament.color
+    $('bloomTitle').textContent = ornament.label
+    $('accentText').textContent = ornament.noun + ' color'
+    $('label-bloom').textContent = ornament.noun + ' density'
+    $('label-bloomsize').textContent = ornament.noun + ' size'
+    $('accent').setAttribute('aria-label', ornament.noun + ' color')
+    $('restoreAccent').disabled = !p.accent
+    $('bloomHint').hidden = !ornament.seasonText
+    $('bloomHint').textContent = ornament.seasonText
+      ? 'Show ' + ornament.label.toLowerCase() + ' in ' + ornament.seasonText.toLowerCase() + '.'
+      : ''
+  }
   $('bark').value = p.bark
   $('style').value = p.style
+  syncPhysics()
 }
 function listenFields() {
-  for (const key of [...Object.keys(controls), 'bark', 'color', 'seed']) {
+  for (const key of [...Object.keys(controls), 'bark', 'color', 'accent', 'seed']) {
     const changed = (val, interim = false) => {
-      const mode = key === 'wind' || key === 'shed' ? 'motion' : undefined
-      const normalized = ['bark', 'color'].includes(key)
+      const mode = weatherKeys.includes(key) ? 'motion' : undefined
+      const normalized = ['bark', 'color', 'accent'].includes(key)
         ? val
         : Number(val) / (key === 'width' ? 100 : 1)
       if (val === '') {
@@ -306,6 +427,8 @@ function sync() {
   $('redo').disabled = !future.length
   all('[data-mode]').forEach((b) => pressed(b, p.mode === b.dataset.mode))
   all('[data-season]').forEach((b) => pressed(b, p.season === b.dataset.season))
+  all('[data-health]').forEach((b) => pressed(b, !p.dead && b.dataset.health === p.health))
+  $('healthLabel').textContent = p.dead ? 'Plant health · Dead' : 'Plant health'
   all('.plant').forEach((b) => pressed(b, b.dataset.id === p.id))
   pressed($('windToggle'), p.windOn)
   $('shake').disabled = p.dead || p.loss >= 1 || !leafAmount(p)
@@ -318,8 +441,10 @@ function sync() {
 function mode(m) {
   const next =
     m === '2D'
-      ? 'Illustration'
-      : p.style === 'Illustration'
+      ? isVector(p.style)
+        ? p.style
+        : 'Illustration'
+      : isVector(p.style)
         ? m === '2.5D'
           ? 'Low poly'
           : 'Natural'
@@ -328,9 +453,13 @@ function mode(m) {
 }
 function setup() {
   setLibrary()
-  writeFields(['height', 'width', 'girth', 'branches', 'twist'], 'structure')
-  writeFields(['fullness', 'size'], 'foliage')
-  writeFields(['wind', 'shed'], 'motionMenu')
+  writeFields(['height', 'width', 'girth', 'branches', 'maturity', 'twist', 'lean', 'lift'], 'structure')
+  writeFields(['bloom', 'bloomsize'], 'blooms')
+  writeFields(['fullness', 'size', 'droop', 'variation'], 'foliage')
+  writeFields(['direction'], 'heading')
+  writeFields(['wind', 'speed', 'gusts', 'flexibility', 'flutter'], 'windFields')
+  writeFields(['shed', ...Object.keys(fallParameters)], 'fallFields')
+  setupProperties()
   listenFields()
   refreshIcons()
   for (const el of all('button[title]'))
@@ -352,7 +481,7 @@ function setup() {
   )
   $('style').onchange = (e) => {
     const style = e.target.value
-    apply({ style, mode: style === 'Illustration' ? '2D' : p.mode === '2D' ? '3D' : p.mode })
+    apply({ style, mode: isVector(style) ? '2D' : p.mode === '2D' ? '3D' : p.mode })
   }
   on('windToggle', () => apply({ windOn: !p.windOn, wind: p.wind || 28 }, 'motion'))
   on('shake', () => apply({ loss: Math.min(1, p.loss + p.shed / 100) }, 'shake'))
@@ -491,7 +620,7 @@ function setExport() {
   const update = () => {
     const format = $('format').value
     $('meshOptions').hidden = !['glb', 'studio', 'portrait'].includes(format)
-    $('quality').disabled = p.style === 'Low poly'
+    $('quality').disabled = isSolid(p.style)
     $('clipLine').hidden = format !== 'glb'
     $('resolutionLine').hidden = !['sheet', 'png', 'portrait'].includes(format)
     $('exportInfo').textContent = info[format]
@@ -506,10 +635,23 @@ function setExport() {
           ? ['sheet', 'png', 'glb', 'studio', 'portrait']
           : ['glb', 'studio', 'portrait', 'png', 'sheet']
     $('format').replaceChildren(...choices.map((k) => new Option(formats[k], k)))
-    $('clip').value = p.windOn ? 'wind' : 'static'
+    for (const [id, label] of [
+      ['wind', 'Wind loop'],
+      ['shake', 'Shake and shed'],
+      ['die', 'Die and shed'],
+    ]) {
+      $('clip').querySelector('[value="' + id + '"]').textContent =
+        label + ' · ' + Number(clipDuration(p, id).toFixed(2)) + ' seconds'
+    }
+    const canBlow =
+      p.wind > 0 && (p.flexibility || (p.flutter && leafAmount(p) && p.loss < 1 && !p.dead))
+    $('clip').value = p.windOn && canBlow ? 'wind' : 'static'
     for (const opt of $('clip').options)
-      opt.disabled = ['shake', 'die'].includes(opt.value) && (p.dead || !leafAmount(p) || p.loss >= 1)
-    $('quality').value = p.style === 'Low poly' ? 'preview' : $('quality').value
+      opt.disabled =
+        opt.value === 'wind'
+          ? !canBlow
+          : ['shake', 'die'].includes(opt.value) && (p.dead || !leafAmount(p) || p.loss >= 1)
+    $('quality').value = isSolid(p.style) ? 'preview' : $('quality').value
     update()
     $('exportDialog').showModal()
   })

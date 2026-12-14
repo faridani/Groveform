@@ -32,7 +32,7 @@ if clip == "static":
     assert any(a["kind"] == "StaticMesh" and a["vertices"] > 0 for a in assets)
 else:
     timed = [a for a in assets if a["kind"] == "AnimSequence"]
-    expected = 4 if clip == "wind" else 3.4
+    expected = json.loads(manifest.read_text()).get("durationSeconds", 4 if clip == "wind" else 3.4)
     assert timed and all(abs(a["seconds"] - expected) < .05 for a in timed), timed
     skeletons = {a["skeleton"] for a in assets if a["kind"] == "SkeletalMesh"}
     animated = {a["skeleton"] for a in timed}

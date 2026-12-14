@@ -3,6 +3,7 @@ import { createPlant, disposePlant } from './mesh.js'
 import { motionUniforms, loadBark } from './materials.js'
 import { illustration, animateSVG } from './illustration.js'
 import { byID } from './catalog.js'
+import { clipDuration, motionSettings, kick, tau } from './physics.js'
 
 // Limit sprites to a small set of tones. A one-pixel contour separates
 // distant foliage from the ground and keeps tiny silhouettes readable.
@@ -245,7 +246,7 @@ export class Viewport {
     this.p = { ...p }
     const { m } = this
     m.breeze.value = p.windOn ? p.wind / 100 : 0
-    if (event === 'shake' || event === 'die') {
+    if (event === 'shake' || event === 'die' || event === 'bend') {
       m.previousLoss.value = previous.loss
       m.loss.value = p.dead ? 1 : p.loss
       m.lifetime.value = 0
@@ -253,7 +254,7 @@ export class Viewport {
     } else if (event !== 'motion') {
       this.effect = null
       m.previousLoss.value = m.loss.value = p.dead ? 1 : p.loss
-      m.lifetime.value = 9
+      m.lifetime.value = 100
       m.decay.value = p.dead ? 1 : 0
       m.impact.value = 0
       const flat = p.mode === '2D'
@@ -277,6 +278,13 @@ export class Viewport {
       if (!previous || p.mode !== previous.mode || p.id !== previous.id) this.resetCamera()
       this.resize()
     }
+    const unit = p.mode === '2D' ? 1 : this.tree.userData.heightUnit
+    const settings = motionSettings(p, p.height / unit)
+    this.settings = settings
+    m.windAxis.value.set(settings.dx, settings.dz, settings.flex, settings.gusts)
+    m.flightParams.value.set(settings.gravity, settings.drag, settings.meters, settings.flutter)
+    m.keepLitter.value = p.litter ? 1 : 0
+    this.duration = this.effect === 'bend' ? 3.4 : clipDuration(p, this.effect)
     this.dirty = true
   }
   loop(now) {
@@ -286,12 +294,13 @@ export class Viewport {
     if (!this.p || document.hidden) return
     const { m } = this
     if (m.breeze.value || this.effect) this.dirty = true
-    m.clock.value += dt
+    m.clock.value = (m.clock.value + (dt * tau) / this.settings.period) % tau
     if (this.effect) {
       const t = (m.lifetime.value += dt)
-      m.impact.value = this.effect === 'shake' ? 0.071 * Math.sin(t * 35) * Math.exp(-4.4 * t) : 0
-      m.decay.value = this.effect === 'die' ? Math.min(1, t * 1.38) : 0
-      if (t > 3.25) {
+      m.impact.value = this.effect === 'shake' || this.effect === 'bend' ? kick(this.settings, t) : 0
+      m.decay.value = this.effect === 'die' ? Math.min(1, t * 1.38) : this.p.dead ? 1 : 0
+      if (t >= this.duration) {
+        m.previousLoss.value = m.loss.value
         this.effect = null
         m.impact.value = 0
       }
@@ -302,7 +311,7 @@ export class Viewport {
     }
   }
   draw() {
-    if (this.p.mode === '2D') animateSVG(this.flat, this.m)
+    if (this.p.mode === '2D') animateSVG(this.flat, this.m, this.settings)
     else {
       this.grid.visible = this.drawGrid
       this.renderer.render(this.scene, this.camera)

@@ -25,7 +25,15 @@ function generate(job, expected = 0) {
 try {
   const folders = []
   for (const [i, animation] of ['wind', 'shake', 'die'].entries()) {
-    const job = { species: 'sunflower', seed: 77 + i, animation }
+    const job = {
+      species: 'sunflower',
+      seed: 77 + i,
+      animation,
+      speed: 1.15,
+      health: 'semi-healthy',
+      direction: 125,
+      drag: 80,
+    }
     const {
       models: [model],
     } = generate(job)
@@ -55,6 +63,14 @@ try {
     ['fanpalm-387', 'fanpalm-388'],
   )
   assert(batch.models.every((x) => x.files.unreal && !x.files.unity))
+  const orchard = JSON.parse(await readFile('Examples/orchard.json', 'utf8'))
+  const orchardModel = generate(orchard).models[0]
+  const svg = await readFile(join(orchardModel.folder, orchardModel.files.vector), 'utf8')
+  assert.match(svg, /<pattern id="etch0"/)
+  const sprites = await readFile(join(orchardModel.folder, orchardModel.files.sprites))
+  assert.equal(sprites.readUInt32BE(16), orchard.framesize * 4)
+  assert.equal(sprites.readUInt32BE(20), orchard.framesize * 2)
+  folders.push(orchardModel.folder)
   const result = spawnSync(
     blender,
     [

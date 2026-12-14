@@ -1,6 +1,7 @@
 import { Vector3, CatmullRomCurve3 } from 'three'
 import { byID, rng, leafAmount } from './catalog.js'
 import { growForm } from './forms.js'
+import { shapeGrowth, growthStage } from './condition.js'
 
 export const v = (x = 0, y = 0, z = 0) => new Vector3(x, y, z)
 const radial = (a, r, y = 0) => v(Math.cos(a) * r, y, Math.sin(a) * r)
@@ -12,6 +13,7 @@ const mix = (a, b, t) => a.clone().lerp(b, t)
 // All lengths below are relative to mature height. Independent streams keep the
 // trunk fixed when adjusting foliage or changing the tessellation for export.
 export function grow(p, detail = 1) {
+  p = growthStage(p)
   const sp = byID(p.id),
     type = sp.kind,
     rand = rng(p.seed),
@@ -308,7 +310,7 @@ export function grow(p, detail = 1) {
   else if (['fern', 'agave', 'palm', 'grass'].includes(type)) fan()
   else if (type === 'flower') flowers()
   else broadleaf()
-  if (detail === 0) return specimen
+  if (detail === 0) return shapeGrowth(specimen, p)
 
   // Each shoot carries its own connected whorl of leaves. Use more, smaller
   // leaves on the high-detail mesh, with the same crown and main branches.
@@ -418,5 +420,5 @@ export function grow(p, detail = 1) {
       }
     }
   }
-  return specimen
+  return shapeGrowth(specimen, p)
 }

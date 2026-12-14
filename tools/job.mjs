@@ -1,19 +1,42 @@
 import { library, limits, defaults, clean, seasons, leafAmount } from '../src/catalog.js'
+import { modelStyles, vectorStyles, decoration, healthStates, slug, tuning } from '../src/parameters.js'
 const choices = (...values) => ({ type: 'string', enum: values })
 export const properties = {
   species: choices(...library.map((sp) => sp.id)),
   ...Object.fromEntries(
     Object.entries(limits).map(([key, [minimum, maximum, multipleOf]]) => [
       key,
-      { type: multipleOf === 1 ? 'integer' : 'number', minimum, maximum, multipleOf },
+      {
+        type: multipleOf === 1 ? 'integer' : 'number',
+        minimum,
+        maximum,
+        multipleOf,
+        ...(tuning[key] ? { default: tuning[key][3], description: tuning[key][6] } : {}),
+      },
     ]),
   ),
   season: choices(...seasons.map((s) => s.toLowerCase())),
   color: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
   bark: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
+  accent: {
+    type: 'string',
+    pattern: '^#[0-9a-fA-F]{6}$',
+    description: 'Override blossom, fruit or seed head color where available.',
+  },
   dead: { type: 'boolean' },
   loss: { type: 'number', minimum: 0, maximum: 1 },
-  style: choices('natural', 'low-poly'),
+  style: choices(...modelStyles.map(slug)),
+  vector: choices('none', ...vectorStyles.map(slug)),
+  sprites: choices('none', 'isometric', 'pixel-art'),
+  framesize: {
+    type: 'integer',
+    minimum: 64,
+    maximum: 1024,
+    multipleOf: 64,
+    description: 'Width and height of one sprite in pixels.',
+  },
+  health: choices(...healthStates.map(slug)),
+  litter: { type: 'boolean', description: 'Keep settled foliage on the ground until regrow.' },
   detail: choices('viewport', 'high'),
   target: choices('both', 'unity', 'unreal'),
   animation: choices('static', 'wind', 'shake', 'die'),
@@ -26,6 +49,11 @@ const fallback = {
   count: 1,
   detail: 'viewport',
   style: 'natural',
+  health: 'healthy',
+  litter: false,
+  vector: 'none',
+  sprites: 'none',
+  framesize: 256,
   season: 'summer',
   out: 'generated',
 }
@@ -37,7 +65,7 @@ export const schema = {
   additionalProperties: false,
   allOf: [
     {
-      if: { required: ['style'], properties: { style: { const: 'low-poly' } } },
+      if: { required: ['style'], properties: { style: { not: { const: 'natural' } } } },
       then: { properties: { detail: { const: 'viewport' } } },
     },
     {
@@ -68,8 +96,12 @@ export function catalog() {
     latin: sp.latin,
     group: sp.group,
     evergreen: sp.evergreen,
+    accents: decoration(sp, 'Summer')?.label ?? null,
     defaults: Object.fromEntries(
-      [...Object.keys(limits), 'color', 'bark'].map((k) => [k, defaults(sp.id)[k]]),
+      [...Object.keys(limits), 'color', 'bark', 'health', 'style', 'litter'].map((k) => [
+        k,
+        ['health', 'style'].includes(k) ? slug(defaults(sp.id)[k]) : defaults(sp.id)[k],
+      ]),
     ),
   }))
 }
@@ -134,10 +166,23 @@ export function plan(input = {}, flags = {}) {
     if (input.version !== 1 || !input.plant?.id) throw Error('Invalid Groveform project')
     const p = input.plant
     opts.species = validate('species', p.id)
-    for (const key of [...Object.keys(limits), 'color', 'bark', 'dead', 'loss', 'season']) {
+    for (const key of [
+      ...Object.keys(limits),
+      'color',
+      'bark',
+      'dead',
+      'loss',
+      'season',
+      'health',
+      'litter',
+    ]) {
       if (key in p) opts[key] = validate(key, p[key])
     }
-    opts.style = p.style === 'Low poly' ? 'low-poly' : 'natural'
+    opts.style = modelStyles.includes(p.style) ? slug(p.style) : 'natural'
+    if (vectorStyles.includes(p.style)) opts.vector = slug(p.style)
+    if (p.mode === '2.5D' || p.style === 'Pixel art')
+      opts.sprites = p.style === 'Pixel art' ? 'pixel-art' : 'isometric'
+    if (p.accent != null) opts.accent = validate('accent', p.accent)
     if (flags.season && flags.season !== opts.season) {
       delete opts.color
       opts.dead = false
@@ -146,9 +191,22 @@ export function plan(input = {}, flags = {}) {
   } else for (const [key, value] of Object.entries(input)) opts[key] = validate(key, value)
   for (const [k, v] of Object.entries(flags)) if (k !== 'input') opts[k] = v
   if (!opts.species) throw Error('Specify --species or an input file. Run list for species IDs.')
-  if (opts.style === 'low-poly' && opts.detail === 'high')
+  if (opts.style !== 'natural' && opts.detail === 'high')
     throw Error('Use natural style for high detail')
-  const { species, target, count, style, animation, season, out, detail, ...params } = opts
+  const {
+    species,
+    target,
+    count,
+    style,
+    animation,
+    season,
+    out,
+    detail,
+    vector,
+    sprites,
+    framesize,
+    ...params
+  } = opts
   const base = defaults(
     species,
     seasons.find((s) => s.toLowerCase() === season),
@@ -156,14 +214,17 @@ export function plan(input = {}, flags = {}) {
   const p = clean({
     ...base,
     ...params,
-    style: style === 'natural' ? 'Natural' : 'Low poly',
+    style: modelStyles.find((name) => slug(name) === style),
+    health: healthStates.find((name) => slug(name) === params.health),
     windOn: animation === 'wind',
   })
   if (p.dead) p.loss = 1
   if (p.seed + count - 1 > limits.seed[1]) throw Error('The last seed would be above ' + limits.seed[1])
   if (['die', 'shake'].includes(animation) && (!leafAmount(p) || p.loss === 1))
     throw Error('Shedding clips require a live plant with foliage')
+  if (animation === 'wind' && !p.flexibility && (!p.flutter || !leafAmount(p) || p.loss === 1))
+    throw Error('Wind needs flexible branches or live leaves with flutter')
   if (animation === 'wind' && p.wind === 0)
     throw Error('Select a nonzero wind strength to export a wind loop')
-  return { target, count, out, animation, detail, plant: p }
+  return { target, count, out, animation, detail, vector, sprites, framesize, plant: p }
 }

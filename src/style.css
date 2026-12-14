@@ -625,6 +625,198 @@ aside .panelTitle {
 #properties .scroll {
   flex: 1;
 }
+#propTabs,
+.health,
+.presets {
+  display: flex;
+  align-items: center;
+  background: #f0f3ee;
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+}
+#propTabs {
+  margin: 0 var(--gap) 18px;
+}
+#bendTest {
+  width: 100%;
+  font-size: 12px;
+  margin: 14px 0 4px;
+}
+#restoreAccent {
+  font-size: 11px;
+  padding: 3px 8px;
+  min-height: 30px;
+}
+#bloomHint {
+  margin: 0 0 9px;
+}
+#properties .scroll {
+  scroll-padding-block: 12px;
+}
+#propTabs button,
+.health button,
+.presets button {
+  flex: 1;
+  font-size: 12px;
+  line-height: 1;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 4px;
+  color: #506156;
+  font-weight: 600;
+  border-radius: 7px;
+}
+#propTabs button {
+  font-size: 13px;
+}
+#propTabs [aria-pressed='true'],
+.health [aria-pressed='true'],
+.presets [aria-pressed='true'] {
+  background: white;
+  color: var(--green);
+  box-shadow:
+    0 1px 4px #1a35211c,
+    0 0 0 1px #294f2412;
+}
+.health [data-health='Semi-healthy'] {
+  flex: 1.52;
+}
+.health [data-health='Semi-healthy'][aria-pressed='true'] {
+  color: #8a601d;
+}
+.health [data-health='Sick'][aria-pressed='true'] {
+  color: #9e482c;
+}
+.healthLabel {
+  margin-top: 17px;
+}
+.weather {
+  margin: 0 var(--gap);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 16px;
+}
+.switchRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  margin: -3px 0 8px;
+}
+.switchRow button {
+  font-size: 12px;
+  padding: 0 2px 0 10px;
+  min-height: 29px;
+}
+#windDirection {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin: 18px 0;
+}
+#heading {
+  flex: 1;
+  min-width: 0;
+}
+#compass {
+  width: 68px;
+  height: 68px;
+  background:
+    radial-gradient(circle, #f2f6ee 58%, transparent 59%),
+    repeating-conic-gradient(#93a399 0deg 1.5deg, transparent 1.5deg 15deg);
+  box-shadow: inset 0 0 0 1px #ced8cd;
+  border-radius: 50%;
+  cursor: crosshair;
+  position: relative;
+  touch-action: none;
+  flex-shrink: 0;
+}
+#compass i,
+#compass b {
+  position: absolute;
+  top: calc(50% - 1px);
+  left: 50%;
+  width: 22px;
+  height: 2px;
+  transform-origin: 0 50%;
+  transform: rotate(var(--heading));
+  background: var(--green);
+}
+#compass i {
+  opacity: 0.27;
+  transform: rotate(calc(var(--heading) + 180deg));
+}
+#compass b::before,
+#compass b::after {
+  position: absolute;
+  content: '';
+  top: -3px;
+  left: -4px;
+  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+  background: var(--green);
+}
+#compass b::after {
+  left: auto;
+  right: 0;
+  background: none;
+  border-top: 2px solid var(--green);
+  border-right: 2px solid var(--green);
+  border-radius: 1px;
+  transform: rotate(45deg);
+}
+#motionMenu .secondary {
+  margin-top: 13px;
+  width: 100%;
+  min-height: 32px;
+}
+.litter {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  margin: 14px 0 8px;
+}
+.litter input {
+  margin: 0;
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+}
+.note {
+  font-size: 12px;
+  color: #637469;
+  line-height: 1.45;
+  margin: 0 0 12px;
+}
+@media (max-width: 1170px) {
+  .health button,
+  .presets button {
+    font-size: 11px;
+    padding: 0;
+  }
+  #compass {
+    width: 57px;
+    height: 57px;
+  }
+  #windDirection {
+    gap: 9px;
+  }
+}
+@media (max-height: 860px) {
+  #propTabs {
+    margin-bottom: 12px;
+  }
+  .healthLabel {
+    margin-top: 11px;
+  }
+  #propTabs button,
+  .health button,
+  .presets button {
+    min-height: 29px;
+  }
+}
 .appearance,
 details {
   margin: 0 var(--gap);

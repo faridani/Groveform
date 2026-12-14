@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { surfaceLamps } from './styling.js'
 import { byID, rng } from './catalog.js'
 
 const textures = new Map()
@@ -170,8 +171,8 @@ export function plantMaterial(p, leaves, poly = false) {
   const material = new T.MeshStandardMaterial({
     side: T.DoubleSide,
     vertexColors: true,
-    flatShading: poly,
-    roughness: leaves ? 0.72 : 1,
+    flatShading: poly && (p.style === 'Low poly' || p.style === 'Cubism'),
+    roughness: p.style === 'Porcelain' ? 0.19 : p.style === 'Clay' ? 0.98 : leaves ? 0.72 : 1,
     metalness: 0,
     map: poly
       ? null
@@ -195,6 +196,9 @@ export function motionUniforms() {
   return {
     clock: { value: 0 },
     breeze: { value: 0 },
+    windAxis: { value: new T.Vector4(1, 0, 1, 0.36) },
+    flightParams: { value: new T.Vector4(9.81, 0.5, 5, 1) },
+    keepLitter: { value: 0 },
     lifetime: { value: 9 },
     previousLoss: { value: 0 },
     loss: { value: 0 },
@@ -203,33 +207,50 @@ export function motionUniforms() {
   }
 }
 
-export function addMotion(mesh, uniforms, leaf) {
+export function addMotion(mesh, uniforms, leaf, style) {
   const displacement = `
-    float y=max(position.y,0.);
-    float tt=clock*1.57;
-    float gust=sin(tt+position.z*2.)+.36*sin(tt*2.-position.x*4.);
-    float flex=y*y*breeze;
-    transformed.x+=flex*gust*.048+impact*y*y;
-    transformed.z+=flex*.019*sin(tt-position.x*4.);
+    float stemHeight = max(position.y, 0.);
+    float tt=clock;
+    float phaseA=position.z*2.-.62*stemHeight;
+    float phaseB=-4.*position.x-.85*stemHeight;
+    float flex=stemHeight*stemHeight*breeze*windAxis.z;
+    float along=flex*(.055*sin(tt+phaseA)+.04*windAxis.w*sin(2.*tt+phaseB))+impact*stemHeight*stemHeight;
+    float crossSway=flex*.016*sin(tt+phaseB);
+    vec2 orthogonal=vec2(-windAxis.y,windAxis.x);
+    transformed.xz+=windAxis.xy*along+orthogonal*crossSway;
     ${
       leaf
         ? `
-      float flutter=breeze*uv.y*.008*sin(6.*tt+fall.w*81.);
+      float flutter=breeze*uv.y*.011*flightParams.w*sin(6.*tt+fall.w*81.);
       transformed.y+=flutter;
-      transformed.z+=flutter*.77;
-      if(fall.w < loss) {
-        float elapsed=lifetime-.66*fall.w;
-        float f=clamp(elapsed/(1.57+.63*fall.w),0.,1.);
-        if(fall.w<previousLoss||f>=1.) {
+      transformed.xz+=orthogonal*(flutter*.65);
+      if(fall.w < loss){
+        float elapsed=max(0.,lifetime-.66*fall.w);
+        float k=flightParams.y*(.52+.48*fall.w);
+        float u=elapsed*sqrt(flightParams.x*k);
+        float drop=k==0.?.5*flightParams.x*elapsed*elapsed:
+          (u+log((1.+exp(-2.*u))*.5))/k;
+        float f=fall.w<previousLoss?1.:clamp(drop/max(.0001,fall.y*flightParams.z),0.,1.);
+        if(f>=1.&&keepLitter<.5){
           transformed=vec3(0.);
         }else if(f>0.){
           vec3 rel=position-fall.xyz;
-          float spin=f*16.+fall.w*33.;
-          float s=sin(spin*f), c=cos(spin*f);
-          rel.xy=mat2(c,-s,s,c)*rel.xy;
-          vec3 center=fall.xyz+vec3(f*(.14*sin(29.*fall.w)+.15*breeze)+.033*sin(f*15.)*f,
-            -fall.y*pow(f,1.31), f*.132*cos(88.*fall.w));
-          transformed=center+rel*(1.-smoothstep(.88,1.,f));
+          float air=.4+1.2*flightParams.y;
+          float drift=breeze*air*f*(.1+.15*fall.w);
+          float swirl=.028*air*sin(15.*f)*sin(3.14159265*f);
+          vec2 shift=f*air*vec2(.13*sin(29.*fall.w),.12*cos(88.*fall.w))
+            +drift*windAxis.xy+vec2(swirl,-.72*swirl);
+          float spin=f*(4.+9.*flightParams.y+fall.w*11.);
+          float a=cos(spin), b=sin(spin);
+          rel.xy=mat2(a,b,-b,a)*rel.xy;
+          float tilt=.76*sin(spin*1.3);
+          float ct=cos(tilt),st=sin(tilt);
+          float settle=smoothstep(.83,1.,f);
+          float extent=1.-mix(1.,.34,keepLitter)*settle;
+          float ground=(.0007+fall.w*.0017)*settle;
+          transformed.x=fall.x+shift.x+rel.x*extent;
+          transformed.y=max(ground,fall.y*(1.-f)+(rel.y*ct-rel.z*st)*(1.-settle));
+          transformed.z=fall.z+shift.y+mix(rel.y*st+rel.z*ct,rel.z+.42*rel.y,settle)*extent;
         }
       }`
         : ''
@@ -238,7 +259,7 @@ export function addMotion(mesh, uniforms, leaf) {
   function hook(shader, depth = false) {
     Object.assign(shader.uniforms, uniforms)
     shader.vertexShader =
-      'uniform float clock,breeze,lifetime,previousLoss,loss,impact;\n' +
+      'uniform float clock,breeze,lifetime,previousLoss,loss,impact,keepLitter; uniform vec4 windAxis,flightParams;\n' +
       (leaf ? 'attribute vec4 fall;\n' : '') +
       shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + displacement)
     if (!depth) {
@@ -249,17 +270,14 @@ export function addMotion(mesh, uniforms, leaf) {
           `#include <color_fragment>
          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.32,0.155,0.052)*dot(diffuseColor.rgb,vec3(0.95)),decay*${leaf ? '1.0' : '0.62'});`,
         )
-      if (leaf)
-        shader.fragmentShader = shader.fragmentShader.replace(
-          '#include <opaque_fragment>',
-          `
-        outgoingLight+=diffuseColor.rgb*(0.20+0.11*max(0.,normal.z));
-        #include <opaque_fragment>`,
-        )
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        surfaceLamps(style, leaf) + '\n#include <opaque_fragment>',
+      )
     }
   }
   mesh.material.onBeforeCompile = (s) => hook(s)
-  mesh.material.customProgramCacheKey = () => (leaf ? 'leafMotion' : 'woodMotion')
+  mesh.material.customProgramCacheKey = () => (leaf ? 'leafMotion' : 'woodMotion') + style
   mesh.customDepthMaterial = new T.MeshDepthMaterial({
     depthPacking: T.RGBADepthPacking,
     map: mesh.material.map,

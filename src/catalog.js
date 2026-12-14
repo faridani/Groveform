@@ -1,7 +1,16 @@
 import { collection } from './collection.js'
+import {
+  modelStyles,
+  vectorStyles,
+  isVector,
+  healthStates,
+  stress,
+  extraDefaults,
+  extraLimits,
+} from './parameters.js'
 
 export const seasons = ['Spring', 'Summer', 'Autumn', 'Winter']
-export const styles = ['Natural', 'Low poly', 'Illustration', 'Pixel art']
+export const styles = [...modelStyles, ...vectorStyles, 'Pixel art']
 
 // Diameters and crown widths are fractions of the specimen height.
 function species(
@@ -231,6 +240,7 @@ export const limits = {
   wind: [0, 100, 1],
   shed: [5, 100, 1],
   seed: [1, 999999, 1],
+  ...extraLimits,
 }
 
 export function defaults(id, season = 'Summer') {
@@ -251,6 +261,10 @@ export function defaults(id, season = 'Summer') {
     wind: 28,
     windOn: false,
     shed: 28,
+    ...extraDefaults,
+    health: 'Healthy',
+    accent: null,
+    litter: false,
     style: 'Natural',
     mode: '3D',
     dead: false,
@@ -267,12 +281,15 @@ export function clean(input) {
   for (const [key, options] of Object.entries({
     season: seasons,
     style: styles,
+    health: healthStates,
     mode: ['2D', '2.5D', '3D'],
   })) {
     if (options.includes(input[key])) p[key] = input[key]
   }
-  if (p.mode === '2D') p.style = 'Illustration'
-  else if (p.style === 'Illustration') p.style = 'Natural'
+  if (p.mode === '2D' && !isVector(p.style)) p.style = 'Illustration'
+  if (p.mode !== '2D' && isVector(p.style)) p.style = 'Natural'
+  p.litter = input.litter === true
+  if (typeof input.accent === 'string' && /^#[\da-f]{6}$/i.test(input.accent)) p.accent = input.accent
   for (const key of ['color', 'bark']) if (/^#[\da-f]{6}$/i.test(input[key])) p[key] = input[key]
   p.windOn = input.windOn === true
   p.dead = input.dead === true
@@ -283,6 +300,7 @@ export const leafAmount = (p) =>
   p.season === 'Winter' && !byID(p.id).evergreen
     ? 0
     : (p.fullness / 100) *
+      (1 - stress(p) * 0.48) *
       (p.season === 'Autumn' && !byID(p.id).evergreen ? 0.81 : p.season === 'Spring' ? 0.87 : 1)
 export function rng(seed) {
   let x = seed | 0

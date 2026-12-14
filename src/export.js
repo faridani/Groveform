@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
 import { createPlant, disposePlant } from './mesh.js'
+import { motionSettings, windWeight, windMode, kick, writeFallPose, clipDuration } from './physics.js'
 
 function trimShedLeaves(geo, loss) {
   if (!loss) return
@@ -25,83 +26,97 @@ function trimShedLeaves(geo, loss) {
   geo.computeBoundingBox()
 }
 
-// Encode cyclic motion as harmonics so a 4-second loop needs only four morphs.
-// Non-looping clips use intermediate poses for the independently falling leaves.
-export function motionTracks(mesh, p, clip) {
-  const geo = mesh.geometry,
-    pos = geo.attributes.position,
-    fall = geo.attributes.fall
-  const strength = (p.wind || 28) / 100
+// Preserve previous shakes in the rest pose. Every vertex keeps its own
+// rank so later clips can release just the next share of the canopy.
+function settleLitter(geo, p, meters) {
+  const s = motionSettings(p, meters)
+  const { position, fall, normal } = geo.attributes
+  const threshold = p.dead ? 1 : p.loss
+  for (let j = 0; j < position.count; j++) {
+    if (fall.getW(j) >= threshold) continue
+    writeFallPose(
+      position.array,
+      3 * j,
+      s,
+      fall,
+      j,
+      position.getX(j),
+      position.getY(j),
+      position.getZ(j),
+      100,
+      false,
+    )
+    normal.setXYZ(j, 0, 1, 0)
+  }
+  geo.computeBoundingBox()
+}
+
+export function motionTracks(mesh, p, clip, meters = p.height) {
+  if (!['wind', 'shake', 'die'].includes(clip)) return []
+  const geo = mesh.geometry
+  const { position: pos, fall, uv } = geo.attributes
+  const s = motionSettings(p, meters)
+  const duration = clipDuration(p, clip)
   const targets = [],
     functions = []
-  const phase = (t) => Math.PI * 0.5 * t
+  const originalLoss = p.dead ? 1 : p.loss
   function add(name, pose, weight) {
     const array = new Float32Array(pos.count * 3)
-    for (let i = 0; i < pos.count; i++) pose(array, i * 3, pos.getX(i), pos.getY(i), pos.getZ(i), i)
-    const attribute = new T.BufferAttribute(array, 3)
-    attribute.name = name
-    targets.push(attribute)
+    for (let j = 0; j < pos.count; j++) {
+      if (fall && fall.getW(j) < originalLoss) continue
+      pose(array, 3 * j, pos.getX(j), pos.getY(j), pos.getZ(j), j)
+    }
+    const attr = new T.BufferAttribute(array, 3)
+    attr.name = name
+    targets.push(attr)
     functions.push(weight)
   }
   if (clip === 'wind') {
-    for (let k = 0; k < 4; k++) {
-      const first = k < 2
-      const offset = (k % 2) * Math.PI * 0.5
+    for (let mode = 0; mode < 6; mode++) {
+      if (mode >= 4 && (!fall || !s.flutter || originalLoss >= 1)) continue
+      if ((mode < 4 && !s.flex) || (mode >= 2 && mode < 4 && !s.gusts)) continue
       add(
-        'Breeze_' + k,
-        (a, i, x, y, z, j) => {
-          const bend = strength * Math.max(0, y) ** 2
-          a[i] = first
-            ? 0.045 * bend * Math.cos(2 * z + offset)
-            : 0.018 * bend * Math.sin(-4 * x + offset)
-          a[i + 2] = first ? 0.021 * bend * Math.cos(-3 * x + offset) : 0
-          if (fall && !first)
-            a[i + 1] =
-              strength * 0.009 * geo.attributes.uv.getY(j) * Math.sin(fall.getW(j) * 71 + offset)
-        },
-        (t) => (k % 2 ? -Math.cos(phase(t) * (first ? 1 : 2)) : Math.sin(phase(t) * (first ? 1 : 2))),
+        'Breeze_' + mode,
+        (a, i, x, y, z, j) => windMode(a, i, s, mode, x, y, z, uv.getY(j), fall?.getW(j) ?? 0),
+        (t) => windWeight(s, mode, t),
       )
     }
-  } else if (clip === 'shake' || clip === 'die') {
-    if (clip === 'shake')
+  } else {
+    if (clip === 'shake' && s.force) {
       add(
         'Shake',
-        (a, i, x, y) => {
-          a[i] = y * y * 0.07
+        (a, i, x, y, z) => {
+          const h = Math.max(0, y)
+          a[i] = h * h * s.dx
+          a[i + 2] = h * h * s.dz
         },
-        (t) => Math.sin(35 * t) * Math.exp(-4.4 * t),
+        (t) => (t >= duration ? 0 : kick(s, t)),
       )
-    if (fall)
-      for (let k = 1; k <= 5; k++) {
+    }
+    if (fall) {
+      const limit = clip === 'die' ? 1 : Math.min(1, p.loss + p.shed / 100)
+      const count = Math.min(15, Math.max(9, Math.ceil(duration * 2.7)))
+      const step = duration / count
+      for (let k = 1; k <= count; k++) {
         add(
           'Shed_' + k,
           (a, i, x, y, z, j) => {
-            const rank = fall.getW(j)
-            if (clip === 'shake' && rank >= p.loss + p.shed / 100) return
-            const f = T.MathUtils.clamp((k * 0.68 - 0.66 * rank) / (1.57 + 0.63 * rank), 0, 1)
-            const cx = fall.getX(j),
-              cy = fall.getY(j),
-              cz = fall.getZ(j)
-            const s = Math.sin(f * 9 + rank),
-              c = Math.cos(f * 9 + rank)
-            const rest = 1 - Math.pow(f, 4)
-            a[i] = cx + f * 0.14 * Math.sin(29 * rank) + rest * ((x - cx) * c - (y - cy) * s) - x
-            a[i + 1] = cy * (1 - f ** 1.31) + rest * ((y - cy) * c + (x - cx) * s) - y
-            a[i + 2] = cz + f * 0.13 * Math.cos(88 * rank) + rest * (z - cz) - z
+            if (fall.getW(j) < limit) writeFallPose(a, i, s, fall, j, x, y, z, k * step)
           },
-          (t) => Math.max(0, 1 - Math.abs(t / 0.68 - k)),
+          (t) => Math.max(0, 1 - Math.abs(t / step - k)),
         )
       }
+    }
   }
   if (!targets.length) return []
   geo.morphAttributes.position = targets
   geo.morphTargetsRelative = true
   mesh.updateMorphTargets()
-  const duration = clip === 'wind' ? 4 : 3.4,
-    times = [],
+  const frames = Math.round(duration * 30)
+  const times = [],
     weights = []
-  for (let frame = 0; frame <= Math.round(duration * 30); frame++) {
-    const t = frame / 30
+  for (let frame = 0; frame <= frames; frame++) {
+    const t = (duration * frame) / frames
     times.push(t)
     for (const fn of functions) weights.push(fn(t))
   }
@@ -189,7 +204,10 @@ export function exportScene(p, high, clip, studio = false) {
   const tracks = []
   for (const mesh of [...group.children]) {
     const geo = mesh.geometry
-    if (geo.attributes.fall) trimShedLeaves(geo, p.dead ? 1 : p.loss)
+    if (geo.attributes.fall) {
+      if (p.litter && (p.loss || p.dead)) settleLitter(geo, p, factor)
+      else trimShedLeaves(geo, p.dead ? 1 : p.loss)
+    }
     if (!geo.index.count) {
       group.remove(mesh)
       mesh.geometry.dispose()
@@ -203,9 +221,9 @@ export function exportScene(p, high, clip, studio = false) {
         col.setXYZ(i, l * 0.69, l * 0.56, l * 0.49)
       }
     }
+    tracks.push(...motionTracks(mesh, p, clip, factor))
     if (studio && geo.attributes.fall) leafAtlas(mesh, high)
     if (mesh.material.normalMap) tangents(geo)
-    tracks.push(...motionTracks(mesh, p, clip))
     geo.deleteAttribute('fall')
     // Bake metres directly into coordinates, including animation deltas.
     for (const arr of [geo.attributes.position, ...(geo.morphAttributes.position || [])])

@@ -59,11 +59,11 @@ try {
         body: `<!doctype html>
     <style>
     @font-face{font-family:dm;src:url(/font.woff2)}
-    body{margin:0;background:radial-gradient(ellipse at 45% 34%, #f8f8f4, #edf0e9 65%, #e2e7df)}
+    body{margin:0;height:100vh;background:radial-gradient(ellipse at 45% 34%, #f8f8f4, #edf0e9 65%, #e2e7df)}
     #viewport{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden}
     canvas,.vector{position:absolute}
     canvas{inset:0;width:100%;height:100%}
-    nav{display:flex;position:absolute;top:18px;left:50%;transform:translateX(-50%);font:600 18px dm, sans-serif;padding:4px;background:#ffffffca;color:#486456;border-radius:15px}
+    nav{display:flex;white-space:nowrap;width:max-content;position:absolute;top:18px;left:50%;transform:translateX(-50%);font:600 18px dm, sans-serif;padding:4px;background:#ffffffca;color:#486456;border-radius:15px}
     nav span{padding:6px 14px;border-radius:11px}
     nav .active{color:white;background:#1c6047}
     [hidden]{display:none!important}
@@ -99,6 +99,61 @@ try {
     number = 0
   }
 
+  // Label set changes and growth differences use a fixed seed and camera.
+  const surfaces = [
+    'Natural',
+    'Cartoon',
+    'Cubism',
+    'Clay',
+    'Porcelain',
+    'Low poly',
+    'Pixel art',
+    'Ink',
+    'Cut paper',
+    'Illustration',
+  ]
+  for (const style of surfaces) {
+    const flat = ['Illustration', 'Ink', 'Cut paper'].includes(style)
+    await plant({
+      id: 'maple',
+      mode: flat ? '2D' : '3D',
+      style,
+      options: { width: 0.96 },
+      zoom: flat ? 1.18 : 1.02,
+      labels: [style],
+      active: style,
+    })
+    await capture(14)
+  }
+  await finish('maple-styles')
+
+  const healthLabels = ['Healthy', 'Semi-healthy', 'Sick']
+  for (const health of healthLabels) {
+    await plant({ id: 'birch', options: { health }, zoom: 1.1, labels: healthLabels, active: health })
+    await capture(20)
+  }
+  await finish('birch-health')
+
+  for (const [bloom, bloomsize, accent] of [
+    [26, 80, '#fa6827'],
+    [64, 90, '#ff7f3b'],
+    [100, 110, '#e5252d'],
+    [100, 126, '#9242b6'],
+    [70, 114, '#ed789c'],
+  ]) {
+    const title = bloom + '% density · ' + bloomsize + '% size'
+    await plant({
+      id: 'poppy',
+      style: 'Natural',
+      options: { bloom, bloomsize, accent, width: 0.86 },
+      zoom: 1.06,
+      labels: [title],
+      active: title,
+    })
+    await capture(16)
+  }
+  await finish('poppy-blooms')
+
   const modes = ['2D', '2.5D', '3D']
   await plant({
     id: 'sunflower',
@@ -113,7 +168,7 @@ try {
     id: 'sunflower',
     mode: '2.5D',
     style: 'Low poly',
-    zoom: 1.16,
+    zoom: 1.08,
     labels: modes,
     active: '2.5D',
   })
@@ -143,10 +198,14 @@ try {
   }
   await finish('lavender-wind')
   for (const [id, event, width] of [
-    ['apple', 'shake', 0.88],
+    ['apple', 'shake', 0.78],
     ['jacaranda', 'die', 0.92],
   ]) {
-    await plant({ id, options: { width, shed: 58 }, zoom: 1.01 })
+    await plant({
+      id,
+      options: { width, shed: 58, litter: event === 'shake', gravity: 0.78, drag: 75 },
+      zoom: event === 'shake' ? 0.94 : 1.01,
+    })
     await capture(9)
     await page.evaluate((action) => window.gallery.effect(action), event)
     for (let i = 0; i < 41; i++) {

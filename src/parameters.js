@@ -1,0 +1,150 @@
+// Shared by the editor, project loader, procedural generators and JSON CLI.
+export const healthStates = ['Healthy', 'Semi-healthy', 'Sick']
+export const stress = (p) => (p.health === 'Sick' ? 1 : p.health === 'Semi-healthy' ? 0.47 : 0)
+export const modelStyles = ['Natural', 'Low poly', 'Cartoon', 'Cubism', 'Clay', 'Porcelain']
+export const vectorStyles = ['Illustration', 'Ink', 'Cut paper']
+export const isVector = (style) => vectorStyles.includes(style)
+export const isSolid = (style) => modelStyles.includes(style) && style !== 'Natural'
+export const slug = (style) => style.toLowerCase().replaceAll(' ', '-')
+
+// Values are [minimum, maximum, step, default, label, unit, tooltip].
+export const shapeParameters = {
+  maturity: [
+    0,
+    100,
+    1,
+    100,
+    'Maturity',
+    '%',
+    'Younger plants have thinner stems and fewer branches at the same height.',
+  ],
+  lift: [
+    -60,
+    60,
+    1,
+    0,
+    'Crown lift',
+    '%',
+    'Raise or lower branch attachments while holding the root and growing tip in place.',
+  ],
+  bloom: [
+    0,
+    100,
+    1,
+    100,
+    'Flower density',
+    '%',
+    'Thin blossoms, fruit or seed heads separately from the leaves.',
+  ],
+  bloomsize: [
+    40,
+    180,
+    1,
+    100,
+    'Flower size',
+    '%',
+    'Scale heads and fruit around their attachment points.',
+  ],
+  lean: [-25, 25, 1, 0, 'Lean', '°', 'Bend the growth axis left or right, keeping the roots fixed.'],
+  droop: [0, 100, 1, 0, 'Droop', '%', 'Bow outer branches and curl leaf tips downward.'],
+  variation: [
+    0,
+    100,
+    1,
+    0,
+    'Color variation',
+    '%',
+    'Vary color across individual leaves and flower heads.',
+  ],
+}
+export const windParameters = {
+  direction: [
+    0,
+    360,
+    1,
+    0,
+    'Wind direction',
+    '°',
+    '0° blows along +X. Turn toward +Z at 90° and reverse at 180°.',
+  ],
+  gusts: [0, 100, 1, 36, 'Gust strength', '%', 'Layer faster gusts over the main sway.'],
+  flexibility: [
+    0,
+    200,
+    1,
+    100,
+    'Flexibility',
+    '%',
+    'Increase stem movement, or stiffen branches against wind and shocks.',
+  ],
+  flutter: [0, 200, 1, 100, 'Leaf flutter', '%', 'Adjust the faster motion at leaf tips.'],
+  speed: [0.5, 2, 0.05, 1, 'Wind speed', '×', 'Controls the playback speed of the wind cycle.'],
+}
+export const fallParameters = {
+  force: [
+    0,
+    200,
+    1,
+    100,
+    'Shake force',
+    '%',
+    'Set the initial push without changing the fraction of foliage released.',
+  ],
+  damping: [0, 100, 1, 50, 'Damping', '%', 'Higher damping makes shaking settle faster.'],
+  gravity: [0.4, 2, 0.05, 1, 'Gravity', 'g', 'Scale the downward acceleration of detached leaves.'],
+  drag: [
+    0,
+    100,
+    1,
+    50,
+    'Air resistance',
+    '%',
+    'Slow the descent, increase drift and let leaves tumble.',
+  ],
+}
+export const dynamics = { ...windParameters, ...fallParameters }
+export const tuning = { ...shapeParameters, ...dynamics }
+export const extraDefaults = Object.fromEntries(Object.entries(tuning).map(([k, s]) => [k, s[3]]))
+export const extraLimits = Object.fromEntries(Object.entries(tuning).map(([k, s]) => [k, s.slice(0, 3)]))
+const bloomColors = {
+  flower: '#ed669a',
+  shrub: '#997ee5',
+  strelitzia: '#ff8615',
+  yucca: '#fff7d1',
+  aloe: '#e5380d',
+  silk: '#ff7797',
+  azalea: '#f62c76',
+  cherry: '#ffc2d5',
+  jacaranda: '#9152df',
+  apple: '#f13819',
+  olive: '#727533',
+  date: '#b16a27',
+  pampas: '#f5daa6',
+  cattail: '#663818',
+  fescue: '#c9ad73',
+}
+export function decoration(sp, season) {
+  const color = sp.form?.petal ?? bloomColors[sp.id]
+  if (!color) return null
+  const springFruit = sp.form?.fruit && season === 'Spring'
+  const fruit = sp.id === 'date' || (sp.form?.fruit && !springFruit)
+  const seeds = sp.kind === 'meadow'
+  const label = fruit ? 'Fruit' : seeds ? 'Seed heads' : 'Flowers'
+  const noun = fruit ? 'Fruit' : seeds ? 'Seed head' : 'Flower'
+  const hue = springFruit ? '#fce4eb' : sp.id === 'olive' && season === 'Autumn' ? '#453042' : color
+  const seasonText =
+    sp.id === 'date'
+      ? 'Autumn'
+      : sp.id === 'cherry'
+        ? 'Spring'
+        : sp.id === 'shrub'
+          ? 'Summer'
+          : sp.form?.flower
+            ? 'Spring and summer'
+            : null
+  return { label, noun, color: hue, seasonText }
+}
+export const weatherKeys = ['windOn', 'wind', 'shed', 'litter', ...Object.keys(dynamics)]
+export function weatherOf(p) {
+  return Object.fromEntries(weatherKeys.map((key) => [key, p[key]]))
+}

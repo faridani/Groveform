@@ -1,0 +1,122 @@
+// Shared motion model. Positions use normalized growth units. Vertical travel
+// is evaluated in metres, then converted back to the mesh's coordinate space.
+import { stress } from './parameters.js'
+
+export const tau = Math.PI * 2
+export const clamp = (x) => Math.min(1, Math.max(0, x))
+export const smooth = (x) => clamp(x) ** 2 * (3 - 2 * clamp(x))
+// Keep loop boundaries on 30 fps frames for FBX resampling.
+export const secondsPerLoop = (p) => Math.round(120 / p.speed) / 30
+export function motionSettings(p, meters = p.height) {
+  const theta = (p.direction * Math.PI) / 180
+  // Stiffer, thicker stems deflect less. Height is normalized so the same
+  // species responds consistently at different presentation scales.
+  const flex = (p.flexibility / 100) * Math.sqrt(100 / Math.max(35, p.girth)) * (1 + 0.17 * stress(p))
+  return {
+    dx: Math.cos(theta),
+    dz: Math.sin(theta),
+    meters,
+    flex,
+    wind: p.wind / 100,
+    gusts: p.gusts / 100,
+    flutter: p.flutter / 100,
+    period: secondsPerLoop(p),
+    decay: 1.3 + 0.071 * p.damping,
+    omega: 24 / Math.sqrt(0.45 + 0.55 * flex),
+    force: ((0.081 * p.force) / 100) * flex,
+    gravity: p.gravity * 9.81,
+    drag: p.drag / 100,
+    drift: p.windOn ? p.wind / 100 : 0,
+    litter: p.litter,
+  }
+}
+export function kick(s, t) {
+  return s.force * Math.sin(s.omega * t) * Math.exp(-s.decay * t)
+}
+
+// Quadratic drag, dv/dt = g - k*v^2. Evaluate log(cosh) without overflow.
+// In still air with k=0 this reduces to the familiar free-fall equation.
+export function fallDistance(g, k, t) {
+  if (k === 0) return 0.5 * g * t * t
+  const u = t * Math.sqrt(g * k)
+  return (u + Math.log((1 + Math.exp(-2 * u)) * 0.5)) / k
+}
+export function dropTime(height, g, k) {
+  const h = Math.max(0, height)
+  if (!k) return Math.sqrt((2 * h) / g)
+  return Math.acosh(Math.exp(k * h)) / Math.sqrt(g * k)
+}
+export function clipDuration(p, clip) {
+  if (clip === 'wind') return secondsPerLoop(p)
+  if (!['shake', 'die'].includes(clip)) return 0
+  const fall = dropTime(p.height, 9.81 * p.gravity, p.drag / 100)
+  // Include the last release and a short hold after ground contact.
+  return Math.max(3.4, Math.ceil((fall + 0.97) * 30) / 30)
+}
+export function flight(s, rank, cy, t) {
+  const elapsed = Math.max(0, t - 0.66 * rank)
+  const distance = Math.max(0.0001, cy * s.meters)
+  const k = s.drag * (0.52 + 0.48 * rank)
+  const fraction = clamp(fallDistance(s.gravity, k, elapsed) / distance)
+  const f = fraction
+  const air = 0.4 + 1.2 * s.drag
+  const gust = s.drift * air * f * (0.1 + 0.15 * rank)
+  const swirl = 0.028 * air * Math.sin(15 * f) * Math.sin(Math.PI * f)
+  const offsetX = f * 0.13 * Math.sin(29 * rank) * air + gust * s.dx + swirl
+  const offsetZ = f * 0.12 * Math.cos(88 * rank) * air + gust * s.dz - swirl * 0.72
+  const spin = f * (4 + 9 * s.drag + rank * 11)
+  const settle = smooth((f - 0.83) / 0.17)
+  return { fraction, offsetX, offsetZ, spin, settle }
+}
+
+// Write either a position or a morph offset. All vertices of a single leaf
+// tumble around the same attachment center, then flatten above the soil.
+export function writeFallPose(out, i, s, fall, j, x, y, z, t, delta = true) {
+  const rank = fall.getW(j),
+    cx = fall.getX(j),
+    cy = fall.getY(j),
+    cz = fall.getZ(j)
+  const { fraction: f, offsetX, offsetZ, spin, settle } = flight(s, rank, cy, t)
+  const a = Math.cos(spin),
+    b = Math.sin(spin)
+  const u = (x - cx) * a - (y - cy) * b
+  const v = (x - cx) * b + (y - cy) * a
+  const w = z - cz
+  const tilt = 0.76 * Math.sin(spin * 1.3)
+  const ct = Math.cos(tilt),
+    st = Math.sin(tilt)
+  const scale = s.litter ? 1 - 0.34 * settle : 1 - settle
+  const restY = (0.0007 + rank * 0.0017) * settle
+  out[i] = cx + offsetX + u * scale - (delta ? x : 0)
+  out[i + 1] = Math.max(restY, cy * (1 - f) + (v * ct - w * st) * (1 - settle)) - (delta ? y : 0)
+  out[i + 2] =
+    cz + offsetZ + ((v * st + w * ct) * (1 - settle) + (w + 0.42 * v) * settle) * scale - (delta ? z : 0)
+}
+
+// Coefficients of three pairs of harmonics, also evaluated by the viewport
+// shader. A full cycle is represented by at most six morph targets.
+export function windMode(out, i, s, mode, x, y, z, tip, rank) {
+  const h = Math.max(y, 0)
+  const h2 = h * h * s.wind
+  const cos = mode % 2 === 1
+  const wave = (phase) => (cos ? Math.sin(phase) : Math.cos(phase))
+  let along = 0,
+    cross = 0,
+    up = 0
+  if (mode < 2) {
+    along = 0.055 * h2 * s.flex * wave(z * 2 - 0.62 * h)
+    cross = 0.016 * h2 * s.flex * wave(-x * 4 - 0.85 * h)
+  } else if (mode < 4) {
+    along = 0.04 * h2 * s.flex * s.gusts * wave(-x * 4 - 0.85 * h)
+  } else {
+    up = 0.011 * s.flutter * s.wind * tip * wave(rank * 81)
+    cross = 0.65 * up
+  }
+  out[i] = s.dx * along - s.dz * cross
+  out[i + 1] = up
+  out[i + 2] = s.dz * along + s.dx * cross
+}
+export function windWeight(s, mode, t) {
+  const phase = ((t * tau) / s.period) * (mode < 2 ? 1 : mode < 4 ? 2 : 6)
+  return mode % 2 ? Math.cos(phase) : Math.sin(phase)
+}

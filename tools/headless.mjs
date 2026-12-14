@@ -50,8 +50,18 @@ export async function openRenderer() {
     }
     check()
     return {
-      async render(plant, verify = false, size = 384) {
-        const data = await page.evaluate((args) => window.engine.render(...args), [plant, verify, size])
+      async vector(plant) {
+        const svg = await page.evaluate((p) => window.engine.vector(p), plant)
+        check()
+        if (!svg.includes('<svg') || /NaN|Infinity|undefined/.test(svg))
+          throw Error('Invalid vector rendering')
+        return svg
+      },
+      async render(plant, verify = false, size = 384, turns = 1) {
+        const data = await page.evaluate(
+          (args) => window.engine.render(...args),
+          [plant, verify, size, turns],
+        )
         check()
         return Buffer.from(data.split(',')[1], 'base64')
       },

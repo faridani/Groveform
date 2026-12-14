@@ -9,7 +9,13 @@ const view = new Viewport(
 let url
 window.engine = {
   ready: view.ready,
-  async render(p, verify, size) {
+  vector(p) {
+    view.set(p)
+    view.m.clock.value = 0
+    view.draw()
+    return view.svg()
+  },
+  async render(p, verify, size, turns = 1) {
     if (verify) {
       view.set({ ...p, style: 'Illustration', mode: '2D' })
       view.draw()
@@ -23,9 +29,10 @@ window.engine = {
       view.draw()
     }
     view.set(p)
+    view.m.clock.value = 0
     view.draw()
     if (verify && view.tree.children.length !== 2) throw Error('Incomplete natural model')
-    const png = await view.capture(size)
+    const png = await view.capture(size, turns)
     if (verify) {
       const img = await createImageBitmap(png)
       const canvas = document.createElement('canvas')

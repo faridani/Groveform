@@ -34,6 +34,7 @@ for arg in sys.argv[sys.argv.index('--') + 1:]:
             assert all(abs(a - b) < .002 for a, b in zip(samples[0], samples[-1])), "Wind loop is open"
             assert any(value < -.1 for value in samples[2]), "Negative sway was clipped"
         seconds = (end - 1) / scene.render.fps
-        assert abs(seconds - (4 if manifest["animation"] == "wind" else 3.4)) < .05, seconds
+        expected = manifest.get("durationSeconds", 4 if manifest["animation"] == "wind" else 3.4)
+        assert abs(seconds - expected) < .05, seconds
     if manifest['files']['textures']:
         assert any('Foliage' in img.filepath for img in bpy.data.images) or len(meshes) == 1

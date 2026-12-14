@@ -2,6 +2,9 @@ import * as T from 'three'
 import { grow, v } from './grow.js'
 import { byID, rng, leafAmount } from './catalog.js'
 import { plantMaterial, addMotion } from './materials.js'
+import { leafTint } from './condition.js'
+import { isSolid } from './parameters.js'
+import { finishSurface } from './styling.js'
 
 class Buffer {
   pos = []
@@ -46,26 +49,33 @@ function woodMesh(p, limbs, poly, detailed) {
     const stem = role === 'trunk',
       root = role === 'root'
     if (poly && role === 'twig') continue
-    const sides = poly
-      ? stem
-        ? 9
-        : 5
-      : stem
-        ? detailed
-          ? 34
-          : 21
-        : root
-          ? 11
-          : role === 'twig'
-            ? 3
-            : radius > 0.007
-              ? 10
-              : 6
-    const step = poly && line.length > 8 ? 2 : 1
+    const sides =
+      p.style === 'Cubism'
+        ? stem
+          ? 5
+          : 4
+        : poly
+          ? stem
+            ? 9
+            : 5
+          : stem
+            ? detailed
+              ? 34
+              : 21
+            : root
+              ? 11
+              : role === 'twig'
+                ? 3
+                : radius > 0.007
+                  ? 10
+                  : 6
+    const step = p.style === 'Cubism' && line.length >= 10 ? 3 : poly && line.length > 8 ? 2 : 1
     let normal = v(0, 0, 1),
       travel = 0,
       prev
-    for (let i = 0; i < line.length; i += step) {
+    // Keep the true branch endpoint even when a stylized mesh skips rings.
+    for (let sample = 0; sample < line.length - 1 + step; sample += step) {
+      const i = Math.min(sample, line.length - 1)
       const pos = line[i],
         t = i / (line.length - 1)
       const tangent = line[Math.min(line.length - 1, i + 1)]
@@ -76,7 +86,7 @@ function woodMesh(p, limbs, poly, detailed) {
         normal = Math.abs(tangent.y) > 0.9 ? v(1, 0, 0) : v(0, 1, 0)
       const axis = tangent.clone().cross(normal).normalize()
       normal = axis.clone().cross(tangent).normalize()
-      if (i > 0) travel += line[i - step].distanceTo(pos)
+      if (i > 0) travel += line[sample - step].distanceTo(pos)
       const flare = stem ? 1 + 0.83 * Math.exp(-t * 22) : 1
       const palm = stem && (p.id === 'palm' || sp.kind === 'palmFan')
       const rad =
@@ -118,6 +128,8 @@ function woodMesh(p, limbs, poly, detailed) {
 
 const ico = new T.IcosahedronGeometry(1, 1).attributes.position
 const bud = new T.IcosahedronGeometry(1, 0).attributes.position
+const block = new T.BoxGeometry(1.59, 1.51, 1.45).toNonIndexed().attributes.position
+const round = new T.IcosahedronGeometry(1, 2).attributes.position
 function foliageMesh(p, model, poly, detailed) {
   const buf = new Buffer(),
     color = new T.Color(p.color)
@@ -125,22 +137,29 @@ function foliageMesh(p, model, poly, detailed) {
     amount = leafAmount(p)
   const shrub = p.id === 'shrub',
     scale = p.size / 100
+  const rounded = ['Cartoon', 'Porcelain', 'Clay'].includes(p.style)
+  const crown = p.style === 'Cubism' ? block : rounded ? round : ico
   if (poly && model.sprays.length && amount) {
     for (const { c, rx, ry, rz, shade } of model.sprays) {
       const rank = random()
       const vol = 0.27 + 0.85 * Math.pow(amount, 0.52) * Math.pow(scale, 0.55)
       if (random() > 0.42 + amount) continue
       const rad = v(rx, ry, rz).multiplyScalar(vol)
-      const clr = color.clone().multiplyScalar(shade * random(0.68, 1.22))
+      const clr = leafTint(color.clone().multiplyScalar(shade * random(0.68, 1.22)), p, rank)
       const swirl = random(0, 6.28)
-      for (let j = 0; j < ico.count; j += 3) {
+      for (let j = 0; j < crown.count; j += 3) {
         const base = buf.n
         for (let k = 0; k < 3; k++) {
           const pt = v()
-            .fromBufferAttribute(ico, j + k)
+            .fromBufferAttribute(crown, j + k)
             .applyAxisAngle(v(0, 1, 0), swirl)
           const light = 0.84 + 0.23 * pt.y
-          const wobble = 1 + 0.11 * Math.sin((pt.x + pt.z) * 23 + swirl)
+          if (p.style === 'Cubism') {
+            pt.x += pt.y * 0.22
+            pt.y += pt.z * 0.17
+            pt.applyAxisAngle(v(0, 0, 1), 0.66 * Math.sin(swirl))
+          }
+          const wobble = 1 + (rounded ? 0.04 : 0.11) * Math.sin((pt.x + pt.z) * 23 + swirl)
           buf.point(
             pt.multiplyScalar(wobble).multiply(rad).add(c),
             0,
@@ -160,8 +179,9 @@ function foliageMesh(p, model, poly, detailed) {
     p.id === 'palm' ||
     ['palmFan', 'branchFan'].includes(sp.kind)
   for (const { center, radii, tint, rank, shade } of model.ornaments || []) {
-    const shape = poly || (!detailed && radii.x < 0.025) ? bud : ico
-    const clr = new T.Color(tint).multiplyScalar(shade)
+    const shape =
+      p.style === 'Cubism' ? block : rounded ? ico : poly || (!detailed && radii.x < 0.025) ? bud : ico
+    const clr = leafTint(new T.Color(tint).multiplyScalar(shade), p, rank)
     for (let j = 0; j < shape.count; j += 3) {
       const base = buf.n
       for (let k = 0; k < 3; k++) {
@@ -190,8 +210,23 @@ function foliageMesh(p, model, poly, detailed) {
             ? new T.Color(shrub ? '#997ee5' : '#ed669a')
             : color.clone()
       clr.offsetHSL(random(-0.019, 0.019), random(-0.067, 0.051), random(-0.021, 0.048))
-      clr.multiplyScalar(shade)
-      const segments = plant ? (detailed ? 8 : poly ? 3 : 5) : detailed ? 3 : poly ? 2 : 1
+      leafTint(clr.multiplyScalar(shade), p, rank)
+      const segments =
+        p.style === 'Cubism'
+          ? 2
+          : plant
+            ? detailed
+              ? 8
+              : poly
+                ? 3
+                : rounded
+                  ? 7
+                  : 5
+            : detailed
+              ? 3
+              : poly
+                ? 2
+                : 1
       const fold = plant || detailed
       const across = fold ? 2 : 1
       const len = side.length()
@@ -201,7 +236,12 @@ function foliageMesh(p, model, poly, detailed) {
         const center = base.clone().lerp(tip, t)
         center.y += bow * 4 * t * (1 - t)
         const c = clr.clone().multiplyScalar(0.76 + 0.35 * t)
-        const breadth = poly ? 0.06 + Math.sin(t * Math.PI) ** 0.61 : 1
+        const breadth =
+          p.style === 'Cubism'
+            ? 0.28 + 0.72 * Math.sin(Math.PI * t)
+            : poly
+              ? 0.06 + Math.sin(t * Math.PI) ** 0.61
+              : 1
         for (let j = 0; j <= across; j++) {
           const u = j / across,
             point = center.clone().addScaledVector(side, (2 * u - 1) * breadth)
@@ -219,7 +259,7 @@ function foliageMesh(p, model, poly, detailed) {
 }
 
 export function createPlant(p, uniforms, { detailed = false, model } = {}) {
-  const poly = p.style === 'Low poly'
+  const poly = isSolid(p.style)
   model ??= grow(p, poly && p.id !== 'shrub' ? 0 : detailed ? 2 : 1)
   const group = new T.Group()
   group.name = byID(p.id).name.replaceAll(' ', '_')
@@ -228,10 +268,10 @@ export function createPlant(p, uniforms, { detailed = false, model } = {}) {
       ? foliageMesh(p, model, poly, detailed)
       : woodMesh(p, model.limbs, poly, detailed)
     if (!geometry) continue
-    const mesh = new T.Mesh(geometry, plantMaterial(p, leaves, poly))
+    const mesh = new T.Mesh(finishSurface(geometry, p, leaves), plantMaterial(p, leaves, poly))
     mesh.name = leaves ? 'Foliage' : 'Wood'
     mesh.castShadow = mesh.receiveShadow = true
-    if (uniforms) addMotion(mesh, uniforms, leaves)
+    if (uniforms) addMotion(mesh, uniforms, leaves, p.style)
     group.add(mesh)
   }
   // Measure the actual mesh including tips so the exported height is in metres.

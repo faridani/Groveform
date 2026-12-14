@@ -1,0 +1,22 @@
+{
+  "species": "apple",
+  "season": "summer",
+  "style": "cartoon",
+  "health": "healthy",
+  "height": 3.6,
+  "seed": 701,
+  "maturity": 80,
+  "lean": -4,
+  "bloomsize": 128,
+  "accent": "#ed481c",
+  "animation": "shake",
+  "shed": 52,
+  "force": 135,
+  "gravity": 0.8,
+  "drag": 80,
+  "litter": true,
+  "target": "both",
+  "vector": "ink",
+  "sprites": "pixel-art",
+  "framesize": 256
+}

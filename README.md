@@ -11,8 +11,10 @@ Groveform is a procedural plant editor with [50 tree and plant presets](Examples
 | ![Corn poppy switching views, swaying and shedding petals in the original screen recording](docs/gallery/corn-poppy.gif) | ![Sunflower moving from a 2D illustration to an isometric low-poly view and a 3D orbit](docs/gallery/sunflower-views.gif) | ![Ginkgo canopy changing from spring green to summer green, autumn gold and bare winter branches](docs/gallery/ginkgo-seasons.gif) |
 | **Lavender · Wind** | **Apple tree · Shake** | **Jacaranda · Die** |
 | ![Lavender stems swaying in the wind](docs/gallery/lavender-wind.gif) | ![A shake dislodges part of an apple tree canopy](docs/gallery/apple-shake.gif) | ![Jacaranda foliage turns brown and falls away to reveal bare branches](docs/gallery/jacaranda-die.gif) |
+| **Japanese maple · Ten styles** | **Silver birch · Plant health** | **Corn poppy · Bloom controls** |
+| ![Maple in Natural, Cartoon, Cubism, Clay, Porcelain, Low poly, Pixel art, Ink, Cut paper and Illustration styles](docs/gallery/maple-styles.gif) | ![A birch progressing through healthy, semi-healthy and sick states](docs/gallery/birch-health.gif) | ![Corn poppy with changing flower density, petal sizes and colors](docs/gallery/poppy-blooms.gif) |
 
-The corn poppy GIF comes from the original 11.7-second screen recording. The other five animations use the editor's renderer. In the studio, adjust the wind strength or leaves lost per shake using the arrow beside **Wind**. Use **Regrow** to restore foliage.
+The first corn poppy GIF comes from the original 11.7-second screen recording. The other eight animations use Groveform's renderer.
 
 ## Start
 
@@ -32,13 +34,19 @@ Run `node tools/cli.mjs list` for the 50 species IDs and `node tools/cli.mjs sch
 
 This creates a Unity FBX and textures, an Unreal GLB, a preview, an editable project and a manifest in `generated/cherry-42`. Use `--input` with the [spring cherry](Examples/spring-cherry.json) and [wind-animated sunflower](Examples/sunflower-wind.json) example jobs to recreate those assets.
 
+Try the [orchard job](Examples/orchard.json) to generate an animated cartoon apple tree, an ink drawing and an eight-angle pixel-art sheet together.
+
+```powershell
+node tools/cli.mjs generate --input Examples/orchard.json
+```
+
 ## Make a plant
 
 1. Pick from [50 presets](Examples/Plant%20library.png) including 27 trees and 23 other plants. Search by common or botanical name. Hover a thumbnail and use its heart to keep it in Favorites.
 2. Use **Structure** and **Foliage** to edit the plant. Type in the number boxes for exact values. Height sets the nominal height in metres. Crown width or spread controls the crown envelope as a percentage of height. The specific seed, branch reach and leaf size affect the final silhouette. Thickness and leaf size are relative to that species' default.
 3. Click the shuffle icon beside **Seed** for a variation. Reusing a seed with identical parameters reproduces the same growth. The season sets the foliage palette and density. Deciduous trees lose their foliage in winter. Use the color swatches to override the defaults.
 4. Drag to orbit in 3D. Right-drag or Shift-drag to pan. In 2.5D the camera stays at a 30-degree elevation. In 2D dragging pans the illustration. Scroll to zoom. Double-click the viewport or press Home to reset it.
-5. Turn on **Wind** to bend the plant and flutter its leaves. Use the adjacent arrow to set wind strength and the fraction of leaves lost per shake. **Shake** removes another share of the original canopy each time. **Die** sheds all the foliage. **Regrow** restores it. These are visual behaviors, without a time-based plant health model.
+5. Turn on **Wind** to bend the plant and flutter its leaves. **Shake** removes another share of the original canopy each time. **Die** strips the plant. **Regrow** restores foliage and clears the ground.
 6. Use **Save** for a portable `.grove.json` file. Use the project name menu to open, rename or start a project. This browser remembers the last state per local address. Separate saved projects are useful for variations.
 
 | Shortcut | Action |
@@ -47,6 +55,30 @@ This creates a Unity FBX and textures, an Unreal GLB, a preview, an editable pro
 | Ctrl+Z / Ctrl+Shift+Z | Undo / redo plant edits |
 | F / G | Focus the viewport / toggle grid |
 | Home | Reset the camera |
+
+## Shape a specimen
+
+Select **Plant** in Properties. **Maturity** controls branching, girth and spread while preserving the target model height. Use **Crown lift** to raise or lower the branches, **Lean** to bend the growth axis and **Droop** to curl blades and lower the outer canopy. Change **Color variation** to add differences between leaves.
+
+**Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
+
+| Style | Appearance and output |
+| --- | --- |
+| Natural | Individual textured leaves and bark, with optional high detail at export. |
+| Low poly | Faceted geometry with vertex colors. |
+| Cartoon | Round crowns, saturated color, bands of light and dark edges. |
+| Cubism | Angular crowns and distinct color on each plane. |
+| Clay and Porcelain | Matte terracotta or glazed ivory and cobalt. |
+| Pixel art | Outlined raster image from a 3D model. |
+| Illustration, Ink and Cut paper | Vector shapes, monochrome hatching or folded polygon artwork. Choose SVG or PNG. |
+
+Mesh exports preserve shape and vertex color. The final look also depends on the target engine's lighting and shaders. Cartoon edge shading and porcelain highlights are viewport effects. Use a PNG or sprite sheet to preserve the rendered appearance.
+
+## Animate the plant
+
+Open **Physics**, choose **Breeze**, **Gusts** or **Storm**, and drag the compass to change the wind direction. Adjust wind speed, gust strength, flexibility and leaf flutter independently. **Test bend** applies an impulse to preview force and damping without dropping foliage.
+
+**Leaves per shake** controls how much falls. **Shake force** controls the initial displacement. The stem settles like a damped spring. Leaf descent uses gravity, plant height and quadratic air resistance. Enable **Keep fallen leaves** to leave a layer on the ground. The floor is flat, and leaves do not collide with other leaves or branches. For a looping clip choose Wind. For one-shot clips start from a live canopy and select Shake or Die in Export.
 
 ## Choose an export
 
@@ -85,9 +117,10 @@ Use Node 22 or newer. After cloning, run `npm ci`, then `npm run dev`. This buil
 - `npm run test:browser` exercises the interface and validates a wind GLB with the Khronos validator. Run it with the local server running on port 4692 and Chrome installed.
 - `node tests/browser.mjs exports` checks both shedding clips, the Cycles output and low-poly packages. `node tests/browser.mjs studio high` produces and checks the detailed studio ZIP.
 - `npm run test:library` selects all 50 cards in the editor, checks filters, search and favorites, and saves the spring cherry.
+- `npm run test:controls` exercises the style selector, growth controls, wind and fall settings, health, undo, save, reopening and mobile layout.
 - `npm run test:cli` generates engine files, checks collision handling and reimports three animated FBX variants to sample their actual motion in Blender. Requires Chrome and Blender.
 - `npm run cards` renders the library sequentially. Each card passes an illustration, isometric, pixel-art, natural preview and GLB check before writing the thumbnail. Use `npm run cards -- cherry` to regenerate a single card. Follow with `node tools/contact-sheet.mjs` and `npm run build`.
-- After building, run `node tools/gallery.mjs` with Chrome and FFmpeg to recapture the five procedural GIFs. Supply the source MP4 as an optional argument to regenerate the recorded corn poppy as well.
+- After building, run `node tools/gallery.mjs` with Chrome and FFmpeg to recapture the eight procedural GIFs. Supply the source MP4 as an optional argument to regenerate the recorded corn poppy as well.
 - `tools/studio.py` is the Blender conversion script. The web server passes local, self-contained binary models to a separate background Blender process. Its temporary conversion directory is removed after every request.
 
 ## Assets and licenses

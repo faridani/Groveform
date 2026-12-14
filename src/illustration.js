@@ -1,5 +1,7 @@
 import { Color } from 'three'
 import { grow } from './grow.js'
+import { leafTint, showBloom, growthStage } from './condition.js'
+import { flight } from './physics.js'
 import { rng, leafAmount, byID } from './catalog.js'
 
 const q = (n) => Math.round(n * 1000)
@@ -10,10 +12,15 @@ const path = (d, c) => '<path d="' + d + '" fill="' + c + '"/>'
 // The vector view uses cut paper shapes along the same boughs as the 3D mesh.
 export function illustration(p) {
   const { limbs, sprays, blades, ornaments } = grow(p, 0)
+  const age = growthStage(p)
   const sp = byID(p.id)
   const r = rng(p.seed + 55),
     amount = leafAmount(p)
   const trunk = p.dead ? '#705944' : p.bark
+  const paper = p.style === 'Cut paper',
+    ink = p.style === 'Ink'
+  const foliageColor = (hex, m, rank) =>
+    '#' + leafTint(new Color(hex).multiplyScalar(m), p, rank).getHexString()
   let twigs = '',
     back = '',
     front = ''
@@ -51,10 +58,27 @@ export function illustration(p) {
       const w = q(rx * s),
         h = q(ry * s),
         lit = shade * (0.82 + c.z * 0.68 + r(-0.18, 0.22))
-      const light = tint(p.color, lit * 1.32),
-        dark = tint(p.color, lit * 0.73)
+      const light = foliageColor(p.color, lit * 1.32, rank),
+        dark = foliageColor(p.color, lit * 0.73, rank)
       let mark = ''
-      if (p.id === 'spruce' || sp.kind === 'evergreen') {
+      if (paper) {
+        const a = x - w,
+          b = x + w,
+          top = y - h,
+          base = y + h
+        mark = path(
+          `M${a},${y} L${x - w * 0.4},${top + h * 0.44} L${x},${top} L${b},${y} L${x},${base}Z`,
+          dark,
+        )
+        mark += path(`M${x},${top} L${b},${y} L${x + w * 0.46},${base - h * 0.22} L${x},${base}Z`, light)
+        mark += path(`M${x},${top} L${a},${y} L${x},${y}Z`, foliageColor(p.color, lit * 1.83, rank))
+      } else if (ink) {
+        mark = `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="${dark}"/>`
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3
+          mark += `<ellipse cx="${Math.round(x + Math.cos(a) * w * 0.63)}" cy="${Math.round(y + Math.sin(a) * h * 0.63)}" rx="${0.47 * w}" ry="${0.46 * h}" fill="${i > 2 ? light : dark}"/>`
+        }
+      } else if (p.id === 'spruce' || sp.kind === 'evergreen') {
         mark = path(
           `M${x - w * 1.6},${y + h} L${x},${y - h * 1.63} L${x + w * 1.6},${y + h} Q${x},${y + 0.55 * h} ${x - w * 1.6},${y + h}`,
           dark,
@@ -78,8 +102,8 @@ export function illustration(p) {
             v = y + Math.round(r(-h * 0.65, h * 0.08))
           mark += path(`M${u},${v}q-5,-18 17,-21q1,16 -17,21`, tint(p.color, lit * 1.72))
         }
-        if (p.id === 'shrub' && p.season === 'Summer')
-          mark += `<circle cx="${x}" cy="${y - h}" r="42" fill="#baa1f4"/>`
+        if (p.id === 'shrub' && p.season === 'Summer' && showBloom(rank, age.bloom / 100))
+          mark += `<circle cx="${x}" cy="${y - h}" r="${(42 * age.bloomsize) / 100}" fill="${age.accent || '#baa1f4'}"/>`
       }
       if (c.z < -0.08) back += layer(rank, x, y, mark)
       else front += layer(rank, x, y, mark)
@@ -104,7 +128,17 @@ export function illustration(p) {
           : p.color
     const d =
       'M' + pair(base) + 'Q' + pair(left) + ' ' + pair(tip) + 'Q' + pair(right) + ' ' + pair(base)
-    front += layer(rank, q(mid.x), -q(mid.y), path(d, tint(c, shade)))
+    const shape = paper
+      ? path(
+          'M' + pair(base) + 'L' + pair(left) + 'L' + pair(tip) + 'Z',
+          foliageColor(c, shade * 0.69, rank),
+        ) +
+        path(
+          'M' + pair(base) + 'L' + pair(right) + 'L' + pair(tip) + 'Z',
+          foliageColor(c, shade * 1.36, rank),
+        )
+      : path(d, foliageColor(c, shade, rank))
+    front += layer(rank, q(mid.x), -q(mid.y), shape)
   }
   for (const { center, radii, tint: hex, rank, shade } of ornaments) {
     const x = q(center.x),
@@ -113,36 +147,80 @@ export function illustration(p) {
       rank,
       x,
       y,
-      `<ellipse cx="${x}" cy="${y}" rx="${q(radii.x)}" ry="${q(radii.y)}" fill="${tint(hex, shade)}"/>`,
+      `<ellipse cx="${x}" cy="${y}" rx="${q(radii.x)}" ry="${q(radii.y)}" fill="${foliageColor(hex, shade, rank)}"/>`,
     )
   }
-  const width = Math.max(1050, q(p.width * 1.38))
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-width / 2} -1180 ${width} 1310" width="${width}" height="1310"><g id="crown">${back}${twigs}${front}</g></svg>`
+  const width =
+    Math.max(1050, q(p.width * 1.38)) + q(Math.abs(Math.tan(((p.lean || 0) * Math.PI) / 180)) * 1.8)
+  let art = back + twigs + front
+  let defs = ''
+  if (ink) {
+    defs =
+      '<defs>' +
+      [8, 15, 25]
+        .map(
+          (spacing, i) =>
+            `<pattern id="etch${i}" width="${spacing}" height="${spacing}" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><rect width="100%" height="100%" fill="#fcfaf2"/><path d="M0 0V${spacing}" stroke="#344337" stroke-width="4"/></pattern>`,
+        )
+        .join('') +
+      '</defs>'
+    art = art.replace(/fill="(#[0-9a-f]{6})"/gi, (_, hex) => {
+      const c = new Color(hex)
+      const value = 0.21 * c.r + 0.72 * c.g + 0.07 * c.b
+      const fill =
+        value < 0.046
+          ? '#23392e'
+          : value > 0.47
+            ? '#fffef9'
+            : 'url(#etch' + (value < 0.13 ? 0 : value < 0.27 ? 1 : 2) + ')'
+      return 'fill="' + fill + '"'
+    })
+  }
+  const line = ink
+    ? 'stroke="#23392e" stroke-width="2.7" stroke-linejoin="round"'
+    : paper
+      ? 'stroke="#fffcf5" stroke-width="1.25"'
+      : ''
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-width / 2} -1180 ${width} 1310" width="${width}" height="1310">${defs}<g id="crown" ${line}>${art}</g></svg>`
 }
-export function animateSVG(element, m) {
-  const { clock, breeze, loss, previousLoss, lifetime, impact } = m
-  const sway = breeze.value * Math.sin(clock.value * 1.57)
-  element
-    .querySelector('#crown')
-    ?.setAttribute('transform', 'skewX(' + (-sway * 2.7 - impact.value * 64) + ')')
+export function animateSVG(element, m, s) {
+  const { clock, breeze, loss, previousLoss, lifetime, impact, decay } = m
+  const a = clock.value
+  const sway = breeze.value * s.flex * (Math.sin(a) + 0.72 * s.gusts * Math.sin(2 * a))
+  const crown = element.querySelector('#crown')
+  if (!crown) return
+  const push = s.dx * (sway * 3.15 + impact.value * 57)
+  const shift = (push * Math.PI) / 180
+  crown.setAttribute('transform', 'skewX(' + -push + ')')
+  crown.style.filter = decay.value
+    ? 'sepia(' + decay.value + ') brightness(' + (1 - 0.32 * decay.value) + ')'
+    : ''
   for (const node of element.querySelectorAll('[data-r]')) {
     const { r, x, y } = node.dataset
-    if (+r < loss.value) {
-      const t = Math.min(1, Math.max(0, (lifetime.value - r * 0.66) / (1.57 + 0.63 * r)))
-      if (t >= 1 || +r < previousLoss.value) node.setAttribute('display', 'none')
-      else {
-        node.removeAttribute('display')
-        node.setAttribute(
-          'transform',
-          `translate(${+x + 85 * t * Math.cos(r * 58)},${+y * (1 - t)}) scale(${1 - t * 0.94}) rotate(${t * 230}) translate(${-x},${-y})`,
-        )
+    const rank = +r
+    if (rank < loss.value) {
+      const old = rank < previousLoss.value
+      const {
+        fraction: f,
+        offsetX,
+        settle,
+        spin,
+      } = flight(s, rank, Math.max(0.001, -Number(y) / 1000), old ? 100 : lifetime.value)
+      if (f >= 1 && !s.litter) {
+        node.setAttribute('display', 'none')
+        continue
       }
-    } else {
       node.removeAttribute('display')
+      const size = 1 - settle * (s.litter ? 0.5 : 1)
+      const height = Number(y) * (1 - f)
       node.setAttribute(
         'transform',
-        'translate(' + breeze.value * 6 * Math.sin(clock.value * 4 + 65 * r) + ',0)',
+        `translate(${Number(x) + offsetX * 1000 + height * shift * f},${height}) scale(${size} ${size * (1 - 0.92 * settle)}) rotate(${spin * 57.2958}) translate(${-x},${-y})`,
       )
+    } else {
+      node.removeAttribute('display')
+      const ripple = breeze.value * s.flutter * 7 * Math.sin(a * 6 + rank * 81)
+      node.setAttribute('transform', `translate(${ripple * s.dx},${ripple * 0.65})`)
     }
   }
 }

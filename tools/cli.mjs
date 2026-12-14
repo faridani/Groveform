@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 import { existsSync } from 'node:fs'
+import { setTimeout as sleep } from 'node:timers/promises'
 import { readFile, writeFile, mkdir, mkdtemp, rm, rename, readdir, stat } from 'node:fs/promises'
 import { join, resolve, relative } from 'node:path'
 import { catalog, parseFlags, plan, schema } from './job.mjs'
 import { byID } from '../src/catalog.js'
+import { clipDuration } from '../src/physics.js'
+import { vectorStyles, slug } from '../src/parameters.js'
 
 const help = {
   name: 'Groveform',
@@ -34,6 +37,19 @@ async function readInput(path) {
   } else source = await readFile(path, 'utf8')
   return JSON.parse(source.replace(/^\uFEFF/, ''))
 }
+// Windows can briefly lock a just-created output during thumbnailing or
+// scanning. Retry transient sharing errors without replacing existing work.
+async function moveFresh(source, target) {
+  for (let attempt = 0; ; attempt++) {
+    if (existsSync(target)) throw Error('Destination already exists: ' + target)
+    try {
+      return await rename(source, target)
+    } catch (error) {
+      if (attempt >= 8 || !['EPERM', 'EACCES', 'EBUSY'].includes(error.code)) throw error
+      await sleep(Math.min(500, 40 * 2 ** attempt))
+    }
+  }
+}
 const completed = []
 async function generate(job) {
   const { out, count, target, detail, animation } = job
@@ -61,13 +77,30 @@ async function generate(job) {
         const files = { project: id + '.grove.json', preview: 'preview.png' }
         await writeFile(join(tmp, files.project), json(project))
         await writeFile(join(tmp, files.preview), await renderer.render(plant, false, 768))
+        const { vector, sprites, framesize } = job
+        if (vector !== 'none') {
+          const style = vectorStyles.find((s) => slug(s) === vector)
+          files.vector = id + '-' + vector + '.svg'
+          await writeFile(
+            join(tmp, files.vector),
+            await renderer.vector({ ...plant, style, mode: '2D' }),
+          )
+        }
+        if (sprites !== 'none') {
+          const style = sprites === 'pixel-art' ? 'Pixel art' : plant.style
+          files.sprites = id + '-' + sprites + '.png'
+          await writeFile(
+            join(tmp, files.sprites),
+            await renderer.render({ ...plant, style, mode: '2.5D' }, false, framesize, 8),
+          )
+        }
         const glb = join(tmp, id + '.glb')
         const mesh = await renderer.model(plant, glb, { high: detail === 'high', animation })
         if (target !== 'unreal') {
           const unity = join(tmp, 'Unity')
           await mkdir(unity)
           const source = join(unity, id + '.glb')
-          await rename(glb, source)
+          await moveFresh(glb, source)
           try {
             await convert(source, '--unity')
           } catch (err) {
@@ -80,12 +113,12 @@ async function generate(job) {
           files.textures = (await readdir(join(unity, 'textures')))
             .sort()
             .map((f) => 'Unity/textures/' + f)
-          await rename(source, glb)
+          await moveFresh(source, glb)
         }
         if (target !== 'unity') {
           await mkdir(join(tmp, 'Unreal'))
           files.unreal = 'Unreal/' + id + '.glb'
-          await rename(glb, join(tmp, files.unreal))
+          await moveFresh(glb, join(tmp, files.unreal))
         } else await rm(glb)
         const manifest = {
           version: 1,
@@ -94,16 +127,28 @@ async function generate(job) {
           target,
           detail,
           animation,
+          durationSeconds: clipDuration(plant, animation),
+          vector,
+          sprites,
+          ...(sprites !== 'none'
+            ? { atlas: { frames: 8, columns: 4, rows: 2, framesize, stepDegrees: 45 } }
+            : {}),
           parameters: plant,
           mesh,
           files,
         }
         await writeFile(join(tmp, 'manifest.json'), json(manifest))
         // Only promote a complete model, never replace an existing output.
-        if (existsSync(folder)) throw Error('Destination already exists: ' + folder)
-        await rename(tmp, folder)
+        await moveFresh(tmp, folder)
         published = true
-        completed.push({ id, folder, manifest: join(folder, 'manifest.json'), files, mesh })
+        completed.push({
+          id,
+          folder,
+          manifest: join(folder, 'manifest.json'),
+          files,
+          mesh,
+          durationSeconds: manifest.durationSeconds,
+        })
       } finally {
         if (!published && relative(destination, tmp).startsWith('.groveform-'))
           await rm(tmp, { recursive: true, force: true, maxRetries: 3 })
