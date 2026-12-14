@@ -167,6 +167,21 @@ try {
   }
   comparison('maple-taper')
 
+  for (const balance of [-95, 0, 95]) {
+    const title = 'Crown balance ' + (balance > 0 ? '+' : '') + balance + '%'
+    await plant({
+      id: 'oak',
+      mode: '2D',
+      style: 'Screen print',
+      options: { balance, width: 1.1 },
+      zoom: 1.18,
+      labels: [title],
+      active: title,
+    })
+    await capture()
+  }
+  comparison('oak-balance')
+
   for (const blocksize of [50, 100, 200]) {
     const title = 'Block size ' + blocksize + '%'
     await plant({

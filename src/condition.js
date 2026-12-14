@@ -20,8 +20,8 @@ export function growthStage(p) {
 // Shape the branch framework before detailed shoots grow. The high-detail
 // and simplified models then share a silhouette, and individual leaves
 // still grow at their usual size inside the reshaped crown.
-export function taperCrown(plant, taper) {
-  if (!taper) return
+export function shapeCrown(plant, { taper = 0, balance = 0 }) {
+  if (!taper && !balance) return
   const amount = (0.72 * Math.abs(taper)) / 100
   function ramp(t) {
     const x = Math.max(0, Math.min(1, t))
@@ -33,12 +33,22 @@ export function taperCrown(plant, taper) {
     return amount * (taper > 0 ? upper : (1 - upper) * ramp(y / 0.045))
   }
 
+  // Favor one side by shortening the opposite side along the local X
+  // axis. Ease in above the soil so stem bases stay rooted.
+  function shorten(x, y) {
+    if (x * balance >= 0) return x
+    return x * (1 - ((0.82 * Math.abs(balance)) / 100) * ramp(y / 0.12))
+  }
+
   // A point may be the end of one stem, the start of the next and a
   // flower's attachment. Remember its displacement and apply it only once.
   const shifts = new Map()
   function place(point, delta) {
     if (shifts.has(point)) return shifts.get(point)
-    delta ??= point.clone().setY(0).multiplyScalar(-compression(point.y))
+    if (!delta) {
+      delta = point.clone().setY(0).multiplyScalar(-compression(point.y))
+      if (balance) delta.x = shorten(point.x + delta.x, point.y) - point.x
+    }
     shifts.set(point, delta)
     point.add(delta)
     return delta
@@ -58,6 +68,8 @@ export function taperCrown(plant, taper) {
   }
   for (const spray of plant.sprays) {
     const scale = 1 - compression(spray.c.y)
+    // Balance moves each spray with its branch but keeps the cluster
+    // round. Only taper scales its radii, even at maximum imbalance.
     place(spray.c)
     place(spray.anchor)
     spray.rx *= scale

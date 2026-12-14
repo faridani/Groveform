@@ -45,6 +45,15 @@ export const shapeParameters = {
     '%',
     'Positive values narrow the top. Negative values draw in the lower branches. Zero keeps the species profile.',
   ],
+  balance: [
+    -100,
+    100,
+    1,
+    0,
+    'Crown balance',
+    '%',
+    'Favor the left with negative values or the right with positive values. Shortens the opposite side while keeping the base planted.',
+  ],
   bloom: [
     0,
     100,

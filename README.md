@@ -64,6 +64,10 @@ Select **Plant** in Properties. **Maturity** controls branching, girth and sprea
 
 ![The same Japanese maple with a narrow lower crown at −80%, its natural profile at 0% and a narrow top at +80%](docs/gallery/maple-taper.png)
 
+Use **Crown balance** to grow a tree beside a wall or shape the edge of a grove. Negative values favor the left side of the front view and positive values favor the right. Groveform shortens the opposite branches while keeping the base planted. The setting follows the plant as you rotate the camera. At **0%** the original spread returns.
+
+![An English oak in Screen print with its crown balanced left at −95%, unchanged at 0% and balanced right at +95%](docs/gallery/oak-balance.png)
+
 Under **Foliage**, increase **Variegation** to add cream leaf margins and pale patches to stylized tree crowns. Try it at 85% on a Calla Lily. Keeping the same seed lets you adjust the intensity without moving the pattern or changing the flowers.
 
 **Japanese Wisteria** (`wisteria`) grows as a trained tree with winding stems. Choose Spring for long hanging violet flower clusters, Summer for a lighter bloom or Autumn for gold foliage. **Flower size** scales each hanging cluster from its branch. **Flower density** thins whole clusters. Run `node tools/cli.mjs generate --input Examples/wisteria.json` to export the [spring example](Examples/wisteria.json) with a wind loop, SVG and sprite sheet.
