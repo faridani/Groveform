@@ -42,6 +42,8 @@ export function growForm(ctx) {
       return conifer(kit)
     case 'palmFan':
       return palm(kit)
+    case 'wisteria':
+      return wisteria(kit)
     case 'branchFan':
       return dryTree(kit)
     default:
@@ -189,6 +191,94 @@ function canopy({
           }
         }
       }
+    }
+  }
+}
+
+// A trained wisteria has several intertwined woody vines and a spreading
+// head. Supporting wood uses its own random stream so pruning the flowers
+// or changing season never moves a branch.
+function wisteria({
+  p,
+  form,
+  w,
+  kink,
+  v,
+  radial,
+  mix,
+  offset,
+  phi,
+  tau,
+  trunk,
+  roots,
+  limb,
+  fork,
+  crown,
+  rand,
+  decoration: d,
+  cluster,
+  leaf,
+  bud,
+}) {
+  roots()
+  const axis = []
+  for (let i = 0; i <= 40; i++) {
+    const t = i / 40
+    axis.push(radial(offset + t * 7.5, Math.sin(t * Math.PI) * 0.046 * kink, 0.72 * t))
+  }
+  limb(axis, trunk * 0.78, trunk * 0.15, 'trunk')
+  for (let i = 0; i < 3; i++) {
+    const vine = axis.map((pt, j) => {
+      const t = j / 40
+      const angle = offset + (tau * i) / 3 + 10.6 * t * kink
+      return pt.clone().add(radial(angle, trunk * (1 - 0.82 * t)))
+    })
+    limb(vine, trunk * 0.55, trunk * 0.14)
+  }
+
+  function raceme(origin, angle, secondary) {
+    if (p.season !== 'Spring' && p.season !== 'Summer') return
+    const spring = p.season === 'Spring'
+    const group = cluster()
+    group.density *= spring ? 0.74 : secondary ? 1.7 : 1.08
+    const length = d(0.19, 0.345) * (spring ? 1 : 0.84) * (secondary ? 0.81 : 1)
+    const radius = d(0.013, 0.019) * (spring ? 1 : 0.9)
+    const drift = d(-0.037, 0.037)
+    // A slender axis and a spiral of opening florets share an attachment.
+    // Scaling, thinning or shedding acts on the entire pendant cluster.
+    leaf(origin, angle, drift, -length, 0.004, 0, 0.72, form.petal, group)
+    const count = Math.ceil(length * 83)
+    for (let k = 0; k < count; k++) {
+      const t = (k + 0.38) / count
+      const r = radius * (1.12 - 0.7 * t ** 1.8)
+      const center = origin
+        .clone()
+        .add(radial(angle, t * drift, -length * t))
+        .add(radial(angle + phi * k, r * 0.74))
+      const color = p.accent || (t > 0.8 ? '#d5bafa' : k % 4 ? form.petal : '#8252d2')
+      bud(center, r, r * 1.29, color, group, d(0.69, 1.19) * (0.78 + t * 0.5), r * 0.96)
+    }
+  }
+
+  for (let i = 0; i < p.branches; i++) {
+    const level = i / (p.branches - 1)
+    const a = offset + phi * i + rand(-0.18, 0.18)
+    const start = axis[Math.floor(17 + 21 * level)]
+    const reach = w * (0.055 + 0.347 * (1 - level) ** 0.63) * rand(0.91, 1.06)
+    const height = 0.625 + 0.257 * level + rand(-0.04, 0.023)
+    const end = radial(a, reach, height)
+    const elbow = mix(start, end, 0.58).add(radial(a + Math.PI / 2, rand(-0.065, 0.065) * kink, 0.083))
+    const r = trunk * (0.52 - level * 0.29)
+    const arm = fork(start, elbow, r, r * 0.47, 0.028, 6, 0.048)
+    for (let j = 0; j < 4; j++) {
+      const side = a + phi * j
+      const anchor = end.clone().add(radial(side, j ? w * rand(0.041, 0.113) : 0, rand(-0.036, 0.031)))
+      const path = fork(arm[12 - j], anchor, r * 0.43, 0.0015, 0.043, 5, 0.044)
+      const center = anchor.clone().add(v(0, 0.047, 0))
+      const volume = w * rand(0.097, 0.14)
+      crown(center, volume, rand(0.057, 0.081), volume * 0.88, side, rand(0.79, 1.24), anchor)
+      raceme(anchor, side, false)
+      raceme(path[6], side + phi, true)
     }
   }
 }

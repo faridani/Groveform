@@ -1,0 +1,11 @@
+{
+  "species": "wisteria",
+  "seed": 321,
+  "season": "spring",
+  "style": "low-poly",
+  "bloomsize": 115,
+  "animation": "wind",
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}
