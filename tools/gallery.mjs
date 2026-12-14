@@ -1,0 +1,161 @@
+// Rebuild the README motion studies with Chrome and FFmpeg. An optional
+// argument supplies the original screen recording for the Corn Poppy GIF.
+import { build } from 'esbuild'
+import { chromium } from 'playwright-core'
+import { execFileSync } from 'node:child_process'
+import { mkdir, writeFile, stat, mkdtemp, rm } from 'node:fs/promises'
+import { join } from 'node:path'
+import { root } from './headless.mjs'
+
+const output = join(root, 'docs/gallery')
+const checks = join(root, '.checks')
+await mkdir(output, { recursive: true })
+await mkdir(checks, { recursive: true })
+const frames = await mkdtemp(join(checks, 'gallery-'))
+const filter =
+  'fps=25/2,scale=312:432:flags=lanczos,setsar=1,split[a][b];[a]palettegen=max_colors=192:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle'
+function encode(name, input) {
+  execFileSync(
+    'ffmpeg',
+    [
+      '-hide_banner',
+      '-loglevel',
+      'error',
+      ...input,
+      '-an',
+      '-filter_complex',
+      filter,
+      '-loop',
+      '0',
+      '-y',
+      join(output, name + '.gif'),
+    ],
+    { windowsHide: true },
+  )
+}
+if (process.argv[2]) encode('corn-poppy', ['-i', process.argv[2]])
+const { outputFiles } = await build({
+  entryPoints: [join(root, 'tools/gallery-frame.js')],
+  bundle: true,
+  write: false,
+  minify: true,
+})
+const browser = await chromium.launch({
+  ...(process.env.GROVEFORM_BROWSER
+    ? { executablePath: process.env.GROVEFORM_BROWSER }
+    : { channel: 'chrome' }),
+  args: ['--enable-unsafe-swiftshader'],
+})
+try {
+  const page = await browser.newPage({ viewport: { width: 468, height: 648 } })
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.route('**/*', async (route) => {
+    const { origin, pathname } = new URL(route.request().url())
+    if (origin !== 'http://groveform.invalid') return route.abort()
+    if (pathname === '/')
+      return route.fulfill({
+        contentType: 'text/html',
+        body: `<!doctype html>
+    <style>
+    @font-face{font-family:dm;src:url(/font.woff2)}
+    body{margin:0;background:radial-gradient(ellipse at 45% 34%, #f8f8f4, #edf0e9 65%, #e2e7df)}
+    #viewport{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden}
+    canvas,.vector{position:absolute}
+    canvas{inset:0;width:100%;height:100%}
+    nav{display:flex;position:absolute;top:18px;left:50%;transform:translateX(-50%);font:600 18px dm, sans-serif;padding:4px;background:#ffffffca;color:#486456;border-radius:15px}
+    nav span{padding:6px 14px;border-radius:11px}
+    nav .active{color:white;background:#1c6047}
+    [hidden]{display:none!important}
+    </style><div id="viewport"></div><nav hidden></nav>`,
+      })
+    if (pathname === '/font.woff2')
+      return route.fulfill({ path: join(root, 'dist/dm-sans.woff2'), contentType: 'font/woff2' })
+    if (/^\/assets\/bark_brown_02_(diff|nor_gl|rough)_2k\.jpg$/.test(pathname))
+      return route.fulfill({ path: join(root, pathname), contentType: 'image/jpeg' })
+    return route.abort()
+  })
+  await page.goto('http://groveform.invalid/')
+  await page.addScriptTag({ content: outputFiles[0].text })
+  await page.evaluate(() => window.gallery.ready)
+
+  let number = 0
+  const plant = (params) => page.evaluate((p) => window.gallery.plant(p), params)
+  const advance = (orbit) => page.evaluate((a) => window.gallery.advance(a), orbit)
+  async function capture(repeat = 1) {
+    const data = await page.screenshot()
+    if (errors.length) throw Error(errors.join('\n'))
+    for (let i = 0; i < repeat; i++) await writeFile(join(frames, number++ + '.png'), data)
+  }
+  async function finish(name) {
+    encode(name, ['-framerate', '25/2', '-i', join(frames, '%d.png'), '-frames:v', String(number)])
+    console.log(
+      name,
+      number,
+      'frames',
+      Math.round((await stat(join(output, name + '.gif'))).size / 1024),
+      'KiB',
+    )
+    number = 0
+  }
+
+  const modes = ['2D', '2.5D', '3D']
+  await plant({
+    id: 'sunflower',
+    mode: '2D',
+    style: 'Illustration',
+    zoom: 1.18,
+    labels: modes,
+    active: '2D',
+  })
+  await capture(17)
+  await plant({
+    id: 'sunflower',
+    mode: '2.5D',
+    style: 'Low poly',
+    zoom: 1.16,
+    labels: modes,
+    active: '2.5D',
+  })
+  for (let i = 0; i < 28; i++) {
+    await advance([0.42 + i * 0.037, Math.PI / 6])
+    await capture()
+  }
+  await plant({ id: 'sunflower', zoom: 1.05, labels: modes, active: '3D' })
+  for (let i = 0; i < 40; i++) {
+    const t = i / 39
+    await advance([1.42 - 1.85 * t, 0.12 + 0.39 * (1 - t) ** 2])
+    await capture()
+  }
+  await finish('sunflower-views')
+
+  const seasons = ['Spring', 'Summer', 'Autumn', 'Winter']
+  for (const season of seasons) {
+    await plant({ id: 'ginkgo', season, labels: seasons, active: season, zoom: 1.09 })
+    await capture(16)
+  }
+  await finish('ginkgo-seasons')
+
+  await plant({ id: 'lavender', options: { windOn: true, wind: 100, width: 0.93 }, zoom: 1.1 })
+  for (let i = 0; i < 50; i++) {
+    await capture()
+    await advance()
+  }
+  await finish('lavender-wind')
+  for (const [id, event, width] of [
+    ['apple', 'shake', 0.88],
+    ['jacaranda', 'die', 0.92],
+  ]) {
+    await plant({ id, options: { width, shed: 58 }, zoom: 1.01 })
+    await capture(9)
+    await page.evaluate((action) => window.gallery.effect(action), event)
+    for (let i = 0; i < 41; i++) {
+      await advance()
+      await capture(i === 40 ? 10 : 1)
+    }
+    await finish(id + '-' + event)
+  }
+} finally {
+  await browser.close()
+  await rm(frames, { recursive: true, force: true, maxRetries: 3 })
+}

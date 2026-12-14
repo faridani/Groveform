@@ -1,0 +1,22 @@
+Groveform studio pack
+
+Keep the textures folder beside the FBX and USD files. The GLB and Blender scene contain their own texture data. All meshes share a base origin. The plant was authored in metres.
+
+Blender
+Open Groveform.blend. Press F12 for a transparent Cycles portrait. The Studio lighting collection is separate from the meshes.
+
+Unity
+Import the FBX and its textures folder together. Enable Convert Units and use a scale of one Unity unit per metre. For leaves, use the base-color alpha for clipping at 0.36 and render both faces. Set NormalGL textures to the Normal map type. Multiply the base color by vertex color for the authored variation. Low-poly exports use vertex colors without texture files.
+
+Unreal Engine
+Import Groveform.glb with the standard Interchange importer. The FBX and texture files provide an alternative. Keep both the Wood and Foliage meshes together. If you use FBX, enable vertex color import. Use a Two Sided Foliage material with Masked blend mode. Feed the leaf base-color alpha into Opacity Mask. Multiply base color by vertex color if your importer does not do so. Use the green channel of Bark_ORM for roughness. The standalone normal maps are OpenGL orientation. In Unreal, flip their green channel if importing them manually.
+
+Houdini
+In Solaris, reference Groveform.usdc with its adjacent textures folder. Inspect the stage units and up axis. For a Y-up SOP workflow, use a glTF importer with Groveform.glb. The leaf material uses alpha cutouts. If the renderer does not carry the cutout across, use base-color alpha for opacity with a threshold of 0.36. Materials without texture files use vertex colors.
+
+Motion
+This pack is static. For animation, export a separate GLB in Groveform and select a wind, shake or death clip. These use morph targets. Import support depends on the target application's animation path.
+
+Project.grove.json opens in the Groveform project menu.
+The photographic bark maps use Poly Haven's Bark Brown 02 under CC0.
+https://polyhaven.com/a/bark_brown_02

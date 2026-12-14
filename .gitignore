@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.checks/
+*.blend1
+*.log
+.playwright/
+__pycache__/
+Examples/*.zip
+Examples/*.glb
+generated/
+Examples/Game models/

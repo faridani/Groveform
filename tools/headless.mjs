@@ -1,0 +1,89 @@
+// Use the same canvas materials, shaders and exporter as the editor in a fresh,
+// offline browser context. No editor server, user profile or remote CDN is used.
+import { chromium } from 'playwright-core'
+import { build } from 'esbuild'
+import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
+import { readFile } from 'node:fs/promises'
+import validator from 'gltf-validator'
+
+export const root = fileURLToPath(new URL('..', import.meta.url))
+export async function openRenderer() {
+  const bundle = await build({
+    entryPoints: [join(root, 'tools/offscreen.js')],
+    bundle: true,
+    write: false,
+    format: 'iife',
+    minify: true,
+  })
+  const browser = await chromium.launch({
+    ...(process.env.GROVEFORM_BROWSER
+      ? { executablePath: process.env.GROVEFORM_BROWSER }
+      : { channel: 'chrome' }),
+    headless: true,
+    args: ['--enable-unsafe-swiftshader'],
+  })
+  try {
+    const page = await browser.newPage({ viewport: { width: 800, height: 800 }, acceptDownloads: true })
+    const errors = []
+    page.on('pageerror', (err) => errors.push(err.message))
+    page.on('console', (m) => {
+      if (m.type() === 'error') errors.push(m.text().slice(-1100))
+    })
+    await page.route('**/*', async (route) => {
+      const url = new URL(route.request().url())
+      if (url.origin !== 'http://groveform.invalid') return route.abort()
+      if (url.pathname === '/')
+        return route.fulfill({
+          contentType: 'text/html',
+          body: '<!doctype html><style>body{margin:0}main{width:800px;height:800px}canvas{position:absolute;inset:0}</style><main></main>',
+        })
+      if (/^\/assets\/bark_brown_02_(diff|nor_gl|rough)_2k\.jpg$/.test(url.pathname))
+        return route.fulfill({ contentType: 'image/jpeg', path: join(root, url.pathname) })
+      return route.abort()
+    })
+    await page.goto('http://groveform.invalid/')
+    await page.addScriptTag({ content: bundle.outputFiles[0].text })
+    await page.evaluate(() => window.engine.ready)
+    function check() {
+      if (errors.length) throw Error(errors.splice(0).join('\n'))
+    }
+    check()
+    return {
+      async render(plant, verify = false, size = 384) {
+        const data = await page.evaluate((args) => window.engine.render(...args), [plant, verify, size])
+        check()
+        return Buffer.from(data.split(',')[1], 'base64')
+      },
+      async model(plant, filename, { high = false, animation = 'static', atlas = true } = {}) {
+        await page.evaluate((args) => window.engine.prepare(...args), [plant, high, animation, atlas])
+        const [download] = await Promise.all([
+          page.waitForEvent('download'),
+          page.evaluate(() => window.engine.download()),
+        ])
+        await download.saveAs(filename)
+        await download.delete()
+        check()
+        const data = await readFile(filename)
+        const result = await validator.validateBytes(data, { maxIssues: 6 })
+        if (result.issues.numErrors)
+          throw Error('GLB validation failed for ' + plant.id + ' ' + JSON.stringify(result.issues))
+        if (animation !== 'static' && !result.info.animationCount)
+          throw Error('No animation could be made with these settings')
+        return {
+          triangles: result.info.totalTriangleCount,
+          vertices: result.info.totalVertexCount,
+          materials: result.info.materialCount,
+          animationCount: result.info.animationCount,
+          warnings: result.issues.numWarnings,
+        }
+      },
+      async close() {
+        await browser.close()
+      },
+    }
+  } catch (e) {
+    await browser.close()
+    throw e
+  }
+}

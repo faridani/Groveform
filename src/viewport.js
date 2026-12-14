@@ -1,0 +1,391 @@
+import * as T from 'three'
+import { createPlant, disposePlant } from './mesh.js'
+import { motionUniforms, loadBark } from './materials.js'
+import { illustration, animateSVG } from './illustration.js'
+import { byID } from './catalog.js'
+
+// Limit sprites to a small set of tones. A one-pixel contour separates
+// distant foliage from the ground and keeps tiny silhouettes readable.
+function pixelPass(source, destination) {
+  const w = source.width,
+    h = source.height
+  if (destination.width !== w || destination.height !== h) {
+    destination.width = w
+    destination.height = h
+  }
+  const ctx = destination.getContext('2d', { willReadFrequently: true })
+  ctx.clearRect(0, 0, w, h)
+  ctx.drawImage(source, 0, 0)
+  const frame = ctx.getImageData(0, 0, w, h),
+    data = frame.data
+  const alpha = new Uint8Array(w * h)
+  for (let i = 0; i < alpha.length; i++) alpha[i] = data[i * 4 + 3]
+  for (let i = w + 1; i < alpha.length - w - 1; i++) {
+    const j = i * 4,
+      near = Math.max(alpha[i - 1], alpha[i + 1], alpha[i - w], alpha[i + w])
+    if (alpha[i] < 154) {
+      if (near >= 220) {
+        data[j] = 46
+        data[j + 1] = 41
+        data[j + 2] = 34
+        data[j + 3] = 242
+      }
+      continue
+    }
+    const light = Math.max(data[j], data[j + 1], data[j + 2])
+    const level = Math.max(1, Math.round(light / 42))
+    const scale = (level * 42) / Math.max(1, light)
+    for (let c = 0; c < 3; c++) data[j + c] = Math.round((data[j + c] * scale) / 17) * 17
+    data[j + 3] = 255
+  }
+  ctx.putImageData(frame, 0, 0)
+  return destination
+}
+
+function floorGrid() {
+  return new T.Mesh(
+    new T.PlaneGeometry(150, 150),
+    new T.ShaderMaterial({
+      vertexShader: `varying vec3 coordinates;
+    void main() {
+      coordinates=(modelMatrix*vec4(position,1.)).xyz;
+      gl_Position=projectionMatrix*viewMatrix*vec4(coordinates,1.);
+    }`,
+      fragmentShader: `varying vec3 coordinates;
+    uniform float stepSize;
+    void main(){
+      vec2 pt=coordinates.xz/stepSize;
+      vec2 line=abs(fract(pt-.5)-.5)/max(fwidth(pt),vec2(.0001));
+      float fade=1.-smoothstep(.24,2.25,length(coordinates.xz));
+      gl_FragColor=vec4(vec3(.26,.31,.27),.135*fade*(1.-min(1.,min(line.x,line.y))));
+    }`,
+      uniforms: { stepSize: { value: 0.15 } },
+      transparent: true,
+      depthWrite: false,
+    }),
+  )
+}
+
+function contact() {
+  const disk = document.createElement('canvas')
+  disk.width = disk.height = 256
+  const ctx = disk.getContext('2d'),
+    grad = ctx.createRadialGradient(128, 128, 2, 128, 128, 127)
+  grad.addColorStop(0, '#211906a1')
+  grad.addColorStop(0.27, '#2b260c55')
+  grad.addColorStop(1, '#4f4c2600')
+  ctx.fillStyle = grad
+  ctx.fillRect(0, 0, 256, 256)
+  const tex = new T.CanvasTexture(disk)
+  return new T.Mesh(
+    new T.PlaneGeometry(0.81, 0.81),
+    new T.MeshBasicMaterial({
+      map: tex,
+      transparent: true,
+      depthWrite: false,
+    }),
+  )
+}
+
+export class Viewport {
+  constructor(host, onStats, onZoom) {
+    this.host = host
+    this.onStats = onStats
+    this.onZoom = onZoom
+    this.m = motionUniforms()
+    this.renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })
+    const renderer = this.renderer
+    renderer.shadowMap.enabled = true
+    renderer.shadowMap.type = T.PCFShadowMap
+    host.appendChild(renderer.domElement)
+    this.pixel = document.createElement('canvas')
+    this.pixel.style.imageRendering = 'pixelated'
+    this.pixel.hidden = true
+    host.appendChild(this.pixel)
+    this.flat = document.createElement('div')
+    this.flat.className = 'vector'
+    host.appendChild(this.flat)
+    this.scene = new T.Scene()
+    this.camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 50)
+    this.sun = new T.DirectionalLight(0xfff4da, 3.05)
+    const sun = this.sun
+    sun.castShadow = true
+    sun.position.set(-3.7, 6, 2.3)
+    sun.target.position.set(0, 0.39, 0)
+    sun.shadow.mapSize.set(2048, 2048)
+    Object.assign(sun.shadow.camera, {
+      top: 1.24,
+      right: 1.44,
+      left: -1.44,
+      bottom: -1.24,
+      near: 0.3,
+      far: 15,
+    })
+    sun.shadow.normalBias = 0.002
+    sun.shadow.bias = -0.00021
+    sun.shadow.radius = 3
+    const rim = new T.DirectionalLight(0xffefce, 1.55)
+    rim.position.set(2, 2, -3)
+    this.scene.add(sun, sun.target, new T.HemisphereLight(0xfffefa, 0xd5c9b7, 1.48), rim)
+    this.floor = new T.Group()
+    this.grid = floorGrid()
+    const plane = new T.Mesh(
+      new T.PlaneGeometry(25, 25),
+      new T.ShadowMaterial({ opacity: 0.215, color: 0x45422a, depthWrite: false }),
+    )
+    plane.receiveShadow = true
+    this.floor.add(plane, contact(), this.grid)
+    this.floor.rotation.x = -Math.PI / 2
+    this.scene.add(this.floor)
+    this.drawGrid = true
+    this.origin = new T.Vector3()
+    this.yaw = 0.35
+    this.pitch = 0.168
+    this.zoom = 1
+    this.pan = new T.Vector2()
+    this.ready = loadBark()
+    new ResizeObserver(() => this.resize()).observe(host)
+    this.controls()
+    this.last = performance.now()
+    this.loop = this.loop.bind(this)
+    requestAnimationFrame(this.loop)
+  }
+  controls() {
+    let drag
+    this.host.addEventListener('pointerdown', (e) => {
+      if (!this.p) return
+      this.host.setPointerCapture(e.pointerId)
+      this.host.classList.add('drag')
+      drag = { x: e.clientX, y: e.clientY, pan: e.button !== 0 || e.shiftKey || this.p.mode === '2D' }
+    })
+    this.host.addEventListener('pointermove', (e) => {
+      if (!drag) return
+      const dx = e.clientX - drag.x,
+        dy = e.clientY - drag.y
+      if (drag.pan) this.pan.add(new T.Vector2(dx, dy))
+      else {
+        this.yaw -= dx * 0.008
+        if (this.p.mode === '3D') this.pitch = T.MathUtils.clamp(this.pitch + dy * 0.006, -0.23, 1.55)
+      }
+      drag.x = e.clientX
+      drag.y = e.clientY
+      this.frame()
+    })
+    this.host.addEventListener('lostpointercapture', () => {
+      drag = null
+      this.host.classList.remove('drag')
+    })
+    this.host.addEventListener('contextmenu', (e) => e.preventDefault())
+    this.host.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault()
+        this.zoomBy(Math.exp(-e.deltaY * 0.0011))
+      },
+      { passive: false },
+    )
+    this.host.addEventListener('dblclick', () => this.resetCamera())
+  }
+  zoomBy(factor) {
+    this.zoom = T.MathUtils.clamp(this.zoom * factor, 0.31, 5)
+    this.frame()
+  }
+  resetCamera() {
+    this.zoom = 1
+    this.pan.set(0, 0)
+    this.yaw = this.p.mode === '2.5D' ? Math.PI / 4 : 0.35
+    this.pitch = this.p.mode === '2.5D' ? Math.PI / 6 : 0.168
+    this.frame()
+  }
+  resize() {
+    this.width = Math.max(1, this.host.clientWidth)
+    this.height = Math.max(1, this.host.clientHeight)
+    const pixel = this.p?.style === 'Pixel art'
+    const ratio = pixel ? Math.min(1, 168 / this.height) : Math.min(2, devicePixelRatio)
+    this.renderer.domElement.style.imageRendering = pixel ? 'pixelated' : 'auto'
+    this.renderer.setPixelRatio(ratio)
+    this.renderer.setSize(this.width, this.height, false)
+    if (this.p) this.frame()
+  }
+  frame() {
+    const { camera, pan, pitch, yaw, zoom, p } = this
+    if (!p) return
+    const aspect = this.width / this.height
+    const iso = p.mode === '2.5D'
+    const heightFactor = T.MathUtils.clamp(Math.pow(p.height / byID(p.id).height, 0.34), 0.58, 1.19)
+    const vector = Math.min(
+      this.width / this.flat.querySelector('svg')?.width.baseVal.value || 1,
+      this.height / 1310,
+    )
+    if (p.mode === '2D') {
+      this.flat.style.transform = `translate(${pan.x}px,${pan.y}px) scale(${vector * zoom * heightFactor * 0.88})`
+    }
+    const size =
+      Math.max(1.41 * (iso ? 1.04 : 1), (p.width * 1.15 + 0.05) / aspect) / zoom / heightFactor
+    const shiftX = (-pan.x * size) / this.height,
+      shiftY = (pan.y * size) / this.height
+    camera.left = (-size * aspect) / 2 + shiftX
+    camera.right = (size * aspect) / 2 + shiftX
+    camera.top = size / 2 + shiftY
+    camera.bottom = -size / 2 + shiftY
+    camera.updateProjectionMatrix()
+    this.origin.set(0, iso ? 0.468 : 0.502, 0)
+    camera.position.set(
+      Math.sin(yaw) * Math.cos(pitch),
+      Math.sin(pitch),
+      Math.cos(yaw) * Math.cos(pitch),
+    )
+    camera.position.multiplyScalar(6).add(this.origin)
+    camera.lookAt(this.origin)
+    this.onZoom(Math.round(zoom * 100), camera)
+    this.dirty = true
+  }
+  set(p, event) {
+    const previous = this.p
+    this.p = { ...p }
+    const { m } = this
+    m.breeze.value = p.windOn ? p.wind / 100 : 0
+    if (event === 'shake' || event === 'die') {
+      m.previousLoss.value = previous.loss
+      m.loss.value = p.dead ? 1 : p.loss
+      m.lifetime.value = 0
+      this.effect = event
+    } else if (event !== 'motion') {
+      this.effect = null
+      m.previousLoss.value = m.loss.value = p.dead ? 1 : p.loss
+      m.lifetime.value = 9
+      m.decay.value = p.dead ? 1 : 0
+      m.impact.value = 0
+      const flat = p.mode === '2D'
+      this.flat.hidden = !flat
+      this.pixel.hidden = p.style !== 'Pixel art'
+      this.renderer.domElement.hidden = flat || !this.pixel.hidden
+      if (flat) {
+        this.flat.innerHTML = illustration(p)
+        this.onStats(0, this.flat.querySelectorAll('path,ellipse,circle').length)
+      } else {
+        if (this.tree) {
+          this.scene.remove(this.tree)
+          disposePlant(this.tree)
+        }
+        this.tree = createPlant(p, m)
+        this.scene.add(this.tree)
+        this.grid.material.uniforms.stepSize.value =
+          Math.pow(2, Math.round(Math.log2(p.height / 7))) / p.height
+        this.onStats(this.tree.userData.triangles, 0)
+      }
+      if (!previous || p.mode !== previous.mode || p.id !== previous.id) this.resetCamera()
+      this.resize()
+    }
+    this.dirty = true
+  }
+  loop(now) {
+    requestAnimationFrame(this.loop)
+    const dt = Math.min(0.09, (now - this.last) / 1000)
+    this.last = now
+    if (!this.p || document.hidden) return
+    const { m } = this
+    if (m.breeze.value || this.effect) this.dirty = true
+    m.clock.value += dt
+    if (this.effect) {
+      const t = (m.lifetime.value += dt)
+      m.impact.value = this.effect === 'shake' ? 0.071 * Math.sin(t * 35) * Math.exp(-4.4 * t) : 0
+      m.decay.value = this.effect === 'die' ? Math.min(1, t * 1.38) : 0
+      if (t > 3.25) {
+        this.effect = null
+        m.impact.value = 0
+      }
+    }
+    if (this.dirty) {
+      this.draw()
+      this.dirty = false
+    }
+  }
+  draw() {
+    if (this.p.mode === '2D') animateSVG(this.flat, this.m)
+    else {
+      this.grid.visible = this.drawGrid
+      this.renderer.render(this.scene, this.camera)
+      if (!this.pixel.hidden) pixelPass(this.renderer.domElement, this.pixel)
+    }
+  }
+  svg() {
+    return new XMLSerializer().serializeToString(this.flat.querySelector('svg'))
+  }
+  // Use the current viewing direction, with no editor grid or UI.
+  async capture(size, turns = 1) {
+    const sheet = document.createElement('canvas'),
+      ctx = sheet.getContext('2d')
+    sheet.width = size * (turns > 1 ? 4 : 1)
+    sheet.height = size * (turns > 1 ? 2 : 1)
+    ctx.imageSmoothingEnabled = this.p.style !== 'Pixel art'
+    if (this.p.mode === '2D') {
+      const img = new Image()
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(this.svg())
+      await img.decode()
+      const ratio = size / Math.max(img.width, img.height)
+      ctx.drawImage(
+        img,
+        (size - img.width * ratio) / 2,
+        (size - img.height * ratio) / 2,
+        img.width * ratio,
+        img.height * ratio,
+      )
+    } else {
+      const { renderer, tree } = this
+      const cam = this.camera.clone(),
+        dim = this.p.style === 'Pixel art' ? Math.min(size, 128) : size
+      const box = new T.Box3().setFromObject(tree),
+        bounds = box.getSize(new T.Vector3())
+      const center = box.getCenter(new T.Vector3())
+      let span = Math.max(bounds.x, bounds.z, bounds.y) * 1.24
+      if (turns > 1) {
+        // Rotate around the actual base. Use one scale and one root pixel for
+        // the entire atlas, even when a seed has a strongly asymmetric crown.
+        center.x = 0
+        center.z = 0
+        let extent = 0
+        for (const mesh of tree.children) {
+          const pos = mesh.geometry.attributes.position
+          for (let i = 0; i < pos.count; i++) {
+            const radius = Math.hypot(pos.getX(i), pos.getZ(i))
+            const projected =
+              Math.abs(pos.getY(i) - center.y) * Math.cos(this.pitch) +
+              radius * Math.abs(Math.sin(this.pitch))
+            extent = Math.max(extent, radius, projected)
+          }
+        }
+        span = extent * 2.24
+      }
+      Object.assign(cam, { top: span / 2, bottom: -span / 2, left: -span / 2, right: span / 2 })
+      cam.updateProjectionMatrix()
+      this.floor.visible = false
+      try {
+        renderer.setPixelRatio(1)
+        renderer.setSize(dim, dim, false)
+        for (let i = 0; i < turns; i++) {
+          const a = this.yaw + (i * Math.PI * 2) / turns
+          cam.position.set(
+            Math.sin(a) * Math.cos(this.pitch),
+            Math.sin(this.pitch),
+            Math.cos(a) * Math.cos(this.pitch),
+          )
+          cam.position.multiplyScalar(6).add(center)
+          cam.lookAt(center)
+          renderer.render(this.scene, cam)
+          const layer = this.pixel.hidden
+            ? renderer.domElement
+            : pixelPass(renderer.domElement, this.pixel)
+          ctx.drawImage(layer, (i % 4) * size, Math.floor(i / 4) * size, size, size)
+        }
+      } finally {
+        this.floor.visible = true
+        this.resize()
+        this.draw()
+      }
+    }
+    return new Promise((resolve, reject) =>
+      sheet.toBlob((b) => (b ? resolve(b) : reject(Error('Capture failed')))),
+    )
+  }
+}

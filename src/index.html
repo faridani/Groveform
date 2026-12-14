@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Groveform — Plant studio</title>
+    <link rel="icon" href="./assets/mark.svg" type="image/svg+xml" />
+    <link href="./style.css" rel="stylesheet" />
+    <script defer src="./groveform.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img alt="" src="./assets/mark.svg" />Groveform</div>
+      <div class="project">
+        <button id="project" title="Project menu" aria-haspopup="true">
+          <span id="name">Untitled plant</span><i data-lucide="chevron-down"></i>
+        </button>
+        <div class="popup" id="projectMenu" hidden>
+          <button id="new"><i data-lucide="file-plus-2"></i>New project</button>
+          <button id="rename"><i data-lucide="pencil"></i>Rename</button>
+          <button id="open"><i data-lucide="folder-open"></i>Open project</button>
+          <button id="saveAs"><i data-lucide="save"></i>Save project <kbd>Ctrl S</kbd></button>
+        </div>
+        <input type="file" accept=".json,.grove" id="inputFile" hidden />
+      </div>
+      <div class="modes" aria-label="View mode">
+        <button data-mode="2D"><i data-lucide="square"></i>2D</button>
+        <button data-mode="2.5D"><i data-lucide="layers-2"></i>2.5D</button>
+        <button data-mode="3D"><i data-lucide="box"></i>3D</button>
+      </div>
+      <div class="tools">
+        <button id="undo" class="icon" title="Undo (Ctrl+Z)"><i data-lucide="undo-2"></i></button>
+        <button id="redo" class="icon" title="Redo (Ctrl+Shift+Z)"><i data-lucide="redo-2"></i></button>
+        <span class="divider"></span>
+        <button id="help" class="icon" title="Studio guide"><i data-lucide="circle-help"></i></button>
+        <button id="save" class="secondary" title="Save project file">
+          <i data-lucide="save"></i><span>Save</span>
+        </button>
+        <button id="export" class="primary"><i data-lucide="download"></i>Export</button>
+      </div>
+    </header>
+    <main>
+      <aside id="library" class="panel">
+        <div class="panelTitle">
+          <h2>Plant library</h2>
+          <span id="plantCount" aria-live="polite"></span>
+          <button class="icon" id="hideLeft" title="Hide library">
+            <i data-lucide="panel-left-close"></i>
+          </button>
+        </div>
+        <label class="search"
+          ><i data-lucide="search"></i
+          ><input id="search" type="search" placeholder="Search plants" aria-label="Search plants"
+        /></label>
+        <div class="filters">
+          <button data-group="All">All</button><button data-group="Trees">Trees</button
+          ><button data-group="Plants">Plants</button>
+          <button data-group="Favorites" class="icon" title="Favorites">
+            <i data-lucide="heart"></i>
+          </button>
+        </div>
+        <div class="scroll">
+          <div id="cards"></div>
+          <p id="empty" hidden>No matching plants.</p>
+        </div>
+      </aside>
+      <section id="stage" aria-label="Plant viewport">
+        <div id="viewport"></div>
+        <div id="info">
+          <button id="showLeft" class="icon" title="Show library">
+            <i data-lucide="panel-left-open"></i>
+          </button>
+          <div>
+            <h1 id="species"></h1>
+            <em id="latin"></em>
+          </div>
+        </div>
+        <div class="viewTools">
+          <button id="showRight" class="icon" title="Show properties">
+            <i data-lucide="panel-right-open"></i>
+          </button>
+          <div class="toolbar">
+            <button class="icon" id="focus" title="Focus mode (F)">
+              <i data-lucide="maximize"></i>
+            </button>
+            <button class="icon" id="fit" title="Reset camera (Home)"><i data-lucide="scan"></i></button>
+            <button class="icon" id="grid" title="Toggle grid (G)" aria-pressed="true">
+              <i data-lucide="grid-3x3"></i>
+            </button>
+            <button class="icon" id="snapshot" title="Transparent PNG">
+              <i data-lucide="camera"></i>
+            </button>
+          </div>
+        </div>
+        <div class="behaviors toolbar">
+          <button id="windToggle" aria-pressed="false">
+            <i data-lucide="wind"></i> Wind <span class="toggle"></span>
+          </button>
+          <button class="icon" id="motion" title="Motion settings">
+            <i data-lucide="chevron-up"></i>
+          </button>
+          <span class="divider"></span>
+          <button id="shake" title="Shake off some leaves"><i data-lucide="vibrate"></i> Shake</button>
+          <span class="divider"></span>
+          <button id="die" title="Die"><i data-lucide="leaf"></i> Die</button>
+          <button id="regrow" title="Restore all leaves" hidden>
+            <i data-lucide="sprout"></i>Regrow
+          </button>
+          <div class="popup" id="motionMenu" hidden></div>
+        </div>
+        <div class="readout"><i data-lucide="triangle"></i><span id="stats"></span></div>
+        <div class="zoom">
+          <button id="smaller" title="Zoom out"><i data-lucide="minus"></i></button
+          ><button id="level" title="Reset zoom">100%</button
+          ><button id="larger" title="Zoom in"><i data-lucide="plus"></i></button>
+        </div>
+        <div id="toast" role="status" hidden></div>
+        <div id="loading">Growing your plant…</div>
+      </section>
+      <aside id="properties" class="panel">
+        <div class="panelTitle">
+          <button id="hideRight" class="icon" title="Hide properties">
+            <i data-lucide="panel-right-close"></i>
+          </button>
+          <h2>Properties</h2>
+          <button id="reset" title="Reset plant parameters" class="icon">
+            <i data-lucide="rotate-ccw"></i>
+          </button>
+        </div>
+        <div class="scroll">
+          <div class="appearance">
+            <label for="style">Render style</label>
+            <div class="select">
+              <i data-lucide="cuboid"></i
+              ><select id="style">
+                <option>Natural</option>
+                <option>Low poly</option>
+                <option>Illustration</option>
+                <option>Pixel art</option></select
+              ><i data-lucide="chevron-down"></i>
+            </div>
+            <label>Season</label>
+            <div id="seasons">
+              <button data-season="Spring"><i data-lucide="sprout"></i>Spring</button>
+              <button data-season="Summer"><i data-lucide="sun"></i>Summer</button>
+              <button data-season="Autumn"><i data-lucide="leaf"></i>Autumn</button>
+              <button data-season="Winter"><i data-lucide="snowflake"></i>Winter</button>
+            </div>
+          </div>
+          <details open>
+            <summary><i data-lucide="git-fork"></i>Structure<i data-lucide="chevron-down"></i></summary>
+            <div id="structure"></div>
+          </details>
+          <details open>
+            <summary><i data-lucide="leaf"></i>Foliage<i data-lucide="chevron-down"></i></summary>
+            <div id="foliage"></div>
+            <div class="palette">
+              <label>Leaf color<input type="color" id="color" aria-label="Leaf color" /></label>
+              <label>Bark color<input type="color" id="bark" aria-label="Bark color" /></label>
+            </div>
+          </details>
+        </div>
+        <div class="seed">
+          <label for="seed">Seed</label>
+          <div>
+            <input id="seed" type="number" min="1" max="999999" value="4281" /><button
+              class="icon"
+              title="Randomize seed"
+              id="random"
+            >
+              <i data-lucide="shuffle"></i>
+            </button>
+          </div>
+        </div>
+      </aside>
+    </main>
+    <dialog id="guide">
+      <div class="panelTitle">
+        <h2>Studio guide</h2>
+        <button class="icon close" title="Close"><i data-lucide="x"></i></button>
+      </div>
+      <p>
+        Start with a plant in the library. Changing the seed grows a new variation. Adjust the sliders or
+        type exact values into the boxes.
+      </p>
+      <p>
+        Drag to orbit in 3D or rotate in 2.5D. Shift-drag or right-drag to pan. Scroll to zoom.
+        Double-click to reset the view.
+      </p>
+      <p>
+        Wind runs until switched off. Shake removes a fraction of the foliage. Die strips the plant, and
+        Regrow restores it. Use the arrow beside Wind to set the strength and leaf loss.
+      </p>
+      <p>
+        2D makes a vector illustration. 2.5D locks the camera angle for isometric sprites. Export 3D
+        models at their specified height in metres, with the origin at the roots.
+      </p>
+      <p>
+        Save downloads an editable project. Open it from the project menu. This browser also remembers
+        your latest plant.
+      </p>
+      <div class="keys"><kbd>F</kbd> Focus <kbd>G</kbd> Grid <kbd>Home</kbd> Reset camera</div>
+    </dialog>
+    <dialog id="renameDialog">
+      <form id="naming">
+        <div class="panelTitle">
+          <h2>Project name</h2>
+          <button class="icon close" type="button" title="Close"><i data-lucide="x"></i></button>
+        </div>
+        <input id="newName" maxlength="56" required aria-label="Project name" /><button class="primary">
+          Rename
+        </button>
+      </form>
+    </dialog>
+    <dialog id="exportDialog">
+      <div class="panelTitle">
+        <h2>Export plant</h2>
+        <button class="icon close" title="Close"><i data-lucide="x"></i></button>
+      </div>
+      <label>Format<select id="format"></select></label>
+      <div id="meshOptions">
+        <label
+          >Mesh detail<select id="quality">
+            <option value="preview">Viewport</option>
+            <option value="high">High detail · folded leaves</option>
+          </select></label
+        >
+        <label id="clipLine"
+          >Animation<select id="clip">
+            <option value="static">Static</option>
+            <option value="wind">Wind loop · 4 seconds</option>
+            <option value="shake">Shake and shed</option>
+            <option value="die">Die and shed</option>
+          </select></label
+        >
+      </div>
+      <label id="resolutionLine"
+        >Image size<select id="resolution">
+          <option>128</option>
+          <option>256</option>
+          <option>512</option>
+          <option selected>1024</option>
+          <option>2048</option>
+        </select></label
+      >
+      <p id="exportInfo"></p>
+      <div id="exportError" role="alert"></div>
+      <button id="download" class="primary"><i data-lucide="download"></i><span>Export</span></button>
+    </dialog>
+  </body>
+</html>

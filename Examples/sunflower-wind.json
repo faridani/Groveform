@@ -1,0 +1,8 @@
+{
+  "species": "sunflower",
+  "seed": 77,
+  "height": 1.9,
+  "target": "both",
+  "animation": "wind",
+  "wind": 28
+}

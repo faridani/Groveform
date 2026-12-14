@@ -1,0 +1,252 @@
+import * as T from 'three'
+import { grow, v } from './grow.js'
+import { byID, rng, leafAmount } from './catalog.js'
+import { plantMaterial, addMotion } from './materials.js'
+
+class Buffer {
+  pos = []
+  uv = []
+  colors = []
+  idx = []
+  fall = []
+  get n() {
+    return this.pos.length / 3
+  }
+  point(vec, u, t, col, center, rank) {
+    this.pos.push(vec.x, vec.y, vec.z)
+    this.uv.push(u, t)
+    this.colors.push(Math.min(1, col.r), Math.min(1, col.g), Math.min(1, col.b))
+    if (center) this.fall.push(center.x, center.y, center.z, rank)
+  }
+  face(a, b, c) {
+    this.idx.push(a, b, c)
+  }
+  build() {
+    const g = new T.BufferGeometry()
+    g.setAttribute('position', new T.Float32BufferAttribute(this.pos, 3))
+    g.setAttribute('color', new T.Float32BufferAttribute(this.colors, 3))
+    g.setAttribute('uv', new T.Float32BufferAttribute(this.uv, 2))
+    if (this.fall.length) g.setAttribute('fall', new T.Float32BufferAttribute(this.fall, 4))
+    g.setIndex(this.idx)
+    g.computeVertexNormals()
+    g.computeBoundingBox()
+    return g
+  }
+}
+
+function woodMesh(p, limbs, poly, detailed) {
+  const buf = new Buffer(),
+    sp = byID(p.id)
+  const col = new T.Color(p.bark)
+  if (!poly && sp.surface === 'bark') {
+    const value = col.clone().multiplyScalar(3.4)
+    col.copy(value).lerp(new T.Color(0.8, 0.76, 0.7), 0.27)
+  }
+  for (const { points: line, radius, end, role } of limbs) {
+    const stem = role === 'trunk',
+      root = role === 'root'
+    if (poly && role === 'twig') continue
+    const sides = poly
+      ? stem
+        ? 9
+        : 5
+      : stem
+        ? detailed
+          ? 34
+          : 21
+        : root
+          ? 11
+          : role === 'twig'
+            ? 3
+            : radius > 0.007
+              ? 10
+              : 6
+    const step = poly && line.length > 8 ? 2 : 1
+    let normal = v(0, 0, 1),
+      travel = 0,
+      prev
+    for (let i = 0; i < line.length; i += step) {
+      const pos = line[i],
+        t = i / (line.length - 1)
+      const tangent = line[Math.min(line.length - 1, i + 1)]
+        .clone()
+        .sub(line[Math.max(0, i - 1)])
+        .normalize()
+      if (Math.abs(normal.dot(tangent)) > 0.99)
+        normal = Math.abs(tangent.y) > 0.9 ? v(1, 0, 0) : v(0, 1, 0)
+      const axis = tangent.clone().cross(normal).normalize()
+      normal = axis.clone().cross(tangent).normalize()
+      if (i > 0) travel += line[i - step].distanceTo(pos)
+      const flare = stem ? 1 + 0.83 * Math.exp(-t * 22) : 1
+      const palm = stem && (p.id === 'palm' || sp.kind === 'palmFan')
+      const rad =
+        flare *
+        (end +
+          (radius - end) * (palm ? 1 - 0.25 * t + 0.092 * (i % 2) : Math.pow(1 - t, stem ? 0.84 : 1.16)))
+      const start = buf.n
+      for (let j = 0; j <= sides; j++) {
+        const u = j / sides,
+          a = u * 2 * Math.PI
+        const furrow =
+          0.065 * Math.sin(5 * a + t * 6) + 0.052 * Math.sin(8 * a - t * 3) + 0.027 * Math.cos(3 * a)
+        const swell = sp.form?.barrel && stem ? 1 + 0.58 * Math.sin(Math.PI * t) : 1
+        const rr = rad * swell * (1 + (stem || root ? furrow * (1 + Math.exp(-t * 12)) : 0))
+        const point = pos
+          .clone()
+          .addScaledVector(normal, rr * Math.cos(a))
+          .addScaledVector(axis, rr * Math.sin(a))
+        if (root || (stem && i === 0)) point.y = Math.max(0, point.y)
+        let shade = (0.94 + furrow * 0.8) * Math.min(1, 0.49 + Math.max(0, pos.y) * 6)
+        if (p.id === 'birch' && !stem) shade *= role === 'twig' ? 0.12 : 0.37
+        buf.point(
+          point,
+          u * Math.max(0.28, Math.round(radius * 6.283 * p.height)),
+          travel * Math.max(1.5, p.height),
+          col.clone().multiplyScalar(shade),
+        )
+        if (i > 0 && j > 0) {
+          buf.face(prev + j - 1, prev + j, start + j - 1)
+          buf.face(start + j - 1, prev + j, start + j)
+        }
+      }
+      prev = start
+    }
+    for (let j = 2; j < sides; j++) buf.face(prev, prev + j - 1, prev + j)
+  }
+  return buf.build()
+}
+
+const ico = new T.IcosahedronGeometry(1, 1).attributes.position
+const bud = new T.IcosahedronGeometry(1, 0).attributes.position
+function foliageMesh(p, model, poly, detailed) {
+  const buf = new Buffer(),
+    color = new T.Color(p.color)
+  const random = rng(p.seed + 364),
+    amount = leafAmount(p)
+  const shrub = p.id === 'shrub',
+    scale = p.size / 100
+  if (poly && model.sprays.length && amount) {
+    for (const { c, rx, ry, rz, shade } of model.sprays) {
+      const rank = random()
+      const vol = 0.27 + 0.85 * Math.pow(amount, 0.52) * Math.pow(scale, 0.55)
+      if (random() > 0.42 + amount) continue
+      const rad = v(rx, ry, rz).multiplyScalar(vol)
+      const clr = color.clone().multiplyScalar(shade * random(0.68, 1.22))
+      const swirl = random(0, 6.28)
+      for (let j = 0; j < ico.count; j += 3) {
+        const base = buf.n
+        for (let k = 0; k < 3; k++) {
+          const pt = v()
+            .fromBufferAttribute(ico, j + k)
+            .applyAxisAngle(v(0, 1, 0), swirl)
+          const light = 0.84 + 0.23 * pt.y
+          const wobble = 1 + 0.11 * Math.sin((pt.x + pt.z) * 23 + swirl)
+          buf.point(
+            pt.multiplyScalar(wobble).multiply(rad).add(c),
+            0,
+            0.5,
+            clr.clone().multiplyScalar(light),
+            c,
+            rank,
+          )
+        }
+        buf.face(base, base + 1, base + 2)
+      }
+    }
+  }
+  const sp = byID(p.id)
+  const plant =
+    (sp.group === 'Plants' && sp.kind !== 'crown') ||
+    p.id === 'palm' ||
+    ['palmFan', 'branchFan'].includes(sp.kind)
+  for (const { center, radii, tint, rank, shade } of model.ornaments || []) {
+    const shape = poly || (!detailed && radii.x < 0.025) ? bud : ico
+    const clr = new T.Color(tint).multiplyScalar(shade)
+    for (let j = 0; j < shape.count; j += 3) {
+      const base = buf.n
+      for (let k = 0; k < 3; k++) {
+        const pt = v().fromBufferAttribute(shape, j + k)
+        const point = pt.clone().multiply(radii).add(center)
+        buf.point(
+          point,
+          0.5 + pt.x * 0.04,
+          0.42 + pt.y * 0.04,
+          clr.clone().multiplyScalar(0.91 + pt.y * 0.2),
+          center,
+          rank,
+        )
+      }
+      buf.face(base, base + 1, base + 2)
+    }
+  }
+  if (!poly || !model.sprays.length || shrub || sp.botanical)
+    for (const { base, tip, side, bow, shade, part, rank } of model.blades) {
+      if (poly && shrub && part === 'leaf') continue
+      let clr = part.startsWith('#')
+        ? new T.Color(part)
+        : part === 'pollen'
+          ? new T.Color(shrub ? '#ebddff' : '#f2a030')
+          : part === 'petal'
+            ? new T.Color(shrub ? '#997ee5' : '#ed669a')
+            : color.clone()
+      clr.offsetHSL(random(-0.019, 0.019), random(-0.067, 0.051), random(-0.021, 0.048))
+      clr.multiplyScalar(shade)
+      const segments = plant ? (detailed ? 8 : poly ? 3 : 5) : detailed ? 3 : poly ? 2 : 1
+      const fold = plant || detailed
+      const across = fold ? 2 : 1
+      const len = side.length()
+      const mid = base.clone().lerp(tip, 0.5)
+      for (let k = 0; k <= segments; k++) {
+        const t = k / segments
+        const center = base.clone().lerp(tip, t)
+        center.y += bow * 4 * t * (1 - t)
+        const c = clr.clone().multiplyScalar(0.76 + 0.35 * t)
+        const breadth = poly ? 0.06 + Math.sin(t * Math.PI) ** 0.61 : 1
+        for (let j = 0; j <= across; j++) {
+          const u = j / across,
+            point = center.clone().addScaledVector(side, (2 * u - 1) * breadth)
+          if (fold && j === 1) point.y -= len * 0.16 * breadth
+          const n = buf.n
+          buf.point(point, u, t, c, mid, rank)
+          if (j && k) {
+            buf.face(n - across - 2, n - 1, n - across - 1)
+            buf.face(n - across - 1, n - 1, n)
+          }
+        }
+      }
+    }
+  return buf.n ? buf.build() : null
+}
+
+export function createPlant(p, uniforms, { detailed = false, model } = {}) {
+  const poly = p.style === 'Low poly'
+  model ??= grow(p, poly && p.id !== 'shrub' ? 0 : detailed ? 2 : 1)
+  const group = new T.Group()
+  group.name = byID(p.id).name.replaceAll(' ', '_')
+  for (const leaves of [false, true]) {
+    const geometry = leaves
+      ? foliageMesh(p, model, poly, detailed)
+      : woodMesh(p, model.limbs, poly, detailed)
+    if (!geometry) continue
+    const mesh = new T.Mesh(geometry, plantMaterial(p, leaves, poly))
+    mesh.name = leaves ? 'Foliage' : 'Wood'
+    mesh.castShadow = mesh.receiveShadow = true
+    if (uniforms) addMotion(mesh, uniforms, leaves)
+    group.add(mesh)
+  }
+  // Measure the actual mesh including tips so the exported height is in metres.
+  const box = new T.Box3().setFromObject(group)
+  group.userData.heightUnit = box.max.y || 1
+  group.userData.triangles = group.children.reduce((n, m) => n + m.geometry.index.count / 3, 0)
+  group.userData.blades = model.blades.length
+  group.userData.crowns = model.sprays.length
+  return group
+}
+
+export function disposePlant(group) {
+  group?.children.forEach((m) => {
+    m.geometry.dispose()
+    m.material.dispose()
+    m.customDepthMaterial?.dispose()
+  })
+}

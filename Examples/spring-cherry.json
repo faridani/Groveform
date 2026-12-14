@@ -1,0 +1,11 @@
+{
+  "species": "cherry",
+  "season": "spring",
+  "height": 5.5,
+  "fullness": 82,
+  "seed": 2718,
+  "target": "both",
+  "style": "natural",
+  "detail": "viewport",
+  "animation": "static"
+}

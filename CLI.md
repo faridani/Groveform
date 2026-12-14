@@ -1,0 +1,70 @@
+# Groveform CLI for AI agents and scripts
+
+Run these commands from the Groveform folder. On Windows, `.\groveform.cmd` runs the same tool as `node tools/cli.mjs`. From a different directory, pass the full path to `tools/cli.mjs`. Relative paths use the caller's working directory.
+
+## Generate your first model
+
+```powershell
+node tools/cli.mjs list
+node tools/cli.mjs schema
+node tools/cli.mjs generate --species cherry --season spring --seed 42 --height 5.5 --target both
+```
+
+Open `generated/cherry-42/preview.png` to inspect the silhouette. Open `cherry-42.grove.json` in the editor to refine the plant. Use a different seed for another shape or a different output directory for another version of the same shape.
+
+## Agent workflow
+
+1. Read the JSON from `list`. Choose a `species` ID by name, group or Latin name. Each entry includes its summer defaults. The [visual catalog](Examples/Plant%20library.png) pairs each model with its ID.
+2. Read the JSON Schema from `schema` for allowed fields, ranges and steps. Pass a JSON job on stdin to `node tools/cli.mjs generate --input -`. Invoke Node with an argument array from a program and write JSON to stdin. The CLI never needs a prompt response.
+3. On exit code 0, parse stdout as a single JSON object. For each entry in `models`, resolve the paths in `files` against its absolute `folder`. Inspect `mesh.triangles`, `mesh.animationCount`, `mesh.warnings` and the preview before using the assets.
+4. On exit code 1, parse stderr for `error` and `completed`. The CLI checks the entire seed range for existing folders before starting. Each finished model is published separately. If a conversion fails mid-batch, keep the completed models and retry the remaining seeds.
+
+Example input for three related game assets in PowerShell
+
+```powershell
+'{"species":"fanpalm","style":"low-poly","height":6.5,"seed":387,"count":3,"target":"both"}' | node tools/cli.mjs generate --input -
+```
+
+The result contains `fanpalm-387`, `fanpalm-388` and `fanpalm-389`. For multiple species, send one job per species. Reusing a seed and its growth parameters reproduces the geometry.
+
+## Files and overrides
+
+```powershell
+node tools/cli.mjs generate --input Examples/spring-cherry.json --target unreal --out generated/spring
+node tools/cli.mjs generate --input generated/spring/cherry-2718/cherry-2718.grove.json --season winter --target unreal --out generated/winter
+node tools/cli.mjs generate --input Examples/sunflower-wind.json --target unity --out generated/wind
+```
+
+Flags override the input. A saved editor project supplies its plant, seed, colors and parameters. Changing its season selects the seasonal color and restores the canopy before applying any explicit overrides. Choose `--animation` to request a clip. Illustration and pixel projects use their underlying natural 3D geometry unless you select `--style low-poly`.
+
+| Option | Meaning |
+| --- | --- |
+| `--species`, `--seed`, `--count` | Select a preset, starting seed and consecutive variations. The last seed must be at most 999999. |
+| `--season` | spring, summer (default), autumn or winter. Deciduous winter models have bare branches. |
+| `--height`, `--width` | Height in metres, in steps of 0.05. Width is a proportion of height, so 1.2 means a nominal spread of 120%. |
+| `--girth`, `--size` | Thickness and leaf size as percentages of species defaults. |
+| `--branches`, `--twist`, `--fullness` | Number of primary branches, stems or fronds, then twist and foliage density in percent. |
+| `--color`, `--bark` | Leaf and stem colors. Quote six-digit hex values such as `"#528638"`. |
+| `--style`, `--detail` | natural or low-poly, viewport or high. High detail increases geometry and texture cost and requires natural style. The preview uses viewport detail. |
+| `--animation` | static (default), wind (4 s loop), shake or die (3.4 s). Each animated asset carries one baked morph clip. |
+| `--wind`, `--shed` | Wind strength and fraction of canopy shed in a shake, both in percent. Use a nonzero wind setting for wind and live foliage for shedding clips. |
+| `--dead`, `--loss` | Initial state, a boolean and the fraction of canopy already removed from 0 to 1. |
+| `--target`, `--out` | unity, unreal or both (default). Output root defaults to `generated`. Each folder is named `<species>-<seed>`. |
+
+Each model has a `manifest.json` with the effective parameters, animation, detail, units, geometry statistics and file paths. The GLB is checked with the Khronos glTF Validator before publishing. Statistics refer to the exported GLB before any FBX conversion. A game engine can split or merge vertices during import.
+
+## Unity
+
+Copy the entire `Unity` subfolder into its own asset directory, including the adjacent `textures` folder. Import the FBX with **Convert Units** and check that one unit represents one metre. For motion, enable **Import BlendShapes** and import the animation. See [Unity model import settings](https://docs.unity3d.com/6000.0/Documentation/Manual/FBXImporter-Model.html).
+
+For natural foliage, use a two-sided shader, multiply the base texture by vertex color and clip on base texture alpha at 0.36. Treat NormalGL as a normal map. The green channel of Bark_ORM carries roughness. For low-poly meshes, use vertex colors directly. Material setup varies by render pipeline.
+
+## Unreal Engine
+
+Use [Interchange](https://dev.epicgames.com/documentation/en-us/unreal-engine/interchange-import-reference-in-unreal-engine) to import the self-contained GLB from `Unreal`. Keep Wood and Foliage at the same transform. For static assets, check the materials for masked opacity, two-sided leaves and vertex tint. For motion, enable morph targets and animation import. In the UE 5.8 test project the wind example produced two skeletal meshes. Play their matching sequences in sync. No gameplay bindings are generated.
+
+## Local setup
+
+This workspace has the required tools. On another machine install Node.js 22 or later, run `npm ci` in this folder and provide Chrome or set `GROVEFORM_BROWSER` to a Chromium executable. Unity FBX output also requires Blender. Set `BLENDER_PATH` if it is outside the standard Groveform search locations. The editor server can stay closed. No API key, account or external model service is required.
+
+The CLI produces model assets on disk. It does not edit an engine project or install a plugin. The models use the same procedural geometry and materials as the studio. See [assets and licenses](README.md#assets-and-licenses).

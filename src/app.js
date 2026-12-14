@@ -1,0 +1,581 @@
+import {
+  createIcons,
+  Box,
+  Square,
+  Layers2,
+  ChevronDown,
+  ChevronUp,
+  Search,
+  Undo2,
+  Redo2,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PanelRightOpen,
+  PanelRightClose,
+  Heart,
+  Check,
+  Maximize,
+  Scan,
+  Grid3x3,
+  Camera,
+  Wind,
+  Vibrate,
+  Sprout,
+  RotateCcw,
+  Cuboid,
+  Sun,
+  Leaf,
+  Snowflake,
+  GitFork,
+  Shuffle,
+  Save,
+  Download,
+  CircleHelp,
+  FilePlus2,
+  Pencil,
+  FolderOpen,
+  Minus,
+  Plus,
+  Triangle,
+  X,
+} from 'lucide'
+import { defaults, library, byID, clean, limits, seasons, leafAmount } from './catalog.js'
+import { Viewport } from './viewport.js'
+import { exportModel } from './export.js'
+
+const $ = (id) => document.getElementById(id)
+const all = (selector) => Array.from(document.querySelectorAll(selector))
+const on = (id, fn) => $(id).addEventListener('click', fn)
+const pressed = (b, active) => b.setAttribute('aria-pressed', String(active))
+const icon = (name) => '<i data-lucide="' + name + '"></i>'
+function refreshIcons() {
+  createIcons({
+    icons: {
+      Box,
+      Square,
+      Layers2,
+      ChevronDown,
+      ChevronUp,
+      Search,
+      Undo2,
+      Redo2,
+      PanelLeftClose,
+      PanelLeftOpen,
+      PanelRightOpen,
+      PanelRightClose,
+      Heart,
+      Check,
+      Maximize,
+      Scan,
+      Grid3x3,
+      Camera,
+      Wind,
+      Vibrate,
+      Sprout,
+      RotateCcw,
+      Cuboid,
+      Sun,
+      Leaf,
+      Snowflake,
+      GitFork,
+      Shuffle,
+      Save,
+      Download,
+      CircleHelp,
+      FilePlus2,
+      Pencil,
+      FolderOpen,
+      Minus,
+      Plus,
+      Triangle,
+      X,
+    },
+  })
+}
+function read(key, fallback) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? fallback
+  } catch {
+    return fallback
+  }
+}
+function store(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    /* Private browsing may disallow storage. */
+  }
+}
+const prior = read('groveform.project', {})
+let p = defaults(),
+  title = 'Untitled plant'
+try {
+  p = clean(prior.plant)
+  title = prior.name || title
+} catch {}
+const history = [],
+  future = [],
+  favorites = new Set(read('groveform.favorites', []))
+let group = 'All',
+  toastTimer,
+  selection,
+  renderFrame,
+  view
+const controls = {
+  height: ['Height', 'm'],
+  width: ['Crown width', '%'],
+  girth: ['Trunk thickness', '%'],
+  branches: ['Branches', ''],
+  twist: ['Twist', '%'],
+  fullness: ['Fullness', '%'],
+  size: ['Leaf size', '%'],
+  wind: ['Wind strength', '%'],
+  shed: ['Leaves per shake', '%'],
+}
+const project = () => ({ version: 1, name: title, plant: p })
+const stem = () => title.replace(/[^a-z0-9_-]+/gi, '-').slice(0, 56) + '-' + p.id + '-' + p.seed
+const remember = () => store('groveform.project', project())
+function toast(message) {
+  $('toast').textContent = message
+  $('toast').hidden = false
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => ($('toast').hidden = true), 2650)
+}
+function download(blob, filename) {
+  const url = URL.createObjectURL(blob),
+    a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 30000)
+}
+function filter() {
+  const term = $('search').value.trim().toLowerCase()
+  let n = 0
+  for (const sp of library) {
+    const show =
+      (group === 'All' || group === sp.group || (group === 'Favorites' && favorites.has(sp.id))) &&
+      (sp.name + ' ' + sp.latin + ' ' + sp.id).toLowerCase().includes(term)
+    $('preset-' + sp.id).hidden = !show
+    n += Number(show)
+  }
+  $('empty').textContent =
+    group === 'Favorites' && !favorites.size
+      ? 'Use the heart on a plant to keep it here.'
+      : 'No matching plants.'
+  $('empty').hidden = !!n
+  $('plantCount').textContent = String(n)
+  $('plantCount').title = n + ' of ' + library.length + ' plants'
+  $('cards').parentElement.scrollTop = 0
+  all('[data-group]').forEach((b) => pressed(b, b.dataset.group === group))
+}
+function setLibrary() {
+  $('cards').innerHTML = library
+    .map(
+      (sp) => `<div class="preset" id="preset-${sp.id}">
+    <button class="plant" data-id="${sp.id}" title="${sp.latin}"><img alt="" draggable="false" src="./assets/presets/${sp.id}.png"><span>${sp.name}</span><b class="check">${icon('check')}</b></button>
+    <button class="heart icon" title="Favorite ${sp.name}" aria-pressed="${favorites.has(sp.id)}" data-fav="${sp.id}">${icon('heart')}</button>
+  </div>`,
+    )
+    .join('')
+  all('[data-fav]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        const id = b.dataset.fav
+        if (favorites.has(id)) favorites.delete(id)
+        else favorites.add(id)
+        pressed(b, favorites.has(id))
+        store('groveform.favorites', [...favorites])
+        filter()
+      }),
+  )
+  all('[data-group]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        group = b.dataset.group
+        filter()
+      }),
+  )
+  all('.plant').forEach(
+    (b) =>
+      (b.onclick = () => {
+        if (b.dataset.id !== p.id) {
+          const next = defaults(b.dataset.id, p.season)
+          apply({ ...next, style: p.style, mode: p.mode, windOn: p.windOn, wind: p.wind, shed: p.shed })
+        }
+        if (innerWidth <= 960) document.body.classList.add('leftClosed')
+      }),
+  )
+  $('search').oninput = filter
+  filter()
+}
+function writeFields(keys, container) {
+  for (const key of keys) {
+    const [label, units] = controls[key],
+      mult = key === 'width' ? 100 : 1
+    let [min, max, step] = limits[key].map((v) => Math.round(v * mult * 100) / 100)
+    $(container).insertAdjacentHTML(
+      'beforeend',
+      `<div class="param">
+      <label id="label-${key}" for="${key}">${label}</label>
+      <span class="num"><input id="n-${key}" aria-label="${label} value" type="number" min="${min}" max="${max}" step="${step}">${units}</span>
+      <input id="${key}" type="range" min="${min}" max="${max}" step="${step}">
+    </div>`,
+    )
+  }
+}
+function fieldValues() {
+  for (const [k] of Object.entries(controls)) {
+    const val = k === 'width' ? Math.round(p[k] * 100) : p[k]
+    const slider = $(k)
+    slider.value = val
+    slider.style.setProperty('--prog', ((val - slider.min) / (slider.max - slider.min)) * 100 + '%')
+    $('n-' + k).value = val
+  }
+  $('seed').value = p.seed
+  $('color').value = p.color
+  $('bark').value = p.bark
+  $('style').value = p.style
+}
+function listenFields() {
+  for (const key of [...Object.keys(controls), 'bark', 'color', 'seed']) {
+    const changed = (val, interim = false) => {
+      const mode = key === 'wind' || key === 'shed' ? 'motion' : undefined
+      const normalized = ['bark', 'color'].includes(key)
+        ? val
+        : Number(val) / (key === 'width' ? 100 : 1)
+      if (val === '') {
+        fieldValues()
+        return
+      }
+      const fresh = ['seed', 'fullness'].includes(key) ? { loss: 0, dead: false } : {}
+      apply({ [key]: normalized, ...fresh }, mode, interim)
+    }
+    if (controls[key]) $('n-' + key).onchange = (e) => changed(e.target.value)
+    if (key !== 'seed') $(key).oninput = (e) => changed(e.target.value, true)
+    $(key).onchange = (e) => {
+      if (selection) {
+        addHistory(selection)
+        selection = null
+        sync()
+      } else changed(e.target.value)
+    }
+  }
+}
+function addHistory(s) {
+  if (JSON.stringify(s) === JSON.stringify(p)) return
+  history.push(s)
+  if (history.length > 60) history.shift()
+  future.length = 0
+}
+function apply(changes, action, interim = false) {
+  const next = clean({ ...p, ...changes })
+  const before = p
+  p = next
+  if (interim) selection ??= before
+  else addHistory(before)
+  sync()
+  if (renderFrame) cancelAnimationFrame(renderFrame)
+  const draw = () => {
+    renderFrame = 0
+    view.set(p, action)
+  }
+  if (interim) renderFrame = requestAnimationFrame(draw)
+  else draw()
+}
+function travel(source, target) {
+  if (!source.length) return
+  cancelAnimationFrame(renderFrame)
+  target.push(p)
+  p = source.pop()
+  view.set(p)
+  sync()
+}
+function sync() {
+  const sp = byID(p.id),
+    plant = sp.group === 'Plants'
+  $('name').textContent = title
+  $('species').textContent = sp.name
+  $('latin').textContent = sp.latin
+  $('label-girth').textContent = plant ? 'Stem thickness' : 'Trunk thickness'
+  $('label-width').textContent = plant ? 'Spread' : 'Crown width'
+  $('label-branches').textContent =
+    sp.form?.unit || (plant ? 'Stems' : p.id === 'palm' ? 'Fronds' : 'Branches')
+  $('twist').parentElement.hidden = ['agave', 'grass', 'fern'].includes(p.id)
+  $('undo').disabled = !history.length
+  $('redo').disabled = !future.length
+  all('[data-mode]').forEach((b) => pressed(b, p.mode === b.dataset.mode))
+  all('[data-season]').forEach((b) => pressed(b, p.season === b.dataset.season))
+  all('.plant').forEach((b) => pressed(b, b.dataset.id === p.id))
+  pressed($('windToggle'), p.windOn)
+  $('shake').disabled = p.dead || p.loss >= 1 || !leafAmount(p)
+  $('die').hidden = p.dead
+  $('regrow').hidden = !p.dead && p.loss === 0
+  $('grid').disabled = p.mode === '2D'
+  fieldValues()
+  remember()
+}
+function mode(m) {
+  const next =
+    m === '2D'
+      ? 'Illustration'
+      : p.style === 'Illustration'
+        ? m === '2.5D'
+          ? 'Low poly'
+          : 'Natural'
+        : p.style
+  apply({ mode: m, style: next })
+}
+function setup() {
+  setLibrary()
+  writeFields(['height', 'width', 'girth', 'branches', 'twist'], 'structure')
+  writeFields(['fullness', 'size'], 'foliage')
+  writeFields(['wind', 'shed'], 'motionMenu')
+  listenFields()
+  refreshIcons()
+  for (const el of all('button[title]'))
+    if (!el.textContent.trim()) el.setAttribute('aria-label', el.title)
+  const small = innerWidth <= 960
+  document.body.classList.toggle('leftClosed', small)
+  document.body.classList.toggle('rightClosed', small)
+  matchMedia('(max-width:960px)').addEventListener('change', ({ matches }) => {
+    document.body.classList.toggle('leftClosed', matches)
+    document.body.classList.toggle('rightClosed', matches)
+  })
+  all('[data-mode]').forEach((b) => (b.onclick = () => mode(b.dataset.mode)))
+  all('[data-season]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        const season = b.dataset.season
+        apply({ season, color: byID(p.id).palette[seasons.indexOf(season)], loss: 0, dead: false })
+      }),
+  )
+  $('style').onchange = (e) => {
+    const style = e.target.value
+    apply({ style, mode: style === 'Illustration' ? '2D' : p.mode === '2D' ? '3D' : p.mode })
+  }
+  on('windToggle', () => apply({ windOn: !p.windOn, wind: p.wind || 28 }, 'motion'))
+  on('shake', () => apply({ loss: Math.min(1, p.loss + p.shed / 100) }, 'shake'))
+  on('die', () => apply({ dead: true, loss: 1 }, 'die'))
+  on('regrow', () => apply({ dead: false, loss: 0 }))
+  on('undo', () => travel(history, future))
+  on('redo', () => travel(future, history))
+  on('random', () => apply({ seed: Math.floor(Math.random() * 999999) + 1, dead: false, loss: 0 }))
+  on('reset', () => {
+    apply({ ...defaults(p.id), mode: p.mode, style: p.style })
+    view.resetCamera()
+  })
+  on('fit', () => view.resetCamera())
+  on('larger', () => view.zoomBy(1.2))
+  on('smaller', () => view.zoomBy(1 / 1.2))
+  on('level', () => view.zoomBy(1 / view.zoom))
+  on('grid', () => {
+    view.drawGrid = !view.drawGrid
+    pressed($('grid'), view.drawGrid)
+    view.dirty = true
+  })
+  let focusBefore
+  on('focus', () => {
+    if (focusBefore === undefined) {
+      focusBefore = document.body.className
+      document.body.classList.add('leftClosed', 'rightClosed')
+    } else {
+      document.body.className = focusBefore
+      focusBefore = undefined
+    }
+    pressed($('focus'), focusBefore !== undefined)
+  })
+  for (const side of ['Left', 'Right']) {
+    const cls = side.toLowerCase() + 'Closed'
+    on('hide' + side, () => document.body.classList.add(cls))
+    on('show' + side, () => {
+      document.body.classList.remove(cls)
+      focusBefore = undefined
+      pressed($('focus'), false)
+    })
+  }
+  for (const id of ['motion', 'project']) {
+    const panel = $(id + 'Menu')
+    on(id, () => {
+      panel.hidden = !panel.hidden
+    })
+    document.addEventListener('click', (e) => {
+      if (!$(id).contains(e.target) && (!panel.contains(e.target) || id === 'project'))
+        panel.hidden = true
+    })
+  }
+  on('help', () => $('guide').showModal())
+  all('.close').forEach((b) => (b.onclick = () => b.closest('dialog').close()))
+  on('rename', () => {
+    $('newName').value = title
+    $('renameDialog').showModal()
+    $('newName').select()
+  })
+  $('naming').onsubmit = (e) => {
+    e.preventDefault()
+    title = $('newName').value.trim() || 'Untitled plant'
+    sync()
+    $('renameDialog').close()
+  }
+  on('new', () => {
+    title = 'Untitled plant'
+    apply(defaults())
+    view.resetCamera()
+  })
+  on('save', () => {
+    download(
+      new Blob([JSON.stringify(project(), null, 2)], { type: 'application/json' }),
+      stem() + '.grove.json',
+    )
+    toast('Project saved')
+  })
+  on('saveAs', () => $('save').click())
+  on('open', () => $('inputFile').click())
+  $('inputFile').onchange = async (e) => {
+    const file = e.target.files[0]
+    try {
+      if (!file || file.size > 500000) throw Error()
+      const data = JSON.parse(await file.text()),
+        plant = clean(data.plant)
+      title = String(data.name || 'Untitled plant').slice(0, 56)
+      apply(plant)
+      view.resetCamera()
+    } catch {
+      toast('Could not open this project. Choose a Groveform JSON file.')
+    }
+    e.target.value = ''
+  }
+  document.addEventListener('keydown', (e) => {
+    if (document.querySelector('dialog[open]') || ['INPUT', 'SELECT'].includes(e.target.tagName)) return
+    const key = e.key.toLowerCase(),
+      ctrl = e.ctrlKey || e.metaKey
+    if (ctrl && ['s', 'o', 'z', 'y'].includes(key)) {
+      e.preventDefault()
+      $({ s: 'save', o: 'open', y: 'redo', z: e.shiftKey ? 'redo' : 'undo' }[key]).click()
+    } else if (!ctrl && ['g', 'f', 'home'].includes(key))
+      $({ g: 'grid', f: 'focus', home: 'fit' }[key]).click()
+    else if (key === 'escape') {
+      all('.popup').forEach((d) => (d.hidden = true))
+      if (focusBefore !== undefined) $('focus').click()
+    }
+  })
+  on('snapshot', async () => {
+    try {
+      download(await view.capture(2048), stem() + '.png')
+    } catch (err) {
+      toast(err.message)
+    }
+  })
+  setExport()
+}
+function setExport() {
+  const formats = {
+    glb: 'GLB · 3D model',
+    studio: 'Studio pack · Blender, Unreal & Houdini',
+    portrait: 'PNG · Blender Cycles render',
+    png: 'PNG · transparent image',
+    sheet: 'PNG · 8-direction sprite sheet',
+    svg: 'SVG · vector illustration',
+  }
+  const info = {
+    glb: 'A self-contained 3D model with embedded materials. Choose a motion clip to include morph targets.',
+    studio:
+      'Creates a ZIP with a Blender scene, a USD package, an FBX, textures and a GLB. Static pose. Requires local Blender.',
+    portrait:
+      'A transparent, ray-traced studio portrait using your current viewing angle. Local Blender will render a still pose. Large images can take a few minutes.',
+    png: 'Transparent square image from the current viewing angle. The plant is centered automatically.',
+    sheet:
+      'Eight angles in two rows of four. Image size is per frame. The first view uses your current angle.',
+    svg: 'An editable vector illustration of the plant with a transparent background.',
+  }
+  const update = () => {
+    const format = $('format').value
+    $('meshOptions').hidden = !['glb', 'studio', 'portrait'].includes(format)
+    $('quality').disabled = p.style === 'Low poly'
+    $('clipLine').hidden = format !== 'glb'
+    $('resolutionLine').hidden = !['sheet', 'png', 'portrait'].includes(format)
+    $('exportInfo').textContent = info[format]
+    $('exportError').textContent = ''
+  }
+  $('format').onchange = update
+  on('export', () => {
+    const choices =
+      p.mode === '2D'
+        ? ['svg', 'png']
+        : p.mode === '2.5D'
+          ? ['sheet', 'png', 'glb', 'studio', 'portrait']
+          : ['glb', 'studio', 'portrait', 'png', 'sheet']
+    $('format').replaceChildren(...choices.map((k) => new Option(formats[k], k)))
+    $('clip').value = p.windOn ? 'wind' : 'static'
+    for (const opt of $('clip').options)
+      opt.disabled = ['shake', 'die'].includes(opt.value) && (p.dead || !leafAmount(p) || p.loss >= 1)
+    $('quality').value = p.style === 'Low poly' ? 'preview' : $('quality').value
+    update()
+    $('exportDialog').showModal()
+  })
+  on('download', async () => {
+    const format = $('format').value
+    $('download').disabled = true
+    $('exportError').textContent = ''
+    $('download').querySelector('span').textContent =
+      format === 'portrait' ? 'Rendering in Blender…' : 'Preparing files…'
+    const name = stem()
+    const plant = { ...p },
+      quality = $('quality').value,
+      clip = $('clip').value
+    try {
+      await new Promise((r) => setTimeout(r, 50))
+      if (format === 'svg') download(new Blob([view.svg()], { type: 'image/svg+xml' }), name + '.svg')
+      else if (format === 'sheet' || format === 'png')
+        download(
+          await view.capture(+$('resolution').value, format === 'sheet' ? 8 : 1),
+          name + (format === 'sheet' ? '-8way' : '') + '.png',
+        )
+      else {
+        const pack = format === 'studio'
+        const portrait =
+          format === 'portrait'
+            ? { size: +$('resolution').value, yaw: view.yaw, pitch: view.pitch }
+            : null
+        const blob = await exportModel(
+          plant,
+          quality === 'high',
+          pack || portrait ? 'static' : clip,
+          pack,
+          portrait,
+        )
+        download(blob, name + (pack ? '-studio.zip' : portrait ? '-cycles.png' : '.glb'))
+      }
+      $('exportDialog').close()
+      toast('Export ready')
+    } catch (err) {
+      console.error(err)
+      $('exportError').textContent = err.message
+    } finally {
+      $('download').disabled = false
+      $('download').querySelector('span').textContent = 'Export'
+    }
+  })
+}
+
+async function start() {
+  setup()
+  view = new Viewport(
+    $('viewport'),
+    (triangles, shapes) => {
+      $('stats').textContent = shapes
+        ? shapes.toLocaleString('en-US') + ' shapes'
+        : triangles.toLocaleString('en-US') + ' triangles'
+    },
+    (percent) => ($('level').textContent = percent + '%'),
+  )
+  await view.ready
+  sync()
+  view.set(p)
+  view.draw()
+  $('loading').hidden = true
+}
+start().catch((e) => {
+  console.error(e)
+  $('loading').textContent = 'Could not load the renderer. Start Groveform locally with WebGL 2 enabled.'
+})

@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "name": "Untitled plant",
+  "plant": {
+    "id": "maple",
+    "height": 4.8,
+    "width": 1.26,
+    "girth": 100,
+    "fullness": 82,
+    "branches": 13,
+    "size": 100,
+    "twist": 46,
+    "seed": 4281,
+    "season": "Summer",
+    "color": "#c02338",
+    "bark": "#906952",
+    "wind": 28,
+    "windOn": false,
+    "shed": 28,
+    "style": "Natural",
+    "mode": "3D",
+    "dead": false,
+    "loss": 0
+  }
+}

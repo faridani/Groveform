@@ -1,0 +1,29 @@
+{
+  "name": "groveform",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/server.mjs",
+    "build": "node tools/build.mjs",
+    "start": "node tools/server.mjs --open",
+    "cli": "node tools/cli.mjs",
+    "cards": "node tools/cards.mjs",
+    "test:library": "node tests/browser.mjs library",
+    "test:cli": "node tests/cli-e2e.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.2.6",
+    "fflate": "^0.8.2",
+    "lucide": "^0.562.0",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.27.2",
+    "gltf-validator": "^2.0.0-dev.3.10",
+    "playwright-core": "^1.57.0",
+    "prettier": "3.10.3"
+  }
+}
