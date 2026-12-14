@@ -117,6 +117,12 @@ Raise **Wind shear** to shelter the lower branches. At 100%, leaves halfway up t
 
 Increase **Wind torsion** to twist branches around the vertical axis as the plant sways. The upper canopy responds later and wide branches travel farther. Stiffer stems and sheltered foliage twist less. The 2D preview uses the depth of each branch, while the 2.5D and 3D previews and exported wind clips use the same motion on the mesh. At 0% earlier wind loops stay unchanged. Try the [spring wisteria example](Examples/torsion.json) with `node tools/cli.mjs generate --input Examples/torsion.json`.
 
+Raise **Branch inertia** to make a heavy canopy follow the wind with a delay. A damped spring model softens quick gusts more than the main sway. The readout shows the delay in seconds and the percentage of the original sway amplitude that remains. Faster wind and more flexible stems increase the effect. Leaf flutter stays independent. Set inertia to 0% to restore the original motion.
+
+![Two identical Crimson Bottlebrush shrubs in synchronized wind loops at 0% and 85% branch inertia](docs/gallery/bottlebrush-inertia.gif)
+
+Run `node tools/cli.mjs generate --input Examples/inertia.json` to export the [85% inertia example](Examples/inertia.json) as a four-second wind loop for Unity and Unreal.
+
 **Leaves per shake** controls how much falls. **Shake force** controls the initial displacement. The stem settles like a damped spring. Leaf descent uses gravity, plant height and quadratic air resistance. Enable **Keep fallen leaves** to leave a layer on the ground. The floor is flat, and leaves do not collide with other leaves or branches. For a looping clip choose Wind. For one-shot clips start from a live canopy and select Shake or Die in Export.
 
 Raise **Updraft** to keep falling leaves airborne longer during Shake or Die. Rising air slows the descent and softens the rebound. Set **Air resistance** above zero to see the effect. Updraft works with horizontal wind switched off. The default of 0 m/s keeps the original fall timing. Try the [autumn ginkgo example](Examples/updraft.json) with `node tools/cli.mjs generate --input Examples/updraft.json`.

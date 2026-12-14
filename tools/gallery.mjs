@@ -13,9 +13,10 @@ const checks = join(root, '.checks')
 await mkdir(output, { recursive: true })
 await mkdir(checks, { recursive: true })
 const frames = await mkdtemp(join(checks, 'gallery-'))
-const filter =
-  'fps=25/2,scale=312:432:flags=lanczos,setsar=1,split[a][b];[a]palettegen=max_colors=192:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle'
-function encode(name, input) {
+const palette =
+  'setsar=1,split[a][b];[a]palettegen=max_colors=192:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle'
+const filter = 'fps=25/2,scale=312:432:flags=lanczos,' + palette
+function encode(name, input, graph = filter) {
   execFileSync(
     'ffmpeg',
     [
@@ -25,7 +26,7 @@ function encode(name, input) {
       ...input,
       '-an',
       '-filter_complex',
-      filter,
+      graph,
       '-loop',
       '0',
       '-y',
@@ -238,6 +239,44 @@ try {
     await capture()
   }
   comparison('ginkgo-updraft', 648)
+
+  // Two synchronized four-second loops isolate the spring response.
+  for (const inertia of [0, 85]) {
+    const title = 'Branch inertia ' + inertia + '%'
+    await plant({
+      id: 'bottlebrush',
+      options: {
+        seed: 4281,
+        windOn: true,
+        wind: 100,
+        gusts: 90,
+        torsion: 42,
+        flutter: 47,
+        flexibility: 168,
+        inertia,
+      },
+      zoom: 1.06,
+      labels: [title],
+      active: title,
+    })
+    for (let i = 0; i < 50; i++) {
+      await capture()
+      await advance()
+    }
+  }
+  encode(
+    'bottlebrush-inertia',
+    [0, 50].flatMap((start) => [
+      '-framerate',
+      '25/2',
+      '-start_number',
+      String(start),
+      '-i',
+      join(frames, '%d.png'),
+    ]),
+    '[0:v][1:v]hstack=inputs=2,trim=end_frame=50,scale=624:432:flags=lanczos,' + palette,
+  )
+  number = 0
 
   const healthLabels = ['Healthy', 'Semi-healthy', 'Sick']
   for (const health of healthLabels) {

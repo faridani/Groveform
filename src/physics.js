@@ -9,11 +9,22 @@ export const smooth = (x) => clamp(x) ** 2 * (3 - 2 * clamp(x))
 export const secondsPerLoop = (p) => Math.round(120 / p.speed) / 30
 const retainedSpeed = (p) => (p.litter ? (p.slide ?? 0) / 100 : 0)
 
+// Steady-state response of a spring and mass to one wind harmonic.
+// With damping ratio 1/sqrt(2), the transfer function is
+// 1 / (1 - r² + i sqrt(2) r), where r is the forcing frequency
+// divided by the natural frequency. No start-up transient at the loop seam.
+function branchResponse(r) {
+  return { gain: 1 / Math.sqrt(1 + r ** 4), lag: Math.atan2(Math.SQRT2 * r, 1 - r * r) }
+}
+
 export function motionSettings(p, meters = p.height) {
   const theta = (p.direction * Math.PI) / 180
   // Stiffer, thicker stems deflect less. Height is normalized so the same
   // species responds consistently at different presentation scales.
   const flex = (p.flexibility / 100) * Math.sqrt(100 / Math.max(35, p.girth)) * (1 + 0.17 * stress(p))
+  const period = secondsPerLoop(p)
+  // At full inertia and unit flexibility the natural period is four seconds.
+  const ratio = (4 * Math.sqrt(((p.inertia ?? 0) / 100) * flex)) / period
   return {
     dx: Math.cos(theta),
     dz: Math.sin(theta),
@@ -27,7 +38,9 @@ export function motionSettings(p, meters = p.height) {
     torsion: (0.2 * ((p.torsion ?? 0) / 100) * flex) / (0.7 + flex),
     inverseHeight: meters / p.height,
     flutter: p.flutter / 100,
-    period: secondsPerLoop(p),
+    period,
+    sway: branchResponse(ratio),
+    gust: branchResponse(2 * ratio),
     decay: 1.3 + 0.071 * p.damping,
     omega: 24 / Math.sqrt(0.45 + 0.55 * flex),
     force: ((0.081 * p.force) / 100) * flex,
@@ -184,8 +197,8 @@ export function windTwist(s, height, breeze, clock) {
   const load = s.torsion * breeze * level * windExposure(s, height) ** 2
   return (
     load *
-    (twistMode(s, level, false, (phase) => Math.sin(clock + phase)) +
-      twistMode(s, level, true, (phase) => Math.sin(2 * clock + phase)))
+    (twistMode(s, level, false, (phase) => s.sway.gain * Math.sin(clock + phase - s.sway.lag)) +
+      twistMode(s, level, true, (phase) => s.gust.gain * Math.sin(2 * clock + phase - s.gust.lag)))
   )
 }
 
@@ -197,7 +210,9 @@ export function windMode(out, i, s, mode, x, y, z, tip, rank) {
   // Branch load follows dynamic pressure, flutter follows local air speed.
   const h2 = h * h * s.wind * exposure * exposure
   const cos = mode % 2 === 1
-  const wave = (phase) => (cos ? Math.sin(phase) : Math.cos(phase))
+  const response = mode < 2 ? s.sway : mode < 4 ? s.gust : null
+  const harmonic = cos ? Math.sin : Math.cos
+  const wave = (phase) => (response ? response.gain * harmonic(phase - response.lag) : harmonic(phase))
   let along = 0,
     cross = 0,
     up = 0

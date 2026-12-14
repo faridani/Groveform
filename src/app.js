@@ -43,7 +43,7 @@ import {
 import { defaults, library, byID, clean, limits, seasons, leafAmount } from './catalog.js'
 import { Viewport } from './viewport.js'
 import { exportModel } from './export.js'
-import { clipDuration } from './physics.js'
+import { clipDuration, motionSettings, tau } from './physics.js'
 import {
   decoration,
   isSolid,
@@ -317,6 +317,15 @@ function syncPhysics() {
   $('compass').style.setProperty('--heading', p.direction + 'deg')
   pressed($('physicsWind'), p.windOn)
   $('windState').textContent = p.windOn ? 'On' : 'Off'
+  const info = $('inertiaInfo')
+  info.hidden = !p.inertia
+  if (p.inertia) {
+    const { period, sway, flex } = motionSettings(p)
+    const delay = ((period * sway.lag) / tau).toFixed(2)
+    info.textContent = flex
+      ? 'Sway delay ' + delay + ' s · Amplitude ' + Math.round(100 * sway.gain) + '%'
+      : 'Raise flexibility to let branches sway.'
+  }
   $('litter').checked = p.litter
   $('groundFields').hidden = !p.litter
   for (const button of all('[data-weather]')) {
@@ -476,7 +485,15 @@ function setup() {
   writeFields(['bloom', 'bloomsize'], 'blooms')
   writeFields(['fullness', 'size', 'droop', 'variation', 'variegation'], 'foliage')
   writeFields(['direction'], 'heading')
-  writeFields(['wind', 'speed', 'gusts', 'shear', 'torsion', 'flexibility', 'flutter'], 'windFields')
+  writeFields(
+    ['wind', 'speed', 'gusts', 'shear', 'torsion', 'flexibility', 'inertia', 'flutter'],
+    'windFields',
+  )
+  $('inertia').parentElement.insertAdjacentHTML(
+    'afterend',
+    '<p class="note" id="inertiaInfo" hidden></p>',
+  )
+  for (const id of ['inertia', 'n-inertia']) $(id).setAttribute('aria-describedby', 'inertiaInfo')
   writeFields(['shed', ...Object.keys(fallParameters)], 'fallFields')
   writeFields(Object.keys(groundParameters), 'groundFields')
   setupProperties()

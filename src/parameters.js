@@ -123,6 +123,15 @@ export const windParameters = {
     '%',
     'Twist the canopy around the stem. Outer branches travel further and the upper crown follows with a delay.',
   ],
+  inertia: [
+    0,
+    100,
+    1,
+    0,
+    'Branch inertia',
+    '%',
+    'Delay branch motion and soften fast gusts. Flexible stems respond more slowly. Leaf flutter stays independent.',
+  ],
   flexibility: [
     0,
     200,

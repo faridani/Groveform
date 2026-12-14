@@ -348,7 +348,11 @@ export function illustration(p, rig) {
 export function animateSVG(element, m, s, rig) {
   const { clock, breeze, loss, previousLoss, lifetime, impact, decay } = m
   const a = clock.value
-  const sway = breeze.value * s.flex * (Math.sin(a) + 0.72 * s.gusts * Math.sin(2 * a))
+  const sway =
+    breeze.value *
+    s.flex *
+    (s.sway.gain * Math.sin(a - s.sway.lag) +
+      0.72 * s.gusts * s.gust.gain * Math.sin(2 * a - s.gust.lag))
   const crown = element.querySelector('#crown')
   if (!crown) return
   const turn = breeze.value && s.torsion ? (h) => windTwist(s, h, breeze.value, a) : null

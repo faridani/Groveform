@@ -1,0 +1,12 @@
+{
+  "species": "bottlebrush",
+  "seed": 4281,
+  "animation": "wind",
+  "wind": 100,
+  "gusts": 90,
+  "torsion": 42,
+  "flutter": 47,
+  "flexibility": 168,
+  "inertia": 85,
+  "target": "both"
+}

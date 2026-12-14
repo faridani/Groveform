@@ -209,6 +209,7 @@ export function motionUniforms() {
     breeze: { value: 0 },
     windAxis: { value: new T.Vector4(1, 0, 1, 0.36) },
     windProfile: { value: new T.Vector4(0, 1, 0, 0) },
+    windResponse: { value: new T.Vector4(1, 0, 1, 0) },
     flightParams: { value: new T.Vector4(9.81, 0.5, 5, 1) },
     updraft: { value: 0 },
     keepLitter: { value: 0 },
@@ -250,14 +251,17 @@ export function addMotion(mesh, uniforms, leaf, style) {
     float level=clamp(stemHeight*windProfile.y,0.,1.);
     float localSpeed=windProfile.x>0.?pow(level,windProfile.x):1.;
     float flex=stemHeight*stemHeight*breeze*windAxis.z*localSpeed*localSpeed;
-    float along=flex*(.055*sin(tt+phaseA)+.04*windAxis.w*sin(2.*tt+phaseB))+impact*stemHeight*stemHeight;
-    float crossSway=flex*.016*sin(tt+phaseB);
+    float sway=tt-windResponse.y;
+    float gust=2.*tt-windResponse.w;
+    float along=flex*(.055*windResponse.x*sin(sway+phaseA)+.04*windAxis.w*windResponse.z*sin(gust+phaseB))
+      +impact*stemHeight*stemHeight;
+    float crossSway=flex*.016*windResponse.x*sin(sway+phaseB);
     vec2 orthogonal=vec2(-windAxis.y,windAxis.x);
     transformed.xz+=windAxis.xy*along+orthogonal*crossSway;
     if(windProfile.z>0.){
-      float delayed=tt-1.1*level;
+      float lag=1.1*level;
       float twist=windProfile.z*breeze*level*localSpeed*localSpeed*
-        (sin(delayed+windProfile.w)+.35*windAxis.w*sin(2.*delayed+windProfile.w-.3));
+        (windResponse.x*sin(sway-lag+windProfile.w)+.35*windAxis.w*windResponse.z*sin(gust-2.*lag+windProfile.w-.3));
       transformed.xz+=vec2(position.z,-position.x)*twist;
     }
     ${
@@ -333,7 +337,7 @@ export function addMotion(mesh, uniforms, leaf, style) {
   function hook(shader, depth = false) {
     Object.assign(shader.uniforms, uniforms)
     shader.vertexShader =
-      'uniform float clock,breeze,lifetime,previousLoss,loss,impact,keepLitter,groundSlide,groundBounce; uniform vec4 windProfile,windAxis,flightParams;\n' +
+      'uniform float clock,breeze,lifetime,previousLoss,loss,impact,keepLitter,groundSlide,groundBounce; uniform vec4 windProfile,windResponse,windAxis,flightParams;\n' +
       (leaf ? 'attribute vec4 fall;\n' + risingAir : '') +
       shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + displacement)
     if (!depth) {

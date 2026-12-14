@@ -64,6 +64,7 @@ For a single job with all three dimensions, run `node tools/cli.mjs generate --i
 | `--direction`, `--speed`, `--gusts` | Wind direction in degrees from +X toward +Z, speed multiplier from 0.5 to 2 and gusts in percent. The default loop is 4 seconds. |
 | `--shear` | Wind shear from 0 to 100 percent. For example, `--animation wind --wind 80 --shear 100` gives half the wind speed at half height and full speed at the tip. The default is 0. |
 | `--torsion` | Wind torsion from 0 to 100 percent, default 0. Try `--animation wind --wind 85 --torsion 92 --shear 35` to twist a flexible canopy while keeping its base anchored. Uses the existing sway and gust morph targets. |
+| `--inertia` | Branch inertia from 0 to 100 percent, default 0. Delays sway and torsion and reduces fast gusts while keeping leaf flutter and loop duration unchanged. Try `--animation wind --wind 100 --gusts 90 --inertia 85` or the [Bottlebrush wind job](Examples/inertia.json). |
 | `--flexibility`, `--flutter` | Stem flexibility and leaf tip motion from 0 to 200 percent. |
 | `--force`, `--damping` | Shake impulse and how quickly the oscillations settle. |
 | `--gravity`, `--drag`, `--litter` | Downward acceleration from 0.4 to 2 g, drag from 0 to 100 percent and a boolean to keep fallen foliage. Shake and death clips last at least 3.4 s and extend for slower falls. |

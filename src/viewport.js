@@ -288,6 +288,12 @@ export class Viewport {
     this.settings = settings
     m.windAxis.value.set(settings.dx, settings.dz, settings.flex, settings.gusts)
     m.windProfile.value.set(settings.shear, settings.inverseHeight, settings.torsion, settings.direction)
+    m.windResponse.value.set(
+      settings.sway.gain,
+      settings.sway.lag,
+      settings.gust.gain,
+      settings.gust.lag,
+    )
     m.flightParams.value.set(settings.gravity, settings.drag, settings.meters, settings.flutter)
     m.keepLitter.value = p.litter ? 1 : 0
     m.updraft.value = settings.updraft
