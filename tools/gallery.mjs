@@ -361,6 +361,32 @@ try {
   }
   triptych('leaf-width')
 
+  // Show the same apple tree face on, at an angle and nearly edge on.
+  for (const [mode, style, name] of [
+    ['2D', 'Illustration', 'Front'],
+    ['2.5D', 'Cartoon', 'Isometric'],
+    ['3D', 'Natural', 'Side'],
+  ]) {
+    for (let i = 0; i < 40; i++) {
+      const espalier = Math.round(50 - 50 * Math.cos((i * Math.PI) / 20))
+      const title = name + ' · ' + espalier + '%'
+      // Compensate for the extra width reserved for trained branches.
+      const zoom = mode === '2D' ? 1.22 : (1.292 + (0.2484 * espalier) / 100) / 1.25
+      await plant({
+        id: 'apple',
+        mode,
+        style,
+        zoom,
+        options: { seed: 4281, espalier },
+        labels: [title],
+        active: title,
+      })
+      if (mode === '3D') await advance([1.46, 0.16])
+      await capture()
+    }
+  }
+  triptych('espalier')
+
   for (const gradient of [-100, 0, 100]) {
     const title = 'Leaf gradient ' + (gradient > 0 ? '+' : '') + gradient + '%'
     await plant({

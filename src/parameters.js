@@ -59,6 +59,15 @@ export const shapeParameters = {
     '%',
     'Positive values narrow the top. Negative values draw in the lower branches. Zero keeps the species profile.',
   ],
+  espalier: [
+    0,
+    100,
+    1,
+    0,
+    'Espalier',
+    '%',
+    'Train stems into a flat fan. On trees, guide the crown into horizontal tiers. Orbit to see the change in depth.',
+  ],
   spiral: [
     -270,
     270,

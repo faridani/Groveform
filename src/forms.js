@@ -73,6 +73,7 @@ export function growForm(ctx) {
 
 function canopy({
   sp,
+  clusters,
   p,
   w,
   v,
@@ -168,10 +169,14 @@ function canopy({
         bend,
       )
       crown(c, rx, ry, rx * rand(0.8, 1.05), angle, rand(0.76, 1.19), anchor)
+      // Remember the parent of each flower or fruit when training this crown.
+      const attachments = clusters && (f.fruit || f.flower) ? [] : null
+      if (attachments) clusters.set(c, attachments)
       const mass = Math.sqrt(p.size / 100)
       for (let k = 0; k < 10; k++) {
         const dir = phi * k + angle
         const near = c.clone().add(radial(dir, rx * d(0.56, 0.91), ry * d(0.17, 0.72)))
+        attachments?.push(near)
         const group = cluster()
         if (f.fruit === 'apple' || f.fruit === 'olive') {
           if (p.season === 'Spring') {

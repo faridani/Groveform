@@ -456,6 +456,15 @@ export function createPlant(p, uniforms, { detailed = false, model } = {}) {
   // Measure the actual mesh including tips so the exported height is in metres.
   const box = new T.Box3().setFromObject(group)
   group.userData.heightUnit = box.max.y || 1
+  if (p.espalier) {
+    // Allow for the whole resting plant, including roots and fruit.
+    const meters = p.height / group.userData.heightUnit
+    group.userData.espalier = {
+      guides: model.guides,
+      widthMeters: (box.max.x - box.min.x) * meters,
+      depthMeters: (box.max.z - box.min.z) * meters,
+    }
+  }
   if (craft instanceof Wirework)
     group.userData.wire = {
       strands: craft.strands,

@@ -1,0 +1,14 @@
+{
+  "species": "apple",
+  "season": "summer",
+  "style": "natural",
+  "seed": 4281,
+  "height": 3.6,
+  "espalier": 100,
+  "animation": "wind",
+  "wind": 26,
+  "direction": 25,
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}

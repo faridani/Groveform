@@ -3,6 +3,7 @@ import { byID, rng, leafAmount } from './catalog.js'
 import { growForm } from './forms.js'
 import { shapeGrowth, shapeCrown, growthStage } from './condition.js'
 import { bowStems } from './stem-bow.js'
+import { trainEspalier, supportClusters } from './espalier.js'
 
 export const v = (x = 0, y = 0, z = 0) => new Vector3(x, y, z)
 const radial = (a, r, y = 0) => v(Math.cos(a) * r, y, Math.sin(a) * r)
@@ -38,6 +39,7 @@ export function grow(p, detail = 1) {
     blades = []
   const ornaments = []
   const specimen = { limbs, sprays, blades, ornaments }
+  const clusters = p.espalier ? new Map() : null
   const offset = rand(0, tau)
   function limb(points, radius, end, role = 'branch', divisions = 0) {
     if (divisions) points = new CatmullRomCurve3(points).getPoints(divisions)
@@ -309,6 +311,7 @@ export function grow(p, detail = 1) {
       crown,
       blade,
       ornaments,
+      clusters,
       radial,
       mix,
       v,
@@ -320,7 +323,9 @@ export function grow(p, detail = 1) {
   else if (type === 'flower') flowers()
   else broadleaf()
   shapeCrown(specimen, p)
+  if (clusters) specimen.guides = trainEspalier(specimen, p, clusters)
   if (p.stembow) bowStems(specimen, p)
+  if (clusters) supportClusters(specimen, p.girth)
   if (detail === 0) return shapeGrowth(specimen, p)
 
   // Each shoot carries its own connected whorl of leaves. Use more, smaller

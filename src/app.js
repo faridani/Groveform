@@ -550,9 +550,11 @@ function setup() {
       'lift',
       'taper',
       'balance',
+      'espalier',
     ],
     'structure',
   )
+  for (const id of ['espalier', 'n-espalier']) $(id).setAttribute('aria-describedby', 'espalierInfo')
   writeFields(['blocksize'], 'voxelFields')
   $('blocksize').setAttribute('aria-describedby', 'voxelInfo')
   writeFields(['snow'], 'snowFields')
@@ -864,7 +866,14 @@ async function start() {
   setup()
   view = new Viewport(
     $('viewport'),
-    (triangles, shapes, { voxel, snow, veneer, wire, origami } = {}) => {
+    (triangles, shapes, { voxel, snow, veneer, wire, origami, espalier } = {}) => {
+      $('espalierInfo').hidden = !espalier
+      if (espalier) {
+        const { guides, widthMeters, depthMeters } = espalier
+        const label = guides ? guides + ' guides' : 'Fan'
+        $('espalierInfo').textContent =
+          label + ' · ' + widthMeters.toFixed(2) + ' m wide · ' + depthMeters.toFixed(2) + ' m deep'
+      }
       if (origami) {
         $('origamiInfo').textContent = origami.pieces + ' pieces · ' + origami.creases + ' creases'
       }

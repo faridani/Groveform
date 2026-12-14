@@ -227,7 +227,8 @@ export class Viewport {
       (p.style === 'Voxel' && p.blocksize > 100
         ? (3 * (1 - 100 / p.blocksize)) / voxelResolution(p)
         : 0) +
-      (2 * Math.abs(p.stembow ?? 0)) / 100
+      (2 * Math.abs(p.stembow ?? 0)) / 100 +
+      (0.23 * p.width * (p.espalier ?? 0)) / 100
     const size =
       Math.max(1.41 * (iso ? 1.04 : 1), (p.width * 1.15 + 0.05 + padding) / aspect) / zoom / heightFactor
     const shiftX = (-pan.x * size) / this.height,
@@ -349,6 +350,7 @@ export class Viewport {
   svg() {
     let svg = this.flat.querySelector('svg')
     if (
+      this.p.espalier ||
       this.settings.pressure ||
       (this.settings.waveNumber && this.m.breeze.value) ||
       (this.settings.glide && this.m.loss.value)

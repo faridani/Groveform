@@ -68,6 +68,12 @@ Use **Crown balance** to grow a tree beside a wall or shape the edge of a grove.
 
 ![An English oak in Screen print with its crown balanced left at −95%, unchanged at 0% and balanced right at +95%](docs/gallery/oak-balance.png)
 
+To grow an apple tree against a wall, open **Structure** and raise **Espalier**. At **50%** the branches spread sideways. At **100%** they follow horizontal guides, with the apples still attached to their clusters. Orbit to the side to check the depth. Grasses and other plants without a tiered crown open into a fan. Set **0%** to restore free growth.
+
+![The same summer apple tree changing from 0% to 100% espalier training in a front illustration, an isometric cartoon and a side view of the natural model](docs/gallery/espalier.gif)
+
+The [apple example](Examples/espalier.json) uses three guides. In Natural style the 3.6 m tree measures **4.47 m wide and 0.85 m deep** at full training. The 3D and 2.5D readout includes roots and fruit before wind or shedding. Run `node tools/cli.mjs generate --input Examples/espalier.json` for the model, a four-second wind loop, an SVG and eight isometric views.
+
 **Growth spiral** winds the plant around its vertical axis as it grows. The turn starts gently at the soil and builds toward the top. Try **−210°** and **+210°** on the same clump of calla lilies to see the stems curve in opposite directions. The shape stays in place when the air is still. Add **Wind torsion** to animate it. The [calla lily example](Examples/spiral.json) includes a wind loop, an embroidered SVG and an isometric sprite sheet.
 
 ![The same seven calla lily stems grown with a −210° spiral, no spiral and a +210° spiral](docs/gallery/calla-spiral.png)

@@ -83,9 +83,18 @@ export async function openRenderer() {
         // Read the scale embedded in the exported model. The last sprite
         // preview can use a different style from the requested 3D asset.
         const measurements = {}
-        if (['Voxel', 'Snowcap', 'Layered wood', 'Wirework', 'Origami'].includes(plant.style)) {
+        if (
+          plant.espalier ||
+          ['Voxel', 'Snowcap', 'Layered wood', 'Wirework', 'Origami'].includes(plant.style)
+        ) {
           const gltf = JSON.parse(data.toString('utf8', 20, 20 + data.readUInt32LE(12)))
           const extras = gltf.nodes.find((node) => node.extras?.groveform)?.extras
+          if (plant.espalier) {
+            const data = extras?.espalier
+            if (!Number.isInteger(data?.guides) || !(data.widthMeters > 0 && data.depthMeters > 0))
+              throw Error('Missing espalier dimensions')
+            measurements.espalier = data
+          }
           if (plant.style === 'Voxel') {
             const voxel = extras?.voxel
             if (!voxel?.rows || !(voxel.edgeMeters > 0)) throw Error('Missing voxel dimensions')
@@ -103,7 +112,7 @@ export async function openRenderer() {
             const wire = extras?.wire
             if (!wire?.strands || !(wire.lengthMeters > 0)) throw Error('Missing wire measurements')
             measurements.wire = wire
-          } else {
+          } else if (plant.style === 'Snowcap') {
             const snow = extras?.snow
             if (!Number.isFinite(snow?.peakMeters) || snow.peakMeters < 0)
               throw Error('Missing snow depth')

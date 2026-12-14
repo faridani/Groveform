@@ -185,6 +185,21 @@ try {
   assert.equal(sprites.readUInt32BE(16), orchard.framesize * 4)
   assert.equal(sprites.readUInt32BE(20), orchard.framesize * 2)
   folders.push(orchardModel.folder)
+  const training = JSON.parse(await readFile('Examples/espalier.json', 'utf8'))
+  const trained = generate(training).models[0]
+  const report = JSON.parse(await readFile(trained.manifest, 'utf8'))
+  const savedTree = JSON.parse(await readFile(join(trained.folder, trained.files.project), 'utf8'))
+  assert.equal(report.parameters.espalier, 100)
+  assert.equal(savedTree.plant.espalier, 100)
+  assert.deepEqual(report.mesh.espalier, trained.mesh.espalier)
+  assert.equal(orchardModel.mesh.espalier, undefined)
+  const { widthMeters, depthMeters, guides } = report.mesh.espalier
+  assert.equal(guides, 3)
+  assert(widthMeters > 3 * depthMeters && depthMeters > 0)
+  assert.equal(report.mesh.animationCount, 1)
+  assert.equal(report.mesh.warnings, 0)
+  assert(trained.files.unity && trained.files.unreal && trained.files.vector && trained.files.sprites)
+  folders.push(trained.folder)
   // A spreading carpet of leaves can exceed the original canopy's frame.
   const glide = JSON.parse(await readFile('Examples/glide.json', 'utf8'))
   const carpet = generate({
