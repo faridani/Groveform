@@ -12,7 +12,7 @@ Groveform is a procedural plant editor with [55 tree and plant presets](Examples
 | **Lavender · Wind** | **Apple tree · Shake** | **Jacaranda · Die** |
 | ![Lavender stems swaying in the wind](docs/gallery/lavender-wind.gif) | ![A shake dislodges part of an apple tree canopy](docs/gallery/apple-shake.gif) | ![Jacaranda foliage turns brown and falls away to reveal bare branches](docs/gallery/jacaranda-die.gif) |
 | **Japanese maple · Render styles** | **Silver birch · Plant health** | **Corn poppy · Bloom controls** |
-| ![Maple in Natural, Cartoon, Cubism, Voxel, Clay, Porcelain, Stained glass, Low poly, Pixel art, Ink, Cut paper, Watercolor, Screen print and Illustration styles](docs/gallery/maple-styles.gif) | ![A birch progressing through healthy, semi-healthy and sick states](docs/gallery/birch-health.gif) | ![Corn poppy with changing flower density, petal sizes and colors](docs/gallery/poppy-blooms.gif) |
+| ![Maple in Natural, Cartoon, Cubism, Voxel, Snowcap, Clay, Porcelain, Stained glass, Low poly, Pixel art, Ink, Cut paper, Watercolor, Screen print and Illustration styles](docs/gallery/maple-styles.gif) | ![A birch progressing through healthy, semi-healthy and sick states](docs/gallery/birch-health.gif) | ![Corn poppy with changing flower density, petal sizes and colors](docs/gallery/poppy-blooms.gif) |
 
 The first corn poppy GIF comes from the original 11.7-second screen recording. The other eight animations use Groveform's renderer.
 
@@ -87,6 +87,7 @@ Under **Foliage**, increase **Variegation** to add cream leaf margins and pale p
 | Cartoon | Round crowns, saturated color, bands of light and dark edges. |
 | Cubism | Angular crowns and distinct color on each plane. |
 | Voxel | Square-edged blocks with lighter tops and shaded sides. Rotate the 3D model or export eight directions as an isometric sprite sheet. |
+| Snowcap | Raised snow rests on the upper canopy, petals and leaves. Frost traces exposed branches on bare trees. |
 | Clay and Porcelain | Matte terracotta or glazed ivory and cobalt. |
 | Stained glass | Jewel-colored panes with dark lead seams and copper stems. The seams are part of the mesh and move with each leaf. |
 | Pixel art | Outlined raster image from a 3D model. |
@@ -97,6 +98,8 @@ Under **Foliage**, increase **Variegation** to add cream leaf margins and pale p
 Choose **Voxel** to reveal **Block size**. Try **50%** for fine petals or **200%** for larger blocks and fewer triangles. **100%** restores the original grid. The readout shows the number of blocks in the plant’s height and the fitted edge length in centimeters. Changing block size keeps your seed and target height.
 
 ![One Sacred Lotus rendered with 50%, 100% and 200% blocks in isometric view](docs/gallery/lotus-blocks.png)
+
+Try **Snowcap** with a spruce in Winter or a maple in Autumn. The style follows the current season and keeps the plant’s existing foliage beneath the snow. Wind and shedding move the snow with the leaves. Run `node tools/cli.mjs generate --input Examples/snowcap.json` for a [winter spruce](Examples/snowcap.json) with a wind loop and eight isometric views.
 
 Mesh exports preserve shape and vertex color. The final look also depends on the target engine's lighting and shaders. Cartoon edge shading, porcelain highlights and the backlit effect in Stained glass are viewport effects. Use a PNG or sprite sheet to preserve the rendered appearance.
 

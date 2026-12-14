@@ -7,6 +7,7 @@ export const modelStyles = [
   'Cartoon',
   'Cubism',
   'Voxel',
+  'Snowcap',
   'Clay',
   'Porcelain',
   'Stained glass',

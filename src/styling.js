@@ -1,5 +1,6 @@
 import { BufferAttribute, BufferGeometry, Color, SRGBColorSpace, Vector2, Vector3 } from 'three'
 import { voxelSurface } from './voxel.js'
+import { snowSurface } from './snow.js'
 
 const terra = new Color('#d79c72'),
   iron = new Color('#a05a3b')
@@ -105,6 +106,7 @@ export function finishSurface(geometry, p, leaves) {
   const style = p.style
   if (style === 'Stained glass') return stainedGlass(geometry, p, leaves)
   if (style === 'Voxel') return voxelSurface(geometry, p)
+  if (style === 'Snowcap') return snowSurface(geometry)
   if (!['Cartoon', 'Clay', 'Cubism', 'Porcelain'].includes(style)) return geometry
   const cubist = style === 'Cubism'
   if (cubist) {
@@ -158,6 +160,11 @@ export function finishSurface(geometry, p, leaves) {
 }
 
 export function surfaceLamps(style, leaf) {
+  if (style === 'Snowcap' && leaf)
+    return `
+    float snow = smoothstep(.16,.55,diffuseColor.b);
+    outgoingLight = mix(outgoingLight + diffuseColor.rgb * .19, outgoingLight * .74 + diffuseColor.rgb * .25, snow);
+  `
   if (style === 'Stained glass' && leaf)
     return `
     float glass = smoothstep(.025,.10,max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)));

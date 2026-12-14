@@ -1,0 +1,12 @@
+{
+  "species": "spruce",
+  "seed": 872,
+  "season": "winter",
+  "style": "snowcap",
+  "animation": "wind",
+  "wind": 42,
+  "torsion": 36,
+  "shear": 65,
+  "sprites": "isometric",
+  "target": "both"
+}

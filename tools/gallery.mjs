@@ -106,6 +106,7 @@ try {
     'Cartoon',
     'Cubism',
     'Voxel',
+    'Snowcap',
     'Clay',
     'Porcelain',
     'Stained glass',
