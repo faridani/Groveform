@@ -13,6 +13,7 @@ import { drawFuchsia } from './fuchsia.js'
 import { drawFrangipani } from './frangipani.js'
 import { drawLantern } from './lantern.js'
 import { drawRose } from './rose.js'
+import { drawPaddle, drawTraveler } from './traveler.js'
 import { drawLemon } from './lemon.js'
 import { drawPearPad, drawPearCrop } from './prickly-pear.js'
 import { leafTint, foliagePalette, showBloom, growthStage, variegation, creamTint } from './condition.js'
@@ -77,10 +78,12 @@ export function illustration(p, rig) {
     front = ''
   for (const limb of limbs) {
     const [bark, glint] = stemPaths(limb)
-    const wood = tint(trunk, 0.74 + limb.points[0].y * 0.6)
+    const stalk = !p.dead && sp.form?.stalk && (limb.role === 'branch' || limb.role === 'spike')
+    const pigment = stalk ? sp.form.stalk : trunk
+    const wood = tint(pigment, 0.74 + limb.points[0].y * 0.6)
     twigs += path(bark, sewn ? sewn.fill(wood, 60) : wood)
     if (glint) {
-      const highlight = tint(trunk, 1.22)
+      const highlight = tint(pigment, 1.22)
       twigs += sewn
         ? `<path d="${glint}" fill="${sewn.fill(highlight, 60)}" stroke="#ffebbb" stroke-width="2" stroke-dasharray="8 8"/>`
         : path(glint, highlight)
@@ -247,7 +250,8 @@ export function illustration(p, rig) {
   // Paint the citrus blossoms above the dense leaves, just below their pollen.
   if (sp.kind === 'lemon' && p.season === 'Spring')
     blades.sort((a, b) => Number(b.part === 'leaf') - Number(a.part === 'leaf'))
-  for (const { base, tip, side, bow, shade, rank, part, arcX = 0 } of blades) {
+  for (const blade of blades) {
+    const { base, tip, side, bow, shade, rank, part, arcX = 0 } = blade
     if (rims && part !== 'leaf') continue
     if (sp.kind === 'opuntia' || (pads && part === 'leaf')) continue
     const mid = tip.clone().lerp(base, 0.5)
@@ -278,6 +282,11 @@ export function illustration(p, rig) {
     const marking = part === 'leaf' ? variegation(p, rank) : 0
     if (fitted) {
       const art = fitted.blade(base, mid, tip, left, rank, foliageColor(c, shade, rank), marking)
+      front += layer(rank, q(pivotX), -q(mid.y), art, base, tip)
+      continue
+    }
+    if (sp.kind === 'traveler') {
+      const art = drawPaddle(blade, foliageColor(c, shade, rank), marking, paper)
       front += layer(rank, q(pivotX), -q(mid.y), art, base, tip)
       continue
     }
@@ -350,6 +359,11 @@ export function illustration(p, rig) {
       const group = layer(rank, x, y, art, center)
       if (center.z < -0.04) back += group
       else front += group
+      continue
+    }
+    if (sp.kind === 'traveler') {
+      const { pivot, art } = drawTraveler(p, ornament)
+      front += layer(rank, q(pivot.x), -q(pivot.y), art, center)
       continue
     }
     if (sp.kind === 'rose') {
@@ -444,8 +458,18 @@ export function illustration(p, rig) {
     )
     front += layer(rank, x, y, backPetal + pollen + curl, center)
   }
+  // A full-length paddle extends well beyond the end of its stalk.
+  let top = 1180,
+    span = 1050
+  if (sp.kind === 'traveler') {
+    for (const { base, tip, side, bow } of blades) {
+      const margin = 1.25 * side.length() + 0.035
+      top = Math.max(top, q(Math.max(base.y, tip.y) + margin + bow))
+      span = Math.max(span, q(2 * (Math.max(Math.abs(base.x), Math.abs(tip.x)) + margin)))
+    }
+  }
   const width =
-    Math.max(1050, q(p.width * 1.38), roots ? q(2.25 * roots.radius) : 0) +
+    Math.max(span, q(p.width * 1.38), roots ? q(2.25 * roots.radius) : 0) +
     q(Math.abs(Math.tan(((p.lean || 0) * Math.PI) / 180)) * 1.8) +
     q((2 * Math.abs(p.stembow ?? 0)) / 100)
   let art = back + twigs + front
@@ -501,7 +525,7 @@ export function illustration(p, rig) {
     : paper
       ? 'stroke="#fffcf5" stroke-width="1.25"'
       : ''
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-width / 2} -1180 ${width} 1310" width="${width}" height="1310">${defs}<g id="crown" ${line}>${art}</g></svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-width / 2} ${-top} ${width} ${top + 130}" width="${width}" height="${top + 130}">${defs}<g id="crown" ${line}>${art}</g></svg>`
 }
 export function animateSVG(element, m, s, rig) {
   const { clock, breeze, loss, previousLoss, lifetime, impact, decay } = m

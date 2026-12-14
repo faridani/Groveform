@@ -1,0 +1,13 @@
+{
+  "species": "traveler",
+  "seed": 4281,
+  "season": "summer",
+  "bloomsize": 128,
+  "animation": "wind",
+  "wind": 58,
+  "inertia": 43,
+  "veer": 26,
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}

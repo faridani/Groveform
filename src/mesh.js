@@ -16,6 +16,7 @@ import { fuchsiaMesh } from './fuchsia.js'
 import { frangipaniMesh } from './frangipani.js'
 import { lanternMesh } from './lantern.js'
 import { roseMesh } from './rose.js'
+import { paddleMesh, travelerMesh } from './traveler.js'
 import { lemonMesh } from './lemon.js'
 import { pearMesh } from './prickly-pear.js'
 
@@ -62,6 +63,8 @@ function woodMesh(p, limbs, poly, detailed, craft) {
     const stem = role === 'trunk',
       root = role === 'root'
     if (poly && role === 'twig') continue
+    const stalk = sp.form?.stalk && (role === 'branch' || role === 'spike')
+    const pigment = stalk ? new T.Color(sp.form.stalk) : col
     const sides =
       p.style === 'Cubism'
         ? stem
@@ -108,7 +111,8 @@ function woodMesh(p, limbs, poly, detailed, craft) {
         flare *
         (end +
           (radius - end) * (palm ? 1 - 0.25 * t + 0.092 * (i % 2) : Math.pow(1 - t, stem ? 0.84 : 1.16)))
-      const swell = sp.form?.barrel && stem ? 1 + 0.58 * Math.sin(Math.PI * t) : 1
+      const scar = sp.kind === 'traveler' && stem && i % 3 === 1
+      const swell = scar ? 1.12 : sp.form?.barrel && stem ? 1 + 0.58 * Math.sin(Math.PI * t) : 1
       if (craft) {
         rings.push({ pos, normal, axis, radius: rad * swell, travel })
         continue
@@ -131,7 +135,7 @@ function woodMesh(p, limbs, poly, detailed, craft) {
           point,
           u * Math.max(0.28, Math.round(radius * 6.283 * p.height)),
           travel * Math.max(1.5, p.height),
-          col.clone().multiplyScalar(shade),
+          pigment.clone().multiplyScalar(scar ? shade * 0.65 : shade),
         )
         if (i > 0 && j > 0) {
           buf.face(prev + j - 1, prev + j, start + j - 1)
@@ -299,6 +303,10 @@ function foliageMesh(p, model, poly, detailed, craft) {
       lemonMesh(buf, p, ornament, poly, detailed)
       continue
     }
+    if (sp.kind === 'traveler') {
+      travelerMesh(buf, p, ornament, poly, detailed)
+      continue
+    }
     if (sp.kind === 'rose') {
       roseMesh(buf, p, ornament, poly, detailed)
       continue
@@ -384,6 +392,10 @@ function foliageMesh(p, model, poly, detailed, craft) {
       // Preserve solid enamel details on pollen, fruit and tiny florets.
       if (craft && (part === 'leaf' || (part !== 'pollen' && (p.style === 'Origami' || len >= 0.016)))) {
         craft.blade(buf, blade, clr, marking)
+        continue
+      }
+      if (sp.kind === 'traveler') {
+        paddleMesh(buf, p, blade, clr, marking, poly, detailed)
         continue
       }
       // Separate the cream margin from the green interior on wide blades.

@@ -128,6 +128,8 @@ Run `node tools/cli.mjs generate --input Examples/lantern.json` for [Chinese Lan
 
 Run `node tools/cli.mjs generate --input Examples/rose.json` for the [Hansa Rose](Examples/rose.json) in summer with a four-second wind loop. Each cane from `--branches` carries one main tip and two flowering side shoots. Use `--bloom`, `--bloomsize` and `--accent` to adjust the buds, flowers or hips for the selected season. For a winter shake with fruit on the ground, add `--season winter --animation shake --shed 90 --litter true --out generated/winter-rose`. Shedding requires at least one hip still on the plant in winter.
 
+Run `node tools/cli.mjs generate --input Examples/traveler.json` for a [Traveler’s Tree](Examples/traveler.json) with a wind loop, SVG illustration and eight isometric views. Set `--branches 17 --leafwidth 115` for a denser fan with broader paddles. Use `--bloom`, `--bloomsize` and `--accent` to adjust the buds, flower spikes, seed clusters or dry bracts. Add `--season autumn --animation shake --shed 90 --litter true --out generated/blue-seeds` to drop leaves and seed clusters.
+
 ## Unreal Engine
 
 Use [Interchange](https://dev.epicgames.com/documentation/en-us/unreal-engine/interchange-import-reference-in-unreal-engine) to import the self-contained GLB from `Unreal`. Keep Wood and Foliage at the same transform. For static assets, check the materials for masked opacity, two-sided leaves and vertex tint. For motion, enable morph targets and animation import. In the UE 5.8 test project the wind example produced two skeletal meshes. Play their matching sequences in sync. No gameplay bindings are generated.

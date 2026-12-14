@@ -104,7 +104,20 @@ function leafMap(id, relief = false) {
     stroke(0, 0, length, 0, needle ? 0.008 : 0.005, relief ? '#7496e0' : '#fffbdab3')
     ctx.restore()
   }
-  if (id === 'opuntia') {
+  if (id === 'traveler') {
+    // The leaf outline and torn edges are already in the mesh. Keep
+    // the map opaque, with parallel veins running away from the midrib.
+    ctx.fillStyle = relief ? '#8080ff' : '#eef6e4'
+    ctx.fillRect(0, 0, 1, 1)
+    for (const sign of [-1, 1]) {
+      for (let y = 0; y < 1.12; y += r(0.009, 0.016)) {
+        const tip = y - 0.086 + r(-0.007, 0.007)
+        stroke(0.5, y, 0.5 + sign * 0.5, tip, 0.004, relief ? '#748fea' : '#48622928')
+        stroke(0.5, y - 0.004, 0.5 + sign * 0.5, tip - 0.004, 0.002, relief ? '#8b6fef' : '#fff5b961')
+      }
+    }
+    stroke(0.5, 1, 0.5, 0, 0.024, relief ? '#8b8afa' : '#fff6bbd0')
+  } else if (id === 'opuntia') {
     // Solid waxy skin, with a fine mottled surface instead of a leaf cutout.
     ctx.fillStyle = relief ? '#8080ff' : '#f4f8ef'
     ctx.fillRect(0, 0, 1, 1)

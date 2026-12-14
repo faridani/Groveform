@@ -1,6 +1,6 @@
 # Groveform
 
-Groveform is a procedural plant editor with [62 tree and plant presets](Examples/Plant%20library.png) and 22 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [63 tree and plant presets](Examples/Plant%20library.png) and 22 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -131,6 +131,10 @@ Use **Leaf gradient** to blend a second color into the upper leaves with a posit
 **Hansa Rose** (`rose`) grows on prickly canes with five leaflets per leaf. Switch from Spring to Summer to see each bud open into a spiral of 22 curled petals. Autumn replaces the blooms with scarlet rose hips. In Winter, use **Shake** to drop the remaining dark hips or set **Hip density** to zero to see the bare canes. The [summer example](Examples/rose.json) includes wind, an editable SVG and eight isometric views. The double flowers and hips draw on the [Royal Horticultural Society’s Hansa rose profile](https://www.rhs.org.uk/plants/39334/rosa-rugosa-hansa/details).
 
 ![Hansa Rose swaying through spring buds, layered pink summer flowers, red autumn hips and dark winter fruit](docs/gallery/rose-seasons.gif)
+
+**Traveler’s Tree** (`traveler`) spreads a fan of broad, split leaves above a ringed trunk. Orbit the [summer example](Examples/traveler.json) to see the two rows of stalks nearly line up. Increase **Stalks** to fill the fan, or lower **Fullness** to expose the outer stalks. In Autumn, **Shake** drops the blue seeds with their boat-shaped bracts. Groveform uses seasons to show different stages. The living tree can flower and fruit year-round, as described by [University of Florida Extension](https://ask.ifas.ufl.edu/publication/st565).
+
+![Traveler’s Tree turning in the wind with spring buds, ivory summer flowers, blue autumn seeds and dry winter bracts](docs/gallery/traveler-seasons.gif)
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 
