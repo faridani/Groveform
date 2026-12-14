@@ -1,0 +1,21 @@
+{
+  "species": "ginkgo",
+  "seed": 4281,
+  "season": "autumn",
+  "height": 5,
+  "width": 0.68,
+  "branches": 6,
+  "size": 170,
+  "fullness": 26,
+  "animation": "shake",
+  "shed": 90,
+  "gravity": 0.7,
+  "drag": 0,
+  "litter": true,
+  "bounce": 100,
+  "slide": 85,
+  "rebounds": 4,
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}

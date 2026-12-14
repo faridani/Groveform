@@ -380,6 +380,14 @@ function syncPhysics() {
   }
   $('litter').checked = p.litter
   $('groundFields').hidden = !p.litter
+  const hops = $('reboundInfo')
+  hops.hidden = !p.litter || p.rebounds <= 1
+  if (!hops.hidden) {
+    const height = Number((100 * (p.bounce / 200) ** 2).toPrecision(3))
+    hops.textContent = p.bounce
+      ? 'Each hop reaches ' + height + '% of the previous hop’s height.'
+      : 'Raise Ground bounce to see successive hops.'
+  }
   for (const button of all('[data-weather]')) {
     const values = winds[button.dataset.weather]
     pressed(button, p.windOn && Object.keys(values).every((k) => p[k] === values[k]))
@@ -617,6 +625,12 @@ function setup() {
   $('glide').parentElement.insertAdjacentHTML('afterend', '<p class="note" id="glideInfo" hidden></p>')
   for (const id of ['glide', 'n-glide']) $(id).setAttribute('aria-describedby', 'glideInfo')
   writeFields(Object.keys(groundParameters), 'groundFields')
+  $('rebounds').parentElement.insertAdjacentHTML(
+    'afterend',
+    '<p class="note" id="reboundInfo" hidden></p>',
+  )
+  for (const id of ['bounce', 'n-bounce', 'rebounds', 'n-rebounds'])
+    $(id).setAttribute('aria-describedby', 'reboundInfo')
   setupProperties()
   listenFields()
   refreshIcons()

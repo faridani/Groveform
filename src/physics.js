@@ -65,6 +65,7 @@ export function motionSettings(p, meters = p.height, event) {
     litter: p.litter,
     slide: retainedSpeed(p),
     bounce: restitution(p),
+    rebounds: reboundCount(p),
   }
   settings.pressure = windPressure(settings, p.windOn || event === 'wind' ? p.windload : 0)
   return settings
@@ -182,9 +183,10 @@ export function dropTime(height, g, k, updraft = 0) {
   return u / Math.sqrt(g * k)
 }
 // Still-air impact speed follows v² = g(1-exp(-2kh))/k.
-// After contact, integrate a single short ballistic rebound. Even at the
-// highest setting, at least three quarters of the normal energy is lost.
+// Each successive ballistic arc starts with the previous landing speed
+// scaled by restitution. At most a quarter of the normal energy survives.
 const restitution = (p) => (p.litter ? (p.bounce ?? 0) / 200 : 0)
+const reboundCount = (p) => (restitution(p) ? (p.rebounds ?? 1) : 1)
 function impactSpeed(height, gravity, k, updraft = 0, contact = 0) {
   if (updraft && k) {
     const rate = Math.sqrt(gravity * k)
@@ -200,28 +202,43 @@ export function clipDuration(p, clip) {
   // Maximum drag bounds the fall. Light drag in still air bounds the rebound.
   const g = 9.81 * p.gravity
   const fall = dropTime(p.height, g, p.drag / 100, p.updraft)
-  const hop = (2 * restitution(p) * impactSpeed(p.height, g, (0.52 * p.drag) / 100)) / g
+  const e = restitution(p)
+  const firstHop = (2 * e * impactSpeed(p.height, g, (0.52 * p.drag) / 100)) / g
+  let hop = firstHop
+  for (let n = 1; n < reboundCount(p); n++) hop += firstHop * e ** n
   const tail = Math.max(3.4, fall + hop + 0.97 + retainedSpeed(p))
   return Math.ceil((tail + travelTime(p, clip)) * 30) / 30
 }
 
-// Retained lateral speed carries the leaf through the hop. Ground
-// friction starts at the second contact and brakes the remaining slide.
+// At each takeoff, only a fraction of the previous horizontal speed
+// survives. Accumulate time weighted by that fraction, then apply friction
+// to the residual speed once the last arc ends.
 function groundMotion(s, elapsed, height, drag, offsetX, offsetZ, exitX, exitZ) {
   const contact = dropTime(height, s.gravity, drag, s.updraft)
-  const since = Math.max(0, elapsed - contact)
+  let remaining = Math.max(0, elapsed - contact)
   const impact = impactSpeed(height, s.gravity, drag, s.updraft, contact)
-  const duration = (2 * s.bounce * impact) / s.gravity
-  const airTime = Math.min(duration, since)
-  const hop = (0.5 * s.gravity * airTime * (duration - airTime)) / s.meters
+  let duration = (2 * s.bounce * impact) / s.gravity
+  let airTime = 0,
+    retention = 1,
+    hop = 0
+  for (let n = 1; n <= s.rebounds; n++) {
+    const dt = Math.min(duration, remaining)
+    hop = (0.5 * s.gravity * dt * (duration - dt)) / s.meters
+    airTime += dt * retention
+    remaining -= dt
+    if (!remaining || n === s.rebounds) break
+    duration *= s.bounce
+    retention *= s.slide
+  }
   // Carry the tangent velocity of the glide through contact.
   const carry = s.glide ? (s.glide * impact * contact) / s.meters : 0
   const speed =
-    (s.slide * Math.hypot(offsetX + exitX * carry, offsetZ + exitZ * carry) * s.meters) / contact
+    (s.slide * retention * Math.hypot(offsetX + exitX * carry, offsetZ + exitZ * carry) * s.meters) /
+    contact
   const stop = Math.min(s.slide, contact, speed / (0.08 * s.gravity))
-  const time = Math.min(stop, since - airTime)
+  const time = Math.min(stop, remaining)
   const skid = stop ? time * (1 - (0.5 * time) / stop) : 0
-  const travel = 1 + (s.slide * (airTime + skid)) / contact
+  const travel = 1 + (s.slide * (airTime + retention * skid)) / contact
   return { hop, travel, runout: carry * (travel - 1) }
 }
 export function flight(s, rank, cy, t) {

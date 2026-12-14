@@ -240,6 +240,7 @@ export function motionUniforms() {
     keepLitter: { value: 0 },
     groundSlide: { value: 0 },
     groundBounce: { value: 0 },
+    rebounds: { value: 1 },
     lifetime: { value: 9 },
     previousLoss: { value: 0 },
     loss: { value: 0 },
@@ -252,6 +253,7 @@ export function motionUniforms() {
 // expand the distance near zero to avoid cancellation in single precision.
 const risingAir = `
   uniform float updraft, leafGlide;
+  uniform int rebounds;
   float distanceInAir(float u, float r) {
     if (u < .04) return .5*(1.-r*r)*u*u*(1.-2.*r*u/3.+(3.*r*r-1.)*u*u/6.);
     return (1.-r)*u + log(.5*(1.+r+(1.-r)*exp(-2.*u)));
@@ -378,15 +380,23 @@ export function addMotion(mesh, uniforms, leaf, style) {
               hitSpeed=sqrt(travelHeight*g);
             }
             float duration=2.*groundBounce*hitSpeed/g;
-            float since=fall.w<previousLoss?100.:max(0.,elapsed-contact);
-            float airTime=min(duration,since);
-            hop=.5*g*airTime*(duration-airTime)/flightParams.z;
+            float remaining=fall.w<previousLoss?100.:max(0.,elapsed-contact);
+            float airTime=0., retention=1.;
+            for(int n=1;n<=4;n++){
+              float arcTime=min(duration,remaining);
+              hop=.5*g*arcTime*(duration-arcTime)/flightParams.z;
+              airTime+=arcTime*retention;
+              remaining-=arcTime;
+              if(remaining<=0.||n>=rebounds) break;
+              duration*=groundBounce;
+              retention*=groundSlide;
+            }
             vec2 momentum=shift+exitDir*(leafGlide*hitSpeed*contact/flightParams.z);
-            float speed=groundSlide*length(momentum)*flightParams.z/contact;
+            float speed=groundSlide*retention*length(momentum)*flightParams.z/contact;
             float stopTime=min(groundSlide,min(contact,speed/(.08*g)));
-            float dt=min(stopTime,since-airTime);
+            float dt=min(stopTime,remaining);
             float skid=stopTime>0.?dt*(1.-.5*dt/stopTime):0.;
-            shift+=momentum*(groundSlide*(airTime+skid)/contact);
+            shift+=momentum*(groundSlide*(airTime+retention*skid)/contact);
           }
           shift+=arc+mix(pressure,windBend(startLevel).xy,f);
           if(shakeWave.x>0.) shift+=windAxis.xy*kickAt(releaseTime,level)*stemHeight*stemHeight*(1.-f);

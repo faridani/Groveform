@@ -286,7 +286,16 @@ export const groundParameters = {
     0,
     'Ground bounce',
     '%',
-    'Let fallen leaves rebound once. At 100% they retain half their downward speed on impact.',
+    'Set the upward speed after each impact. At 100% leaves retain half their downward speed.',
+  ],
+  rebounds: [
+    1,
+    4,
+    1,
+    1,
+    'Rebounds',
+    '',
+    'Number of hops before leaves slide to rest. Each hop is lower and shorter. Requires fallen leaves and ground bounce.',
   ],
   slide: [
     0,

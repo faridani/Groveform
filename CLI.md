@@ -85,7 +85,8 @@ For a single job with all three dimensions, run `node tools/cli.mjs generate --i
 | `--updraft` | Rising air speed from 0 to 1.5 m/s in steps of 0.05. Defaults to 0. Try `--animation shake --drag 92 --updraft 1.35` for a longer descent and gentler impact. Zero drag disables this effect. Read `durationSeconds` for the adjusted clip length. |
 | `--glide` | Leaf glide from 0 to 100 percent, default 0. Each metre of descent adds up to one metre of curved horizontal travel. Multiply the glide and drag fractions to get the ratio. Works during Shake and Die even with wind off. Set `--litter true` to keep the landing pattern. Try the [Japanese maple example](Examples/glide.json). |
 | `--bounce` | Ground bounce from 0 to 100 percent. Defaults to 0. Use `--animation shake --litter true --bounce 85 --slide 50` for one rebound followed by a slide. Ignored when litter is off. |
-| `--slide` | Sideways speed retained after landing, from 0 to 100 percent. Defaults to 0. Use `--animation shake --litter true --slide 80` for a short skid before the leaves stop. Ignored when litter is off. |
+| `--rebounds` | Number of hops from 1 to 4, default 1. Requires `--litter true` and nonzero `--bounce`. For a series of shorter hops try `--animation die --litter true --bounce 100 --rebounds 4 --slide 85` or the [ginkgo Shake example](Examples/rebounds.json). Multiple hops add morph targets. Read `durationSeconds` for the full clip length. |
+| `--slide` | Sideways speed retained at each bounce or landing, from 0 to 100 percent. Defaults to 0. Use `--animation shake --litter true --slide 80` for a short skid before the leaves stop. Ignored when litter is off. |
 | `--dead`, `--loss` | Initial state, a boolean and the fraction of canopy already removed from 0 to 1. |
 | `--target`, `--out` | unity, unreal or both (default). Output root defaults to `generated`. Each folder is named `<species>-<seed>`. |
 

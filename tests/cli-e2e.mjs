@@ -48,6 +48,8 @@ try {
       glide: 71,
       litter: true,
       slide: 77,
+      bounce: 94,
+      rebounds: 3,
     }
     const {
       models: [model],
@@ -67,12 +69,21 @@ try {
     assert.equal(manifest.parameters.gradient, -78)
     assert.equal(manifest.parameters.gradientcolor, '#fa7b35')
     assert.equal(manifest.parameters.slide, 77)
+    assert.equal(manifest.parameters.rebounds, 3)
     assert.equal(manifest.parameters.glide, 71)
     assert.equal(manifest.mesh.animationCount, 1)
     assert.equal(manifest.mesh.warnings, 0)
     assert.equal(manifest.mesh.voxel, undefined)
     assert.deepEqual(manifest.files, model.files)
     const { preview, project, unity, unreal, textures } = manifest.files
+    const saved = JSON.parse(await readFile(join(model.folder, project), 'utf8'))
+    assert.equal(saved.plant.rebounds, 3)
+    const data = await readFile(join(model.folder, unreal))
+    const baked = JSON.parse(data.toString('utf8', 20, 20 + data.readUInt32LE(12)))
+    assert.equal(baked.nodes.find((n) => n.extras?.groveform).extras.groveform.rebounds, 3)
+    const foliage = baked.nodes.find((n) => n.name === 'Foliage')
+    const count = baked.meshes[foliage.mesh].primitives[0].targets.length
+    assert(animation === 'wind' ? count <= 6 : count >= 30)
     assert(textures.length >= 2)
     for (const filename of [preview, project, unity, unreal, ...textures])
       assert((await stat(join(model.folder, filename))).size > 0)
@@ -210,6 +221,7 @@ try {
     glide: 100,
     slide: 78,
     bounce: 65,
+    rebounds: 4,
   }).models[0]
   const drawing = await readFile(join(carpet.folder, carpet.files.vector), 'utf8')
   const [left, , width] = drawing

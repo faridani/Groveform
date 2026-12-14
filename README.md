@@ -235,9 +235,13 @@ Raise **Leaf glide** to make leaves fan out on curved paths during Shake or Die.
 
 Run `node tools/cli.mjs generate --input Examples/glide.json` to export the [Japanese maple on the right](Examples/glide.json). Add `--animation static --loss 0.85 --out generated/glide-rest` to save its final carpet of leaves as a still model, SVG and isometric sprite sheet.
 
-Enable **Keep fallen leaves** and raise **Ground bounce** for a single rebound after Shake or Die. Higher drops produce faster impacts, while air resistance limits the rebound. At 100%, a leaf springs upward at half its impact speed. Set it to 0% for a soft landing. The editor calculates each impact continuously. GLB and FBX clips sample 15 falling poses when bounce is enabled, so very short rebounds can be less visible in an exported clip.
+Enable **Keep fallen leaves** and raise **Ground bounce** to make foliage hop after Shake or Die. Set **Rebounds** from 1 to 4. At 100% bounce each impact sends a leaf upward at half its landing speed, so each new hop reaches a quarter of the previous height. Air resistance softens the first landing. Set bounce to 0% to stop hopping.
 
-Raise **Ground slide** to keep leaves moving along the floor in the direction they were heading at impact. At 0% they stop moving sideways on contact. Higher values preserve more of their sideways speed through the bounce before friction brings them to rest. Set this before exporting a Shake or Die clip to include the slide and the final resting positions.
+![Autumn ginkgos shedding leaves with one rebound on the left and four on the right. Close-ups show the smaller hops near the ground.](docs/gallery/ginkgo-rebounds.gif)
+
+Run `node tools/cli.mjs generate --input Examples/rebounds.json` for the [ginkgo on the right](Examples/rebounds.json). The example uses low gravity and no air resistance to make the later hops easy to see. Earlier projects keep one rebound. GLB and FBX clips double the number of sampled falling poses for multiple rebounds, which increases file size. Very short hops can still fall between samples.
+
+**Ground slide** controls how much sideways speed a leaf keeps at each bounce. At 0% the leaf stops moving sideways on contact. At 80% it keeps 80% of its speed through the first hop and 64% through the second. Friction slows the final slide to a stop.
 
 ## Choose an export
 

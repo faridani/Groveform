@@ -150,10 +150,14 @@ export function motionTracks(mesh, p, clip, meters = p.height) {
     }
   } else {
     const limit = clip === 'die' ? 1 : Math.min(1, p.loss + p.shed / 100)
+    // Keep the usual morph budget for a single hop. Extra contacts are
+    // short, so sample twice as densely when multiple rebounds are active.
     const count =
-      s.glide || s.slide || s.bounce || (s.updraft && s.drag)
-        ? 15
-        : Math.min(15, Math.max(9, Math.ceil(duration * 2.7)))
+      s.rebounds > 1
+        ? 30
+        : s.glide || s.slide || s.bounce || (s.updraft && s.drag)
+          ? 15
+          : Math.min(15, Math.max(9, Math.ceil(duration * 2.7)))
     if (s.travel) travellingShake(add, s, fall, limit, duration, count)
     else if (clip === 'shake' && s.force) {
       add(

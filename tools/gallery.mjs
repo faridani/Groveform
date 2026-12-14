@@ -519,6 +519,59 @@ try {
   )
   number = 0
 
+  // Sample the same ginkgo twice. Only the number of rebounds changes.
+  for (const rebounds of [1, 4]) {
+    const title = rebounds === 1 ? '1 rebound' : '4 rebounds'
+    await plant({
+      id: 'ginkgo',
+      season: 'Autumn',
+      options: {
+        seed: 4281,
+        height: 5,
+        width: 0.68,
+        branches: 6,
+        size: 170,
+        fullness: 26,
+        shed: 90,
+        gravity: 0.7,
+        drag: 0,
+        litter: true,
+        bounce: 100,
+        slide: 85,
+        rebounds,
+      },
+      zoom: 0.92,
+      labels: [title],
+      active: title,
+    })
+    await advance([0.2, 0.16])
+    await capture(4)
+    await page.evaluate(() => window.gallery.effect('shake'))
+    for (let i = 0; i < 55; i++) {
+      await advance()
+      await capture(i === 54 ? 6 : 1)
+    }
+  }
+  encode(
+    'ginkgo-rebounds',
+    [0, 64].flatMap((start) => [
+      '-framerate',
+      '25/2',
+      '-start_number',
+      String(start),
+      '-i',
+      join(frames, '%d.png'),
+    ]),
+    // Keep the leaf litter visible in a magnified strip below each tree.
+    '[0:v][1:v]hstack=inputs=2,trim=end_frame=64,split[top][base];' +
+      '[top]crop=936:576:0:0,scale=624:384:flags=lanczos,setsar=1,pad=624:388:0:0:white[t];' +
+      '[base]crop=936:126:0:444,split[a1][a2];[a1]crop=234:126:117:0[l];[a2]crop=234:126:585:0[r];' +
+      '[l][r]hstack=inputs=2,scale=624:168:flags=lanczos,setsar=1[b1];' +
+      '[t][b1]vstack=inputs=2,drawbox=x=311:y=0:w=2:h=ih:c=white:t=fill,' +
+      palette,
+  )
+  number = 0
+
   // Replay Test bend at half speed, with the same plant and push on both sides.
   for (const shaketravel of [0, 260]) {
     const title = 'Shake travel ' + shaketravel + ' ms'

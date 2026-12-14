@@ -308,6 +308,7 @@ export class Viewport {
     m.leafGlide.value = settings.glide
     m.groundSlide.value = settings.slide
     m.groundBounce.value = settings.bounce
+    m.rebounds.value = settings.rebounds
     m.shakeWave.value.set(settings.travel, settings.force, settings.decay, settings.omega)
     this.duration = this.effect === 'bend' ? 3.4 + settings.travel : clipDuration(p, this.effect)
     this.dirty = true
@@ -353,7 +354,7 @@ export class Viewport {
       this.p.espalier ||
       this.settings.pressure ||
       (this.settings.waveNumber && this.m.breeze.value) ||
-      (this.settings.glide && this.m.loss.value)
+      ((this.settings.glide || this.settings.rebounds > 1) && this.m.loss.value)
     ) {
       // Fit bent stems and detached layers on a copy so an export
       // never changes the live camera.
@@ -417,8 +418,11 @@ export class Viewport {
         span = extent * 2.24
       }
       // Geometry bounds only see the attached leaves. Project the current
-      // glide positions through every sprite angle using one shared scale.
-      if ((this.settings.glide || this.settings.pressure) && this.m.loss.value) {
+      // falling and resting positions through every angle at one scale.
+      if (
+        (this.settings.glide || this.settings.pressure || this.settings.rebounds > 1) &&
+        this.m.loss.value
+      ) {
         const pose = []
         for (const mesh of tree.children) {
           const { position, fall } = mesh.geometry.attributes
