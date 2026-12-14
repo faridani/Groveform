@@ -278,7 +278,7 @@ export class Viewport {
         this.scene.add(this.tree)
         this.grid.material.uniforms.stepSize.value =
           Math.pow(2, Math.round(Math.log2(p.height / 7))) / p.height
-        this.onStats(this.tree.userData.triangles, 0, this.tree.userData.voxel)
+        this.onStats(this.tree.userData.triangles, 0, this.tree.userData)
       }
       if (!previous || p.mode !== previous.mode || p.id !== previous.id) this.resetCamera()
       this.resize()

@@ -188,6 +188,15 @@ export const groundParameters = {
 }
 export const dynamics = { ...windParameters, ...fallParameters, ...groundParameters }
 const styleParameters = {
+  snow: [
+    0,
+    100,
+    1,
+    50,
+    'Snow buildup',
+    '%',
+    'Snowcap only. Raise the snow layer, spread it down the foliage and frost exposed branches.',
+  ],
   blocksize: [
     50,
     250,

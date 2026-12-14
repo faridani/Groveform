@@ -99,7 +99,11 @@ Choose **Voxel** to reveal **Block size**. Try **50%** for fine petals or **200%
 
 ![One Sacred Lotus rendered with 50%, 100% and 200% blocks in isometric view](docs/gallery/lotus-blocks.png)
 
-Try **Snowcap** with a spruce in Winter or a maple in Autumn. The style follows the current season and keeps the plant’s existing foliage beneath the snow. Wind and shedding move the snow with the leaves. Run `node tools/cli.mjs generate --input Examples/snowcap.json` for a [winter spruce](Examples/snowcap.json) with a wind loop and eight isometric views.
+Choose **Snowcap** and adjust **Snow buildup**. At 0% the cool palette remains while snow and frost disappear. At 50% you get the original Snowcap look. Higher values build deeper drifts and spread frost farther across the branches. The readout measures the deepest snow on foliage in centimeters before shedding.
+
+![A winter Fraser fir with snow buildup at 0%, 50% and 100%](docs/gallery/fir-snow.png)
+
+Try a spruce in Winter or a maple in Autumn. Season still controls which leaves remain. Wind and shedding move the snow with the leaves. Run `node tools/cli.mjs generate --input Examples/snowcap.json` for a [winter spruce](Examples/snowcap.json) with 68% buildup, a wind loop and eight isometric views.
 
 Mesh exports preserve shape and vertex color. The final look also depends on the target engine's lighting and shaders. Cartoon edge shading, porcelain highlights and the backlit effect in Stained glass are viewport effects. Use a PNG or sprite sheet to preserve the rendered appearance.
 

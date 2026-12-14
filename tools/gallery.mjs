@@ -198,6 +198,21 @@ try {
   }
   comparison('lotus-blocks')
 
+  for (const snow of [0, 50, 100]) {
+    const title = 'Snow buildup ' + snow + '%'
+    await plant({
+      id: 'fir',
+      season: 'Winter',
+      style: 'Snowcap',
+      options: { snow, seed: 872 },
+      zoom: 0.96,
+      labels: [title],
+      active: title,
+    })
+    await capture()
+  }
+  comparison('fir-snow', 606)
+
   for (const updraft of [0, 0.75, 1.5]) {
     const title = 'Updraft ' + updraft + ' m/s'
     await plant({

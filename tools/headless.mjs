@@ -82,14 +82,23 @@ export async function openRenderer() {
           throw Error('No animation could be made with these settings')
         // Read the scale embedded in the exported model. The last sprite
         // preview can use a different style from the requested 3D asset.
-        let voxel
-        if (plant.style === 'Voxel') {
+        const measurements = {}
+        if (plant.style === 'Voxel' || plant.style === 'Snowcap') {
           const gltf = JSON.parse(data.toString('utf8', 20, 20 + data.readUInt32LE(12)))
-          voxel = gltf.nodes.find((node) => node.extras?.voxel)?.extras.voxel
-          if (!voxel?.rows || !(voxel.edgeMeters > 0)) throw Error('Missing voxel dimensions')
+          const extras = gltf.nodes.find((node) => node.extras?.groveform)?.extras
+          if (plant.style === 'Voxel') {
+            const voxel = extras?.voxel
+            if (!voxel?.rows || !(voxel.edgeMeters > 0)) throw Error('Missing voxel dimensions')
+            measurements.voxel = voxel
+          } else {
+            const snow = extras?.snow
+            if (!Number.isFinite(snow?.peakMeters) || snow.peakMeters < 0)
+              throw Error('Missing snow depth')
+            measurements.snow = snow
+          }
         }
         return {
-          ...(voxel && { voxel }),
+          ...measurements,
           triangles: result.info.totalTriangleCount,
           vertices: result.info.totalVertexCount,
           materials: result.info.materialCount,

@@ -221,6 +221,7 @@ function setLibrary() {
             ...next,
             style: p.style,
             blocksize: p.blocksize,
+            snow: p.snow,
             mode: p.mode,
             health: p.health,
             ...weatherOf(p),
@@ -366,6 +367,7 @@ function fieldValues() {
   $('bark').value = p.bark
   $('style').value = p.style
   $('voxelSettings').hidden = p.style !== 'Voxel'
+  $('snowSettings').hidden = p.style !== 'Snowcap'
   syncPhysics()
 }
 function listenFields() {
@@ -469,6 +471,8 @@ function setup() {
   )
   writeFields(['blocksize'], 'voxelFields')
   $('blocksize').setAttribute('aria-describedby', 'voxelInfo')
+  writeFields(['snow'], 'snowFields')
+  for (const id of ['snow', 'n-snow']) $(id).setAttribute('aria-describedby', 'snowInfo')
   writeFields(['bloom', 'bloomsize'], 'blooms')
   writeFields(['fullness', 'size', 'droop', 'variation', 'variegation'], 'foliage')
   writeFields(['direction'], 'heading')
@@ -720,7 +724,15 @@ async function start() {
   setup()
   view = new Viewport(
     $('viewport'),
-    (triangles, shapes, voxel) => {
+    (triangles, shapes, { voxel, snow } = {}) => {
+      if (snow) {
+        const cm = Number((100 * snow.peakMeters).toPrecision(3))
+        $('snowInfo').textContent = cm
+          ? 'Peak depth on foliage · ' + cm + ' cm'
+          : p.snow
+            ? 'Branch frost only'
+            : 'Snow and frost off'
+      }
       if (voxel) {
         const cm = Number((100 * voxel.edgeMeters).toPrecision(3))
         $('voxelInfo').textContent = voxel.rows + ' blocks tall · ' + cm + ' cm per block'

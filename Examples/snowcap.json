@@ -3,6 +3,7 @@
   "seed": 872,
   "season": "winter",
   "style": "snowcap",
+  "snow": 68,
   "animation": "wind",
   "wind": 42,
   "torsion": 36,

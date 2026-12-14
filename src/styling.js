@@ -106,7 +106,7 @@ export function finishSurface(geometry, p, leaves) {
   const style = p.style
   if (style === 'Stained glass') return stainedGlass(geometry, p, leaves)
   if (style === 'Voxel') return voxelSurface(geometry, p)
-  if (style === 'Snowcap') return snowSurface(geometry)
+  if (style === 'Snowcap') return snowSurface(geometry, p.snow)
   if (!['Cartoon', 'Clay', 'Cubism', 'Porcelain'].includes(style)) return geometry
   const cubist = style === 'Cubism'
   if (cubist) {

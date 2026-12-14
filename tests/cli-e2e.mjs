@@ -87,6 +87,20 @@ try {
   assert.deepEqual(blocks.mesh.voxel, meta.mesh.voxel)
   const { rows, edgeMeters } = blocks.mesh.voxel
   assert(rows > 0 && Math.abs(rows * edgeMeters - meta.parameters.height) < 0.002)
+  const snowy = generate({
+    species: 'pine',
+    style: 'snowcap',
+    snow: 85,
+    sprites: 'isometric',
+    framesize: 128,
+    target: 'unreal',
+  }).models[0]
+  const winter = JSON.parse(await readFile(snowy.manifest, 'utf8'))
+  assert.equal(winter.parameters.snow, 85)
+  assert.deepEqual(winter.mesh.snow, snowy.mesh.snow)
+  assert(winter.mesh.snow.peakMeters > 0)
+  assert.equal(winter.mesh.voxel, undefined)
+  assert.equal(meta.mesh.snow, undefined)
   const orchard = JSON.parse(await readFile('Examples/orchard.json', 'utf8'))
   const orchardModel = generate(orchard).models[0]
   const svg = await readFile(join(orchardModel.folder, orchardModel.files.vector), 'utf8')

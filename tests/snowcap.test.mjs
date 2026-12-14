@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import { Box3 } from 'three'
 import { defaults, clean } from '../src/catalog.js'
 import { createPlant, disposePlant } from '../src/mesh.js'
-import { motionTracks } from '../src/export.js'
-import { plan, parseFlags } from '../tools/job.mjs'
+import { exportScene, motionTracks } from '../src/export.js'
+import { plan, parseFlags, schema } from '../tools/job.mjs'
 
 test('Snowcap survives CLI, editor and isometric sprite project round trips', () => {
   const job = plan({}, parseFlags(['--species', 'spruce', '--style', 'snowcap', '--season', 'winter']))
@@ -14,6 +14,93 @@ test('Snowcap survives CLI, editor and isometric sprite project round trips', ()
   assert.equal(restored.sprites, 'isometric')
   assert.deepEqual(restored.plant, job.plant)
   assert.throws(() => plan({ species: 'spruce', style: 'snowcap', detail: 'high' }), /natural style/)
+})
+
+test('snow buildup validates integer percentages and keeps the original snowline in older projects', () => {
+  assert.equal(schema.properties.snow.default, 50)
+  const old = { ...defaults('pine'), style: 'Snowcap' }
+  delete old.snow
+  const restored = clean(old)
+  assert.equal(restored.snow, 50)
+  const original = createPlant(old)
+  const reopened = createPlant(restored)
+  try {
+    for (const name of ['Foliage', 'Wood']) {
+      const a = original.getObjectByName(name).geometry.attributes
+      const b = reopened.getObjectByName(name).geometry.attributes
+      assert.deepEqual(a.position.array, b.position.array)
+      assert.deepEqual(a.color.array, b.color.array)
+    }
+  } finally {
+    disposePlant(original)
+    disposePlant(reopened)
+  }
+  for (const snow of [0, 72, 100]) {
+    const job = plan({}, parseFlags(['--species', 'fir', '--style', 'snowcap', '--snow', String(snow)]))
+    assert.equal(job.plant.snow, snow)
+    assert.deepEqual(plan({ version: 1, plant: job.plant }).plant, job.plant)
+  }
+  for (const snow of [-1, 20.5, 101]) assert.throws(() => plan({ species: 'fir', snow }), /snow/)
+})
+
+test('deeper snow spreads across foliage, measures the peak in metres and keeps game export height', () => {
+  for (const id of ['maple', 'lotus']) {
+    const p = { ...defaults(id), style: 'Snowcap', snow: 0 }
+    const clear = createPlant(p)
+    try {
+      const baseline = clear.getObjectByName('Foliage').geometry.attributes.position
+      assert.equal(clear.userData.snow.peakMeters, 0)
+      let coverage = 0,
+        depth = 0
+      for (const snow of [20, 50, 100]) {
+        const { group } = exportScene({ ...p, snow }, false, 'static')
+        try {
+          const raised = group.getObjectByName('Foliage').geometry.attributes.position
+          const scale = p.height / group.userData.heightUnit
+          let count = 0,
+            peak = 0
+          for (let i = 0; i < raised.count; i++) {
+            const delta = raised.getY(i) - baseline.getY(i) * scale
+            assert(delta > -1e-6)
+            if (delta > 1e-6) count++
+            peak = Math.max(peak, delta)
+          }
+          assert(count > coverage && peak > depth)
+          assert(Math.abs(peak - group.userData.snow.peakMeters) < 1e-6)
+          assert(Math.abs(new Box3().setFromObject(group).max.y - p.height) < 1e-5)
+          coverage = count
+          depth = peak
+        } finally {
+          disposePlant(group)
+        }
+      }
+    } finally {
+      disposePlant(clear)
+    }
+  }
+})
+
+test('branch frost varies on a bare oak without adding depth or changing other styles', () => {
+  for (const style of ['Snowcap', 'Cartoon']) {
+    let previous = -1
+    for (const snow of [0, 50, 100]) {
+      const plant = createPlant({ ...defaults('oak', 'Winter'), style, snow })
+      try {
+        const wood = plant.getObjectByName('Wood')
+        const sum = wood.geometry.attributes.color.array.reduce((a, b) => a + b, 0)
+        if (style === 'Snowcap') {
+          assert.equal(plant.userData.snow.peakMeters, 0)
+          assert(sum > previous)
+        } else {
+          assert.equal(plant.userData.snow, undefined)
+          if (snow > 0) assert.equal(sum, previous)
+        }
+        previous = sum
+      } finally {
+        disposePlant(plant)
+      }
+    }
+  }
 })
 
 test('Snowcap raises the tops of foliage while preserving pivots, lower edges and export bounds', () => {

@@ -388,6 +388,11 @@ export function createPlant(p, uniforms, { detailed = false, model } = {}) {
   // Measure the actual mesh including tips so the exported height is in metres.
   const box = new T.Box3().setFromObject(group)
   group.userData.heightUnit = box.max.y || 1
+  if (p.style === 'Snowcap') {
+    // Measure the unshaken plant in the same fitted units as the game mesh.
+    const lift = group.getObjectByName('Foliage')?.geometry.userData.peakLift ?? 0
+    group.userData.snow = { peakMeters: (lift * p.height) / group.userData.heightUnit }
+  }
   if (p.style === 'Voxel') {
     // The exporter fits the rest mesh to the requested height, including
     // the tiny per-cluster offset. Report the resulting physical edge length.
