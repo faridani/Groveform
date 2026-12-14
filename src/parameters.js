@@ -322,8 +322,10 @@ const bloomColors = {
 export function decoration(sp, season) {
   const color = sp.form?.petal ?? bloomColors[sp.id]
   if (!color) return null
-  if (sp.kind === 'fuchsia') {
+  if (sp.kind === 'frangipani' || sp.kind === 'fuchsia') {
     if (season === 'Winter') return null
+    if (season === 'Autumn' && sp.kind === 'frangipani')
+      return { label: 'Seed pods', noun: 'Pod', color: sp.form.pod, seasonText: 'Autumn' }
     if (season === 'Autumn')
       return { label: 'Berries', noun: 'Berry', color: sp.form.berry, seasonText: 'Autumn' }
     if (season === 'Spring') return { label: 'Buds', noun: 'Bud', color, seasonText: 'Spring' }

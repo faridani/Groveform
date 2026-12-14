@@ -12,6 +12,7 @@ import { spatheRims, lotusPads } from './herbs.js'
 import { floweringHeart, heartMesh } from './hearts.js'
 import { brushMesh } from './bottlebrush.js'
 import { fuchsiaMesh } from './fuchsia.js'
+import { frangipaniMesh } from './frangipani.js'
 import { lemonMesh } from './lemon.js'
 import { pearMesh } from './prickly-pear.js'
 
@@ -268,7 +269,7 @@ function foliageMesh(p, model, poly, detailed, wire) {
   const plant =
     (sp.group === 'Plants' && sp.kind !== 'crown') ||
     p.id === 'palm' ||
-    ['palmFan', 'branchFan', 'lemon'].includes(sp.kind)
+    ['palmFan', 'branchFan', 'lemon', 'frangipani'].includes(sp.kind)
   if (sp.kind === 'opuntia') {
     if (wire) {
       for (const pad of model.blades) {
@@ -292,6 +293,10 @@ function foliageMesh(p, model, poly, detailed, wire) {
   for (const ornament of model.ornaments || []) {
     if (ornament.lemon) {
       lemonMesh(buf, p, ornament, poly, detailed)
+      continue
+    }
+    if (sp.kind === 'frangipani') {
+      frangipaniMesh(buf, p, ornament, poly, detailed)
       continue
     }
     if (sp.kind === 'fuchsia') {

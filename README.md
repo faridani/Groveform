@@ -1,6 +1,6 @@
 # Groveform
 
-Groveform is a procedural plant editor with [59 tree and plant presets](Examples/Plant%20library.png). Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [60 tree and plant presets](Examples/Plant%20library.png). Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -101,6 +101,10 @@ Use **Leaf gradient** to blend a second color into the upper leaves with a posit
 **Hardy Fuchsia** (`fuchsia`) grows pairs of leaves along arching canes. Spring buds open into red and violet flowers in summer. Each flower falls as a unit when shaken. Autumn brings dark berries, and winter reveals the bare canes. Adjust **Canes** and **Flower size** to change the silhouette. Large flowers scale down near the soil. The [summer example](Examples/fuchsia.json) includes a wind loop, editable SVG and eight isometric views.
 
 ![Hardy Fuchsia swaying through spring buds, summer flowers, autumn berries and bare winter canes](docs/gallery/fuchsia-seasons.gif)
+
+**Frangipani** (`frangipani`) grows two fans of leaves on each forked bough. Pink buds open into pinwheel flowers with five ivory petals and a golden throat. Try changing the flower color to paint just the curled edges. In autumn, paired seed pods hang from the tips. The [summer example](Examples/frangipani.json) includes wind, a vector illustration and eight isometric views.
+
+![Frangipani turning in the wind through spring buds, summer blooms, autumn pods and bare winter branches](docs/gallery/frangipani-seasons.gif)
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 

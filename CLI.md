@@ -103,6 +103,8 @@ Run `node tools/cli.mjs generate --input Examples/cyanotype.json` to make a [swo
 
 Run `node tools/cli.mjs generate --input Examples/fuchsia.json` for a [Hardy Fuchsia](Examples/fuchsia.json) with a four-second wind loop. Use `--branches` for the number of canes. The `--bloom`, `--bloomsize` and `--accent` controls affect spring buds, summer flowers or autumn berries. In summer the accent changes the outer sepals while the inner bell stays violet. To generate berries separately, add `--season autumn --out generated/autumn`.
 
+Run `node tools/cli.mjs generate --input Examples/frangipani.json` to grow [Frangipani](Examples/frangipani.json) for both engines. Each bough from `--branches` carries two leaf fans. Use `--accent "#ee4573"` to tint the curled petal edges, or add `--season autumn --bloomsize 135 --out generated/pods` for larger paired seed pods. Adjust `--bloom` to thin the flowers or pods independently of the leaves.
+
 ## Unreal Engine
 
 Use [Interchange](https://dev.epicgames.com/documentation/en-us/unreal-engine/interchange-import-reference-in-unreal-engine) to import the self-contained GLB from `Unreal`. Keep Wood and Foliage at the same transform. For static assets, check the materials for masked opacity, two-sided leaves and vertex tint. For motion, enable morph targets and animation import. In the UE 5.8 test project the wind example produced two skeletal meshes. Play their matching sequences in sync. No gameplay bindings are generated.
