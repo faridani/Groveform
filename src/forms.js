@@ -4,6 +4,7 @@ import { growBottlebrush } from './bottlebrush.js'
 import { growFuchsia } from './fuchsia.js'
 import { growFrangipani } from './frangipani.js'
 import { growLantern } from './lantern.js'
+import { growRose } from './rose.js'
 import { growLemon } from './lemon.js'
 import { growPricklyPear } from './prickly-pear.js'
 
@@ -46,6 +47,8 @@ export function growForm(ctx) {
       return growPricklyPear(kit)
     case 'lemon':
       return growLemon(kit)
+    case 'rose':
+      return growRose(kit)
     case 'lantern':
       return growLantern(kit)
     case 'frangipani':

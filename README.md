@@ -1,6 +1,6 @@
 # Groveform
 
-Groveform is a procedural plant editor with [61 tree and plant presets](Examples/Plant%20library.png) and 21 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [62 tree and plant presets](Examples/Plant%20library.png) and 21 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -121,6 +121,10 @@ Use **Leaf gradient** to blend a second color into the upper leaves with a posit
 **Chinese Lantern** (`lantern`) grows four hooked stalks on each shoot. Summer mixes cream flowers near the tips with ripening lanterns lower down. The [autumn example](Examples/lantern.json) shows orange husks. Switch to Winter to see the red berries through a lattice of dry ribs. **Shake** drops each husk and berry together. Set **Husk density** to zero for bare stems. The [Royal Horticultural Society profile](https://www.rhs.org.uk/plants/327415/alkekengi-officinarum/details) describes the flowers and fruit that inspired the model.
 
 ![Chinese Lantern rotating in the wind through green buds, summer flowers, orange husks and exposed winter berries](docs/gallery/lantern-seasons.gif)
+
+**Hansa Rose** (`rose`) grows on prickly canes with five leaflets per leaf. Switch from Spring to Summer to see each bud open into a spiral of 22 curled petals. Autumn replaces the blooms with scarlet rose hips. In Winter, use **Shake** to drop the remaining dark hips or set **Hip density** to zero to see the bare canes. The [summer example](Examples/rose.json) includes wind, an editable SVG and eight isometric views. The double flowers and hips draw on the [Royal Horticultural Society’s Hansa rose profile](https://www.rhs.org.uk/plants/39334/rosa-rugosa-hansa/details).
+
+![Hansa Rose swaying through spring buds, layered pink summer flowers, red autumn hips and dark winter fruit](docs/gallery/rose-seasons.gif)
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 

@@ -49,7 +49,7 @@ function leafMap(id, relief = false) {
     ctx.save()
     ctx.translate(x, y)
     ctx.rotate(a)
-    const broad = ['birch', 'shrub', 'flower', 'fern'].includes(id)
+    const broad = ['birch', 'shrub', 'flower', 'fern', 'rose'].includes(id)
     const path = new Path2D()
     for (const sign of [-1, 1])
       for (let j = 0; j <= 120; j++) {
@@ -68,7 +68,9 @@ function leafMap(id, relief = false) {
               : j % 4 === 0
                 ? 0.92
                 : 1
-        path.lineTo(length * t, sign * edge * width * tooth)
+        // Offset the saw teeth on the two edges of a rose leaflet.
+        const bite = id === 'rose' ? 0.88 + ((j + (sign > 0 ? 2 : 0)) % 8) * 0.017 : tooth
+        path.lineTo(length * t, sign * edge * width * bite)
       }
     path.closePath()
     const grd = ctx.createLinearGradient(0, -width, 0, width)
