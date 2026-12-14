@@ -5,6 +5,7 @@ import { plantMaterial, addMotion } from './materials.js'
 import { leafTint, variegation, creamTint } from './condition.js'
 import { isSolid } from './parameters.js'
 import { finishSurface } from './styling.js'
+import { voxelResolution } from './voxel.js'
 import { spatheRims, lotusPads } from './herbs.js'
 
 class Buffer {
@@ -380,6 +381,12 @@ export function createPlant(p, uniforms, { detailed = false, model } = {}) {
   // Measure the actual mesh including tips so the exported height is in metres.
   const box = new T.Box3().setFromObject(group)
   group.userData.heightUnit = box.max.y || 1
+  if (p.style === 'Voxel') {
+    // The exporter fits the rest mesh to the requested height, including
+    // the tiny per-cluster offset. Report the resulting physical edge length.
+    const units = group.userData.heightUnit * voxelResolution(p)
+    group.userData.voxel = { rows: Math.round(units), edgeMeters: p.height / units }
+  }
   group.userData.triangles = group.children.reduce((n, m) => n + m.geometry.index.count / 3, 0)
   group.userData.blades = model.blades.length
   group.userData.crowns = model.sprays.length

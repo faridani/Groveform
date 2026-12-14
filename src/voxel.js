@@ -11,8 +11,14 @@ const corners = [
   [-1, 1],
 ]
 
+export function voxelResolution(p) {
+  // Preserve the original grid at 100%, including its wider-crown adjustment.
+  const baseline = Math.min(32, Math.round(52 / p.width))
+  return baseline * (100 / (p.blocksize ?? 100))
+}
+
 export function voxelSurface(source, p) {
-  const resolution = Math.min(32, Math.round(52 / p.width))
+  const resolution = voxelResolution(p)
   const { position, color, fall } = source.attributes
   const cells = new Map()
   const pivots = new Map()

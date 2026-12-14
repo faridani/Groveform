@@ -3,6 +3,7 @@ import { createPlant, disposePlant } from './mesh.js'
 import { motionUniforms, loadBark } from './materials.js'
 import { illustration, animateSVG } from './illustration.js'
 import { byID } from './catalog.js'
+import { voxelResolution } from './voxel.js'
 import { clipDuration, motionSettings, kick, tau } from './physics.js'
 
 // Limit sprites to a small set of tones. A one-pixel contour separates
@@ -221,8 +222,11 @@ export class Viewport {
     if (p.mode === '2D') {
       this.flat.style.transform = `translate(${pan.x}px,${pan.y}px) scale(${vector * zoom * heightFactor * 0.88})`
     }
+    // Coarse blocks can extend past the canopy on both sides in a diagonal view.
+    const padding =
+      p.style === 'Voxel' && p.blocksize > 100 ? (3 * (1 - 100 / p.blocksize)) / voxelResolution(p) : 0
     const size =
-      Math.max(1.41 * (iso ? 1.04 : 1), (p.width * 1.15 + 0.05) / aspect) / zoom / heightFactor
+      Math.max(1.41 * (iso ? 1.04 : 1), (p.width * 1.15 + 0.05 + padding) / aspect) / zoom / heightFactor
     const shiftX = (-pan.x * size) / this.height,
       shiftY = (pan.y * size) / this.height
     camera.left = (-size * aspect) / 2 + shiftX
@@ -273,7 +277,7 @@ export class Viewport {
         this.scene.add(this.tree)
         this.grid.material.uniforms.stepSize.value =
           Math.pow(2, Math.round(Math.log2(p.height / 7))) / p.height
-        this.onStats(this.tree.userData.triangles, 0)
+        this.onStats(this.tree.userData.triangles, 0, this.tree.userData.voxel)
       }
       if (!previous || p.mode !== previous.mode || p.id !== previous.id) this.resetCamera()
       this.resize()

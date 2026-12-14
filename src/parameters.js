@@ -159,7 +159,18 @@ export const groundParameters = {
   ],
 }
 export const dynamics = { ...windParameters, ...fallParameters, ...groundParameters }
-export const tuning = { ...shapeParameters, ...dynamics }
+const styleParameters = {
+  blocksize: [
+    50,
+    250,
+    1,
+    100,
+    'Block size',
+    '%',
+    'Voxel only. Smaller blocks capture more detail. Larger blocks reduce the triangle count.',
+  ],
+}
+export const tuning = { ...shapeParameters, ...styleParameters, ...dynamics }
 export const extraDefaults = Object.fromEntries(Object.entries(tuning).map(([k, s]) => [k, s[3]]))
 export const extraLimits = Object.fromEntries(Object.entries(tuning).map(([k, s]) => [k, s.slice(0, 3)]))
 const bloomColors = {

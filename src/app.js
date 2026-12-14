@@ -217,7 +217,14 @@ function setLibrary() {
       (b.onclick = () => {
         if (b.dataset.id !== p.id) {
           const next = defaults(b.dataset.id, p.season)
-          apply({ ...next, style: p.style, mode: p.mode, health: p.health, ...weatherOf(p) })
+          apply({
+            ...next,
+            style: p.style,
+            blocksize: p.blocksize,
+            mode: p.mode,
+            health: p.health,
+            ...weatherOf(p),
+          })
         }
         if (innerWidth <= 960) document.body.classList.add('leftClosed')
       }),
@@ -358,6 +365,7 @@ function fieldValues() {
   }
   $('bark').value = p.bark
   $('style').value = p.style
+  $('voxelSettings').hidden = p.style !== 'Voxel'
   syncPhysics()
 }
 function listenFields() {
@@ -459,6 +467,8 @@ function setup() {
     ['height', 'width', 'girth', 'branches', 'maturity', 'twist', 'lean', 'lift', 'taper'],
     'structure',
   )
+  writeFields(['blocksize'], 'voxelFields')
+  $('blocksize').setAttribute('aria-describedby', 'voxelInfo')
   writeFields(['bloom', 'bloomsize'], 'blooms')
   writeFields(['fullness', 'size', 'droop', 'variation', 'variegation'], 'foliage')
   writeFields(['direction'], 'heading')
@@ -710,7 +720,11 @@ async function start() {
   setup()
   view = new Viewport(
     $('viewport'),
-    (triangles, shapes) => {
+    (triangles, shapes, voxel) => {
+      if (voxel) {
+        const cm = Number((100 * voxel.edgeMeters).toPrecision(3))
+        $('voxelInfo').textContent = voxel.rows + ' blocks tall · ' + cm + ' cm per block'
+      }
       $('stats').textContent = shapes
         ? shapes.toLocaleString('en-US') + ' shapes'
         : triangles.toLocaleString('en-US') + ' triangles'

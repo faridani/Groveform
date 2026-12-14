@@ -85,6 +85,10 @@ Under **Foliage**, increase **Variegation** to add cream leaf margins and pale p
 | Illustration, Ink and Cut paper | Vector shapes, monochrome hatching or folded polygon artwork. Choose SVG or PNG. |
 | Watercolor | Layered washes, irregular brush edges and speckles on a transparent background. The SVG keeps the shapes editable. Use PNG for viewers without SVG filter support. |
 
+Choose **Voxel** to reveal **Block size**. Try **50%** for fine petals or **200%** for larger blocks and fewer triangles. **100%** restores the original grid. The readout shows the number of blocks in the plant’s height and the fitted edge length in centimeters. Changing block size keeps your seed and target height.
+
+![One Sacred Lotus rendered with 50%, 100% and 200% blocks in isometric view](docs/gallery/lotus-blocks.png)
+
 Mesh exports preserve shape and vertex color. The final look also depends on the target engine's lighting and shaders. Cartoon edge shading, porcelain highlights and the backlit effect in Stained glass are viewport effects. Use a PNG or sprite sheet to preserve the rendered appearance.
 
 ## Animate the plant
@@ -139,7 +143,7 @@ Use Node 22 or newer. After cloning, run `npm ci`, then `npm run dev`. This buil
 - `npm run test:controls` exercises the style selector, growth controls, wind and fall settings, health, undo, save, reopening and mobile layout.
 - `npm run test:cli` generates engine files, checks collision handling and reimports three animated FBX variants to sample their actual motion in Blender. Requires Chrome and Blender.
 - `npm run cards` renders the library sequentially. Each card passes an illustration, isometric, pixel-art, natural preview and GLB check before writing the thumbnail. Use `npm run cards -- cherry` to regenerate a single card. Follow with `node tools/contact-sheet.mjs` and `npm run build`.
-- After building, run `node tools/gallery.mjs` with Chrome and FFmpeg to recapture the eight procedural GIFs and the crown taper comparison. Supply the source MP4 as an optional argument to regenerate the recorded corn poppy as well.
+- After building, run `node tools/gallery.mjs` with Chrome and FFmpeg to recapture the eight procedural GIFs and the crown taper and block size comparisons. Supply the source MP4 as an optional argument to regenerate the recorded corn poppy as well.
 - `tools/studio.py` is the Blender conversion script. The web server passes local, self-contained binary models to a separate background Blender process. Its temporary conversion directory is removed after every request.
 
 ## Assets and licenses

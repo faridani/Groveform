@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import { BufferGeometry, Float32BufferAttribute, Vector3 } from 'three'
 import { defaults, clean } from '../src/catalog.js'
 import { createPlant, disposePlant } from '../src/mesh.js'
-import { voxelSurface } from '../src/voxel.js'
-import { motionTracks } from '../src/export.js'
-import { plan, parseFlags } from '../tools/job.mjs'
+import { voxelSurface, voxelResolution } from '../src/voxel.js'
+import { motionTracks, exportScene } from '../src/export.js'
+import { plan, parseFlags, schema } from '../tools/job.mjs'
 
 test('voxel is a mesh style with isometric sprites and round-tripping editor projects', () => {
   const job = plan({}, parseFlags(['--species', 'lotus', '--style', 'voxel', '--sprites', 'isometric']))
@@ -15,6 +15,57 @@ test('voxel is a mesh style with isometric sprites and round-tripping editor pro
   assert.deepEqual(reopened.plant, job.plant)
   assert.equal(reopened.sprites, 'isometric')
   assert.throws(() => plan({ species: 'lotus', style: 'voxel', detail: 'high' }))
+})
+
+test('voxel block size has a stable default and round-trips across styles and CLI jobs', () => {
+  const old = { ...defaults('oak'), style: 'Voxel', width: 2.1 }
+  delete old.blocksize
+  const restored = clean(old)
+  assert.equal(restored.blocksize, 100)
+  assert.equal(schema.properties.blocksize.default, 100)
+  assert.equal(voxelResolution(old), Math.round(52 / old.width))
+  assert.equal(voxelResolution(restored), voxelResolution(old))
+  for (const blocksize of [50, 119, 250]) {
+    const job = plan(
+      {},
+      parseFlags(['--species', 'oak', '--style', 'voxel', '--blocksize', String(blocksize)]),
+    )
+    assert.equal(job.plant.blocksize, blocksize)
+    assert.deepEqual(plan({ version: 1, plant: job.plant }).plant, job.plant)
+    assert.equal(clean({ ...job.plant, style: 'Cartoon' }).blocksize, blocksize)
+  }
+  for (const blocksize of [49, 251, 83.5])
+    assert.throws(() => plan({ species: 'oak', style: 'voxel', blocksize }))
+})
+
+test('block size changes mesh density while preserving the requested physical height', () => {
+  const p = { ...defaults('lotus'), style: 'Voxel', height: 1.8, seed: 712 }
+  let previous
+  for (const blocksize of [50, 100, 200, 250]) {
+    const { group } = exportScene({ ...p, blocksize }, false, 'static')
+    try {
+      const { voxel, triangles } = group.userData
+      let top = 0
+      for (const mesh of group.children) {
+        const pos = mesh.geometry.attributes.position
+        for (let i = 0; i < pos.count; i += 4) {
+          const length = Math.hypot(...['getX', 'getY', 'getZ'].map((k) => pos[k](i) - pos[k](i + 1)))
+          assert(Math.abs(length - voxel.edgeMeters) < 1e-6)
+        }
+        top = Math.max(top, mesh.geometry.boundingBox.max.y)
+      }
+      assert(Math.abs(top - p.height) < 1e-6)
+      assert.equal(voxel.rows, Math.round(top / voxel.edgeMeters))
+      if (previous) {
+        assert(triangles < previous.triangles)
+        assert(voxel.edgeMeters > previous.voxel.edgeMeters)
+        assert(voxel.rows < previous.voxel.rows)
+      }
+      previous = { triangles, voxel }
+    } finally {
+      disposePlant(group)
+    }
+  }
 })
 
 function twoBlocks(separate) {

@@ -80,7 +80,16 @@ export async function openRenderer() {
           throw Error('GLB validation failed for ' + plant.id + ' ' + JSON.stringify(result.issues))
         if (animation !== 'static' && !result.info.animationCount)
           throw Error('No animation could be made with these settings')
+        // Read the scale embedded in the exported model. The last sprite
+        // preview can use a different style from the requested 3D asset.
+        let voxel
+        if (plant.style === 'Voxel') {
+          const gltf = JSON.parse(data.toString('utf8', 20, 20 + data.readUInt32LE(12)))
+          voxel = gltf.nodes.find((node) => node.extras?.voxel)?.extras.voxel
+          if (!voxel?.rows || !(voxel.edgeMeters > 0)) throw Error('Missing voxel dimensions')
+        }
         return {
+          ...(voxel && { voxel }),
           triangles: result.info.totalTriangleCount,
           vertices: result.info.totalVertexCount,
           materials: result.info.materialCount,

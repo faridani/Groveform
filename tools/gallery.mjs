@@ -145,23 +145,41 @@ try {
     })
     await capture()
   }
-  execFileSync(
-    'ffmpeg',
-    [
-      '-hide_banner',
-      '-loglevel',
-      'error',
-      ...[0, 1, 2].flatMap((i) => ['-i', join(frames, i + '.png')]),
-      '-filter_complex',
-      'hstack=inputs=3,crop=1404:536:0:0,scale=1053:402:flags=lanczos',
-      '-frames:v',
-      '1',
-      '-y',
-      join(output, 'maple-taper.png'),
-    ],
-    { windowsHide: true },
-  )
-  number = 0
+  function comparison(name) {
+    execFileSync(
+      'ffmpeg',
+      [
+        '-hide_banner',
+        '-loglevel',
+        'error',
+        ...[0, 1, 2].flatMap((i) => ['-i', join(frames, i + '.png')]),
+        '-filter_complex',
+        'hstack=inputs=3,crop=1404:536:0:0,scale=1053:402:flags=lanczos',
+        '-frames:v',
+        '1',
+        '-y',
+        join(output, name + '.png'),
+      ],
+      { windowsHide: true },
+    )
+    number = 0
+  }
+  comparison('maple-taper')
+
+  for (const blocksize of [50, 100, 200]) {
+    const title = 'Block size ' + blocksize + '%'
+    await plant({
+      id: 'lotus',
+      mode: '2.5D',
+      style: 'Voxel',
+      options: { blocksize, seed: 712 },
+      zoom: 1.01,
+      labels: [title],
+      active: title,
+    })
+    await capture()
+  }
+  comparison('lotus-blocks')
 
   const healthLabels = ['Healthy', 'Semi-healthy', 'Sick']
   for (const health of healthLabels) {

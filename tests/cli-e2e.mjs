@@ -48,6 +48,7 @@ try {
     assert.equal(manifest.parameters.slide, 77)
     assert.equal(manifest.mesh.animationCount, 1)
     assert.equal(manifest.mesh.warnings, 0)
+    assert.equal(manifest.mesh.voxel, undefined)
     assert.deepEqual(manifest.files, model.files)
     const { preview, project, unity, unreal, textures } = manifest.files
     assert(textures.length >= 2)
@@ -70,6 +71,22 @@ try {
     ['fanpalm-387', 'fanpalm-388'],
   )
   assert(batch.models.every((x) => x.files.unreal && !x.files.unity))
+  // A separate pixel-art sprite pass must not replace the 3D asset's grid
+  // measurements in the report or the saved manifest.
+  const blocks = generate({
+    species: 'lotus',
+    style: 'voxel',
+    blocksize: 190,
+    target: 'unreal',
+    seed: 712,
+    sprites: 'pixel-art',
+    framesize: 128,
+  }).models[0]
+  const meta = JSON.parse(await readFile(blocks.manifest, 'utf8'))
+  assert.equal(meta.parameters.blocksize, 190)
+  assert.deepEqual(blocks.mesh.voxel, meta.mesh.voxel)
+  const { rows, edgeMeters } = blocks.mesh.voxel
+  assert(rows > 0 && Math.abs(rows * edgeMeters - meta.parameters.height) < 0.002)
   const orchard = JSON.parse(await readFile('Examples/orchard.json', 'utf8'))
   const orchardModel = generate(orchard).models[0]
   const svg = await readFile(join(orchardModel.folder, orchardModel.files.vector), 'utf8')
