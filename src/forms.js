@@ -1,6 +1,7 @@
 import { rng } from './catalog.js'
 import { growHerb } from './herbs.js'
 import { growBottlebrush } from './bottlebrush.js'
+import { growFuchsia } from './fuchsia.js'
 import { growLemon } from './lemon.js'
 import { growPricklyPear } from './prickly-pear.js'
 
@@ -43,6 +44,8 @@ export function growForm(ctx) {
       return growPricklyPear(kit)
     case 'lemon':
       return growLemon(kit)
+    case 'fuchsia':
+      return growFuchsia(kit)
     case 'bottlebrush':
       return growBottlebrush(kit)
     case 'crown':

@@ -10,6 +10,7 @@ import { layersPerUnit } from './laminate.js'
 import { spatheRims, lotusPads } from './herbs.js'
 import { floweringHeart, heartMesh } from './hearts.js'
 import { brushMesh } from './bottlebrush.js'
+import { fuchsiaMesh } from './fuchsia.js'
 import { lemonMesh } from './lemon.js'
 import { pearMesh } from './prickly-pear.js'
 
@@ -268,6 +269,10 @@ function foliageMesh(p, model, poly, detailed) {
   for (const ornament of model.ornaments || []) {
     if (ornament.lemon) {
       lemonMesh(buf, p, ornament, poly, detailed)
+      continue
+    }
+    if (sp.kind === 'fuchsia') {
+      fuchsiaMesh(buf, p, ornament, poly, detailed)
       continue
     }
     if (sp.kind === 'bottlebrush') {

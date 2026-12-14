@@ -1,6 +1,6 @@
 # Groveform
 
-Groveform is a procedural plant editor with [58 tree and plant presets](Examples/Plant%20library.png). Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [59 tree and plant presets](Examples/Plant%20library.png). Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -91,6 +91,10 @@ Use **Leaf gradient** to blend a second color into the upper leaves with a posit
 **Lemon Tree** (`lemon`) has a low, branching trunk and arching shoots. Spring adds five-petaled white blossoms. The summer lemons turn golden in autumn, and fewer fruits hang among the darker winter leaves. Adjust **Fruit size** to change the rind and stem together. Run `node tools/cli.mjs generate --input Examples/lemon.json` for a [summer tree](Examples/lemon.json) with a shake animation, watercolor artwork and eight isometric views.
 
 **Prickly Pear** (`prickly-pear`) grows chains of flattened pads on a short woody base. Spring brings golden flowers, Summer adds red fruit, Autumn deepens the fruit to purple and Winter leaves the pads bare. Adjust **Arms** and **Pad width** to shape the cactus. In Summer, set **Leaves per shake** to **25%** and shake once to drop the fruit while keeping every pad. Run `node tools/cli.mjs generate --input Examples/prickly-pear.json` for a [flowering cactus](Examples/prickly-pear.json) with a wind loop, SVG and eight isometric views.
+
+**Hardy Fuchsia** (`fuchsia`) grows pairs of leaves along arching canes. Spring buds open into red and violet flowers in summer. Each flower falls as a unit when shaken. Autumn brings dark berries, and winter reveals the bare canes. Adjust **Canes** and **Flower size** to change the silhouette. Large flowers scale down near the soil. The [summer example](Examples/fuchsia.json) includes a wind loop, editable SVG and eight isometric views.
+
+![Hardy Fuchsia swaying through spring buds, summer flowers, autumn berries and bare winter canes](docs/gallery/fuchsia-seasons.gif)
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 

@@ -96,6 +96,8 @@ Run `node tools/cli.mjs generate --input Examples/embroidery.json` to make a [su
 
 Run `node tools/cli.mjs generate --input Examples/cyanotype.json` to make a [sword fern sun print](Examples/cyanotype.json), eight isometric views and wind animations for Unity and Unreal. In the SVG, hide the `cyanotype` group to remove the indigo paper. The plant stays in the separate `crown` group. Changing the seed varies both the specimen and the brush marks.
 
+Run `node tools/cli.mjs generate --input Examples/fuchsia.json` for a [Hardy Fuchsia](Examples/fuchsia.json) with a four-second wind loop. Use `--branches` for the number of canes. The `--bloom`, `--bloomsize` and `--accent` controls affect spring buds, summer flowers or autumn berries. In summer the accent changes the outer sepals while the inner bell stays violet. To generate berries separately, add `--season autumn --out generated/autumn`.
+
 ## Unreal Engine
 
 Use [Interchange](https://dev.epicgames.com/documentation/en-us/unreal-engine/interchange-import-reference-in-unreal-engine) to import the self-contained GLB from `Unreal`. Keep Wood and Foliage at the same transform. For static assets, check the materials for masked opacity, two-sided leaves and vertex tint. For motion, enable morph targets and animation import. In the UE 5.8 test project the wind example produced two skeletal meshes. Play their matching sequences in sync. No gameplay bindings are generated.

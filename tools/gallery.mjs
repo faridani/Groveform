@@ -444,6 +444,23 @@ try {
   }
   await finish('ginkgo-seasons')
 
+  for (const [index, season] of seasons.entries()) {
+    await plant({
+      id: 'fuchsia',
+      season,
+      labels: seasons,
+      active: season,
+      options: { windOn: true, wind: 58, inertia: 43, veer: 26 },
+      zoom: 1.26,
+    })
+    for (let i = 0; i < 20; i++) {
+      const t = (index * 20 + i) / 80
+      await advance([0.56 + 0.68 * Math.sin(2 * Math.PI * t), 0.13])
+      await capture()
+    }
+  }
+  await finish('fuchsia-seasons')
+
   await plant({ id: 'lavender', options: { windOn: true, wind: 100, width: 0.93 }, zoom: 1.1 })
   for (let i = 0; i < 50; i++) {
     await capture()
