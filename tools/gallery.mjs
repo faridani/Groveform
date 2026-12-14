@@ -257,6 +257,53 @@ try {
   }
   comparison('calla-spiral', 606)
 
+  // Keep the world scale fixed while sweeping Stem bow in three views.
+  for (const [id, mode, style, width, name] of [
+    ['poppy', '2D', 'Screen print', 1.02, 'Poppy'],
+    ['palm', '3D', 'Natural', 0.81, 'Palm'],
+    ['cypress', '2.5D', 'Low poly', 0.24, 'Cypress'],
+  ]) {
+    for (let i = 0; i < 40; i++) {
+      const stembow = Math.round(24 * Math.sin((i * Math.PI) / 20))
+      const title = name + ' · ' + (stembow > 0 ? '+' : '') + stembow + '%'
+      const padding = Math.abs(stembow) / 50
+      const zoom =
+        mode === '2D'
+          ? ((width * 1.38 + padding) * 0.88) / 1.04
+          : mode === '3D'
+            ? Math.max((1.41 * 468) / 648, width * 1.15 + 0.05 + padding) / 1.24
+            : 1.05
+      await plant({
+        id,
+        mode,
+        style,
+        zoom,
+        options: {
+          width,
+          seed: 4281,
+          stembow,
+          ...(id === 'poppy' ? { fullness: 100, girth: 155 } : {}),
+        },
+        labels: [title],
+        active: title,
+      })
+      await capture()
+    }
+  }
+  encode(
+    'stem-bow',
+    [0, 40, 80].flatMap((start) => [
+      '-framerate',
+      '10',
+      '-start_number',
+      String(start),
+      '-i',
+      join(frames, '%d.png'),
+    ]),
+    '[0:v][1:v][2:v]hstack=inputs=3,trim=end_frame=40,scale=810:-2:flags=lanczos,' + palette,
+  )
+  number = 0
+
   for (const gradient of [-100, 0, 100]) {
     const title = 'Leaf gradient ' + (gradient > 0 ? '+' : '') + gradient + '%'
     await plant({

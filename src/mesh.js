@@ -344,7 +344,7 @@ function foliageMesh(p, model, poly, detailed, wire) {
               : new T.Color(p.color)
       clr.offsetHSL(random(-0.019, 0.019), random(-0.067, 0.051), random(-0.021, 0.048))
       leafTint(clr.multiplyScalar(shade), p, rank)
-      const segments =
+      let segments =
         p.style === 'Cubism'
           ? 2
           : plant
@@ -360,6 +360,7 @@ function foliageMesh(p, model, poly, detailed, wire) {
               : poly
                 ? 2
                 : 1
+      if (blade.arcX) segments = Math.max(segments, 8)
       const marking = part === 'leaf' ? variegation(p, rank) : 0
       const fold = plant || detailed
       const len = side.length()
@@ -373,10 +374,12 @@ function foliageMesh(p, model, poly, detailed, wire) {
       const banded = marking > 0 && plant && len >= 0.018
       const across = banded ? 6 : fold ? 2 : 1
       const mid = base.clone().lerp(tip, 0.5)
+      if (blade.arcX) mid.x += blade.arcX
       for (let k = 0; k <= segments; k++) {
         const t = k / segments
         const center = base.clone().lerp(tip, t)
         center.y += bow * 4 * t * (1 - t)
+        if (blade.arcX) center.x += blade.arcX * 4 * t * (1 - t)
         const c = clr.clone().multiplyScalar(0.76 + 0.35 * t)
         const breadth =
           p.style === 'Cubism'

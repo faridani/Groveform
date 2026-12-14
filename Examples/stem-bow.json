@@ -1,0 +1,12 @@
+{
+  "species": "palm",
+  "seed": 4281,
+  "width": 0.81,
+  "stembow": 24,
+  "animation": "wind",
+  "wind": 50,
+  "torsion": 18,
+  "vector": "screen-print",
+  "sprites": "isometric",
+  "target": "both"
+}

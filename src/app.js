@@ -518,6 +518,7 @@ function setup() {
       'twist',
       'spiral',
       'lean',
+      'stembow',
       'lift',
       'taper',
       'balance',

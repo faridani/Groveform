@@ -49,6 +49,7 @@ For a single job with all three dimensions, run `node tools/cli.mjs generate --i
 | `--color`, `--bark` | Leaf and stem colors. Quote six-digit hex values such as `"#528638"`. |
 | `--health` | healthy, semi-healthy or sick. Affects canopy density, leaf color and wilt. |
 | `--maturity`, `--lift`, `--lean` | Growth stage in percent, crown lift from −60 to 60, and lean in degrees. Young models have thinner trunks and fewer branches at the specified height. |
+| `--stembow` | Stem bow from −30 to 30 in whole percentages, default 0. The offset peaks halfway up the main stems and returns to zero at the highest joint. Negative bends toward local −X, positive toward +X. Try the [palm job](Examples/stem-bow.json) or combine `--stembow -18 --lean 12` for a curved trunk with a leaning crown. |
 | `--taper` | Crown taper from −100 to 100. Try `--species maple --taper 80` for a narrower top or `--taper -80` for a narrower lower crown. The default is 0. |
 | `--balance` | Crown balance from −100 to 100 percent. Negative values favor local −X and positive values favor +X. Defaults to 0. Try `--species oak --balance -95 --vector screen-print --sprites isometric` to compare the silhouette across views. |
 | `--spiral` | Growth spiral in whole degrees from −270 to 270, default 0. Positive angles turn from +X toward +Z with increasing height. Try `--species calla --seed 872 --branches 7 --spiral -210`. The spiral shapes the resting plant in every view and can be combined with `--torsion` for wind motion. |

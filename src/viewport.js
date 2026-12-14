@@ -224,7 +224,10 @@ export class Viewport {
     }
     // Coarse blocks can extend past the canopy on both sides in a diagonal view.
     const padding =
-      p.style === 'Voxel' && p.blocksize > 100 ? (3 * (1 - 100 / p.blocksize)) / voxelResolution(p) : 0
+      (p.style === 'Voxel' && p.blocksize > 100
+        ? (3 * (1 - 100 / p.blocksize)) / voxelResolution(p)
+        : 0) +
+      (2 * Math.abs(p.stembow ?? 0)) / 100
     const size =
       Math.max(1.41 * (iso ? 1.04 : 1), (p.width * 1.15 + 0.05 + padding) / aspect) / zoom / heightFactor
     const shiftX = (-pan.x * size) / this.height,

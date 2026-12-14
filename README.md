@@ -72,6 +72,12 @@ Use **Crown balance** to grow a tree beside a wall or shape the edge of a grove.
 
 ![The same seven calla lily stems grown with a −210° spiral, no spiral and a +210° spiral](docs/gallery/calla-spiral.png)
 
+Use **Stem bow** in Structure to curve the middle of a stem while keeping its base and highest joint in place. Negative values bend left in the front view and positive values bend right. A setting of **+20%** moves the midpoint of a 5 m stem 1 m to the right. Try a negative bow with a positive **Lean** to make the trunk turn back toward the light. In grass and agave, the long blades bend from the base.
+
+![Stem bow changing from zero to +24% and −24% on 2D corn poppies, a 3D coconut palm and an isometric Italian cypress](docs/gallery/stem-bow.gif)
+
+The animation varies the slider on the same three plants. Each export keeps the chosen curve as its rest shape. Run `node tools/cli.mjs generate --input Examples/stem-bow.json` for the [coconut palm at +24%](Examples/stem-bow.json) with a wind loop, a screen print and eight isometric views.
+
 Under **Foliage**, increase **Variegation** to add cream leaf margins and pale patches to stylized tree crowns. Try it at 85% on a Calla Lily. Keeping the same seed lets you adjust the intensity without moving the pattern or changing the flowers.
 
 Use **Leaf gradient** to blend a second color into the upper leaves with a positive value or the lower leaves with a negative value. Move the slider away from zero to reveal the color swatch. **Use gold** restores the default tint. A leaf keeps its color when it sways or falls, and blossoms, fruit and bark keep their own colors. The [Silver Birch example](Examples/gradient.json) turns the top of a green summer canopy orange.

@@ -219,11 +219,14 @@ export function illustration(p, rig) {
   // Paint the citrus blossoms above the dense leaves, just below their pollen.
   if (sp.kind === 'lemon' && p.season === 'Spring')
     blades.sort((a, b) => Number(b.part === 'leaf') - Number(a.part === 'leaf'))
-  for (const { base, tip, side, bow, shade, rank, part } of blades) {
+  for (const { base, tip, side, bow, shade, rank, part, arcX = 0 } of blades) {
     if (rims && part !== 'leaf') continue
     if (sp.kind === 'opuntia' || (pads && part === 'leaf')) continue
     const mid = tip.clone().lerp(base, 0.5)
     mid.y += bow
+    // A quadratic control point contributes half its offset at midspan.
+    const pivotX = mid.x + arcX
+    mid.x += arcX * (paper ? 1 : 2)
     const breadth = Math.max(side.length(), 0.006)
     const a = Math.atan2(tip.y - base.y, tip.x - base.x)
     const left = mid.clone(),
@@ -296,7 +299,7 @@ export function illustration(p, rig) {
         foliageColor(c, shade * 0.49, rank),
       )
     }
-    front += layer(rank, q(mid.x), -q(mid.y), shape + edge + vein, base, tip)
+    front += layer(rank, q(pivotX), -q(mid.y), shape + edge + vein, base, tip)
   }
   const hearts = floweringHeart(sp, p)
   for (const ornament of ornaments) {
@@ -387,7 +390,9 @@ export function illustration(p, rig) {
     front += layer(rank, x, y, backPetal + pollen + curl, center)
   }
   const width =
-    Math.max(1050, q(p.width * 1.38)) + q(Math.abs(Math.tan(((p.lean || 0) * Math.PI) / 180)) * 1.8)
+    Math.max(1050, q(p.width * 1.38)) +
+    q(Math.abs(Math.tan(((p.lean || 0) * Math.PI) / 180)) * 1.8) +
+    q((2 * Math.abs(p.stembow ?? 0)) / 100)
   let art = back + twigs + front
   let defs = ''
   if (sewn) {

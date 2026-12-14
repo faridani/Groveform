@@ -37,6 +37,7 @@ try {
       veer: -83,
       windon: true,
       spiral: -131,
+      stembow: -19,
       variegation: 64,
       gradient: -78,
       gradientcolor: '#fa7b35',
@@ -55,6 +56,7 @@ try {
     assert.equal(manifest.parameters.veer, -83)
     assert.equal(manifest.parameters.windOn, true)
     assert.equal(manifest.parameters.spiral, -131)
+    assert.equal(manifest.parameters.stembow, -19)
     assert.equal(manifest.parameters.variegation, 64)
     assert.equal(manifest.parameters.gradient, -78)
     assert.equal(manifest.parameters.gradientcolor, '#fa7b35')

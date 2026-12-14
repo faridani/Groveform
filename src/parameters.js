@@ -94,6 +94,15 @@ export const shapeParameters = {
     'Scale heads and fruit around their attachment points.',
   ],
   lean: [-25, 25, 1, 0, 'Lean', '°', 'Bend the growth axis left or right, keeping the roots fixed.'],
+  stembow: [
+    -30,
+    30,
+    1,
+    0,
+    'Stem bow',
+    '%',
+    'Bend stems left or right halfway up, keeping the base and top joint in place. Measured as a percentage of the stem height.',
+  ],
   droop: [0, 100, 1, 0, 'Droop', '%', 'Bow outer branches and curl leaf tips downward.'],
   variation: [
     0,

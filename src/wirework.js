@@ -136,16 +136,18 @@ export class Wirework {
     this.sweep(buf, waist, radius * 0.83, paint.clone().lerp(brass, 0.42), ring)
   }
 
-  blade(buf, { base, tip, side, bow, rank }, color, marking) {
+  blade(buf, { base, tip, side, bow, rank, arcX = 0 }, color, marking) {
     const width = side.length()
     const radius = Math.min(0.0058, 0.13 * width + 0.00055)
     const wide = width >= 0.033
     const n = wide ? 24 : 12
     const center = base.clone().lerp(tip, 0.5)
+    center.x += arcX
     const anchor = { center, rank, sides: wide ? 6 : 4 }
     const at = (t, offset = 0) => {
       const pos = base.clone().lerp(tip, t).addScaledVector(side, offset)
       pos.y += 4 * t * (1 - t) * bow
+      pos.x += 4 * t * (1 - t) * arcX
       return pos
     }
     const height = (i) => 0.5 - 0.5 * Math.cos((tau * i) / n)
