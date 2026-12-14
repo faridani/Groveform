@@ -54,6 +54,7 @@ import {
   weatherKeys,
   tuning,
   fallParameters,
+  groundParameters,
 } from './parameters.js'
 
 const $ = (id) => document.getElementById(id)
@@ -309,6 +310,7 @@ function syncPhysics() {
   pressed($('physicsWind'), p.windOn)
   $('windState').textContent = p.windOn ? 'On' : 'Off'
   $('litter').checked = p.litter
+  $('groundFields').hidden = !p.litter
   for (const button of all('[data-weather]')) {
     const values = winds[button.dataset.weather]
     pressed(button, p.windOn && Object.keys(values).every((k) => p[k] === values[k]))
@@ -459,6 +461,7 @@ function setup() {
   writeFields(['direction'], 'heading')
   writeFields(['wind', 'speed', 'gusts', 'shear', 'flexibility', 'flutter'], 'windFields')
   writeFields(['shed', ...Object.keys(fallParameters)], 'fallFields')
+  writeFields(Object.keys(groundParameters), 'groundFields')
   setupProperties()
   listenFields()
   refreshIcons()

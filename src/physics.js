@@ -7,6 +7,8 @@ export const clamp = (x) => Math.min(1, Math.max(0, x))
 export const smooth = (x) => clamp(x) ** 2 * (3 - 2 * clamp(x))
 // Keep loop boundaries on 30 fps frames for FBX resampling.
 export const secondsPerLoop = (p) => Math.round(120 / p.speed) / 30
+const retainedSpeed = (p) => (p.litter ? (p.slide ?? 0) / 100 : 0)
+
 export function motionSettings(p, meters = p.height) {
   const theta = (p.direction * Math.PI) / 180
   // Stiffer, thicker stems deflect less. Height is normalized so the same
@@ -30,6 +32,7 @@ export function motionSettings(p, meters = p.height) {
     drag: p.drag / 100,
     drift: p.windOn ? p.wind / 100 : 0,
     litter: p.litter,
+    slide: retainedSpeed(p),
   }
 }
 // Wind speed follows a power profile relative to the measured canopy top.
@@ -66,8 +69,20 @@ export function clipDuration(p, clip) {
   if (clip === 'wind') return secondsPerLoop(p)
   if (!['shake', 'die'].includes(clip)) return 0
   const fall = dropTime(p.height, 9.81 * p.gravity, p.drag / 100)
-  // Include the last release and a short hold after ground contact.
-  return Math.max(3.4, Math.ceil((fall + 0.97) * 30) / 30)
+  // Allow the last release, the longest possible skid and a short hold.
+  return Math.max(3.4, Math.ceil((fall + 0.97 + retainedSpeed(p)) * 30) / 30)
+}
+
+// Estimate lateral speed from net air travel, ignoring the last flutter.
+// Braking under kinetic friction gives x = v*t - a*t²/2. Cap the stopping
+// time at one second and the distance at half the original displacement.
+function groundTravel(s, elapsed, height, drag, offsetX, offsetZ) {
+  const contact = dropTime(height, s.gravity, drag)
+  const speed = (s.slide * Math.hypot(offsetX, offsetZ) * s.meters) / contact
+  const stop = Math.min(s.slide, contact, speed / (0.08 * s.gravity))
+  if (!stop) return 1
+  const time = Math.min(stop, Math.max(0, elapsed - contact))
+  return 1 + (s.slide * time * (1 - (0.5 * time) / stop)) / contact
 }
 export function flight(s, rank, cy, t) {
   const elapsed = Math.max(0, t - 0.66 * rank)
@@ -82,7 +97,8 @@ export function flight(s, rank, cy, t) {
   const offsetZ = f * 0.12 * Math.cos(88 * rank) * air + gust * s.dz - swirl * 0.72
   const spin = f * (4 + 9 * s.drag + rank * 11)
   const settle = smooth((f - 0.83) / 0.17)
-  return { fraction, offsetX, offsetZ, spin, settle }
+  const travel = s.slide && f === 1 ? groundTravel(s, elapsed, distance, k, offsetX, offsetZ) : 1
+  return { fraction, offsetX: offsetX * travel, offsetZ: offsetZ * travel, spin, settle }
 }
 
 // Write either a position or a morph offset. All vertices of a single leaf

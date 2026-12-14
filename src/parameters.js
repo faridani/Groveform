@@ -128,7 +128,18 @@ export const fallParameters = {
     'Slow the descent, increase drift and let leaves tumble.',
   ],
 }
-export const dynamics = { ...windParameters, ...fallParameters }
+export const groundParameters = {
+  slide: [
+    0,
+    100,
+    1,
+    0,
+    'Ground slide',
+    '%',
+    'Keep a share of sideways speed on landing. Friction slows fallen leaves to a stop.',
+  ],
+}
+export const dynamics = { ...windParameters, ...fallParameters, ...groundParameters }
 export const tuning = { ...shapeParameters, ...dynamics }
 export const extraDefaults = Object.fromEntries(Object.entries(tuning).map(([k, s]) => [k, s[3]]))
 export const extraLimits = Object.fromEntries(Object.entries(tuning).map(([k, s]) => [k, s.slice(0, 3)]))

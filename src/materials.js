@@ -211,6 +211,7 @@ export function motionUniforms() {
     windProfile: { value: new T.Vector2(0, 1) },
     flightParams: { value: new T.Vector4(9.81, 0.5, 5, 1) },
     keepLitter: { value: 0 },
+    groundSlide: { value: 0 },
     lifetime: { value: 9 },
     previousLoss: { value: 0 },
     loss: { value: 0 },
@@ -259,6 +260,17 @@ export function addMotion(mesh, uniforms, leaf, style) {
           float swirl=.028*air*sin(15.*f)*sin(3.14159265*f);
           vec2 shift=f*air*vec2(.13*sin(29.*fall.w),.12*cos(88.*fall.w))
             +drift*windAxis.xy+vec2(swirl,-.72*swirl);
+          if(f>=1.&&groundSlide>0.){
+            float height=max(.0001,fall.y*flightParams.z);
+            float contact=k*height<.0001?sqrt(2.*height/flightParams.x):
+              acosh(exp(k*height))/sqrt(flightParams.x*k);
+            float speed=groundSlide*length(shift)*flightParams.z/contact;
+            float stopTime=min(groundSlide,min(contact,speed/(.08*flightParams.x)));
+            if(stopTime>0.){
+              float slideTime=fall.w<previousLoss?stopTime:clamp(elapsed-contact,0.,stopTime);
+              shift*=1.+groundSlide*slideTime*(1.-.5*slideTime/stopTime)/contact;
+            }
+          }
           float spin=f*(4.+9.*flightParams.y+fall.w*11.);
           float a=cos(spin), b=sin(spin);
           rel.xy=mat2(a,b,-b,a)*rel.xy;
@@ -278,7 +290,7 @@ export function addMotion(mesh, uniforms, leaf, style) {
   function hook(shader, depth = false) {
     Object.assign(shader.uniforms, uniforms)
     shader.vertexShader =
-      'uniform float clock,breeze,lifetime,previousLoss,loss,impact,keepLitter; uniform vec2 windProfile; uniform vec4 windAxis,flightParams;\n' +
+      'uniform float clock,breeze,lifetime,previousLoss,loss,impact,keepLitter,groundSlide; uniform vec2 windProfile; uniform vec4 windAxis,flightParams;\n' +
       (leaf ? 'attribute vec4 fall;\n' : '') +
       shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + displacement)
     if (!depth) {

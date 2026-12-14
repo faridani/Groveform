@@ -62,6 +62,7 @@ For a single job with all three dimensions, run `node tools/cli.mjs generate --i
 | `--flexibility`, `--flutter` | Stem flexibility and leaf tip motion from 0 to 200 percent. |
 | `--force`, `--damping` | Shake impulse and how quickly the oscillations settle. |
 | `--gravity`, `--drag`, `--litter` | Downward acceleration from 0.4 to 2 g, drag from 0 to 100 percent and a boolean to keep fallen foliage. Shake and death clips last at least 3.4 s and extend for slower falls. |
+| `--slide` | Sideways speed retained after landing, from 0 to 100 percent. Defaults to 0. Use `--animation shake --litter true --slide 80` for a short glide before the leaves stop. Ignored when litter is off. |
 | `--dead`, `--loss` | Initial state, a boolean and the fraction of canopy already removed from 0 to 1. |
 | `--target`, `--out` | unity, unreal or both (default). Output root defaults to `generated`. Each folder is named `<species>-<seed>`. |
 
