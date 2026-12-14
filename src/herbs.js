@@ -7,10 +7,119 @@ export function growHerb(ctx) {
     rosette: succulent,
     flowers: blooms,
     meadow: grass,
+    calla: callaLilies,
   }
   const fn = generators[ctx.sp.kind]
   if (!fn) throw new Error('Unknown plant architecture ' + ctx.sp.kind)
   fn(ctx)
+}
+
+// The spathe and pollen share a rank. A ring of control points keeps the
+// rim continuous after wilting, scaling or thinning the flower heads.
+export function spatheRims(blades) {
+  const rims = new Map()
+  for (const blade of blades) {
+    if (blade.part === 'leaf') continue
+    if (!rims.has(blade.rank)) rims.set(blade.rank, [])
+    rims.get(blade.rank).push(blade)
+  }
+  return rims
+}
+
+function callaLilies({
+  p,
+  form,
+  w,
+  kink,
+  limb,
+  trunk,
+  rand,
+  offset,
+  phi,
+  tau,
+  radial,
+  mix,
+  leaf,
+  leafSize,
+  cluster,
+  bud,
+  decoration: d,
+}) {
+  const leaves = Math.min(26, 4 + 2 * p.branches)
+  for (let i = 0; i < leaves; i++) {
+    const a = offset + i * phi
+    const t = (i + 0.5) / leaves
+    const root = radial(a, rand(0.016, 0.058))
+    const joint = radial(a, w * (0.182 - 0.103 * t), 0.18 + 0.21 * t + rand(-0.046, 0.047))
+    const mid = mix(root, joint, 0.58).add(radial(a, -0.04 * kink, 0.019))
+    limb([root, mid, joint], trunk * 0.86, trunk * 0.41, 'branch', 9)
+    const span = leafSize * rand(0.79, 1.13)
+    const group = cluster()
+    const shade = d(0.78, 1.26)
+    const angle = t * 1.29 - 0.47
+    leaf(
+      joint,
+      a,
+      w * span * Math.cos(angle),
+      span * Math.sin(angle),
+      span * 0.32,
+      span * 0.24,
+      shade,
+      'leaf',
+      group,
+    )
+    // Paired basal lobes give the leaf its arrow shape.
+    for (const side of [-1, 1])
+      leaf(
+        joint,
+        a + side * 1.49,
+        span * 0.29,
+        -span * 0.23,
+        span * 0.135,
+        span * 0.077,
+        shade * 0.9,
+        'leaf',
+        group,
+      )
+  }
+  for (let i = 0; i < p.branches; i++) {
+    const a = offset + (i + 0.5) * phi
+    const root = radial(a, 0.034)
+    const head = radial(a, w * (i ? rand(0.16, 0.27) : 0.035), i ? rand(0.545, 0.748) : 0.794)
+    const mid = mix(root, head, 0.48).add(radial(a, -0.046 * kink, 0.012))
+    limb([root, mid, head], trunk * 1.26, trunk * 0.83, 'branch', 15)
+    if (p.season === 'Winter') continue
+    const group = cluster()
+    group.density *= i ? 0.79 : 0.32
+    const size = (i ? d(0.83, 1.04) : 1) * (p.season === 'Autumn' ? 0.72 : 1)
+    const face = i ? a + d(-0.42, 0.42) : 1.15
+    const edges = 24
+    for (let j = 0; j < edges; j++) {
+      const angle = tau * (j / edges - 0.5)
+      const back = (1 - Math.cos(angle)) * 0.5
+      const rise = 0.064 + 0.071 * back + 0.073 * back ** 5 + 0.018 * Math.sin(angle)
+      const width = 0.053 + 0.022 * Math.sin(angle) ** 2
+      leaf(
+        head,
+        face + angle,
+        width * size,
+        rise * size,
+        0.025 * size,
+        size * (0.022 - 0.033 * back),
+        0.84 + 0.23 * back,
+        form.petal,
+        group,
+      )
+    }
+    bud(
+      head.clone().add(radial(face, 0.006 * size, 0.089 * size)),
+      0.012 * size,
+      0.069 * size,
+      '#ffb21c',
+      group,
+      1.12,
+    )
+  }
 }
 
 function tropics({

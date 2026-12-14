@@ -5,6 +5,7 @@ import { plantMaterial, addMotion } from './materials.js'
 import { leafTint } from './condition.js'
 import { isSolid } from './parameters.js'
 import { finishSurface } from './styling.js'
+import { spatheRims } from './herbs.js'
 
 class Buffer {
   pos = []
@@ -130,6 +131,43 @@ const ico = new T.IcosahedronGeometry(1, 1).attributes.position
 const bud = new T.IcosahedronGeometry(1, 0).attributes.position
 const block = new T.BoxGeometry(1.59, 1.51, 1.45).toNonIndexed().attributes.position
 const round = new T.IcosahedronGeometry(1, 2).attributes.position
+// Use a single curved surface for the spathe. Its lower tube twists into
+// a flared lip, with the high point of the rim behind the spadix.
+function spatheMesh(buf, p, rim, center, rings) {
+  const { base, part, rank } = rim[0]
+  const color = leafTint(new T.Color(part), p, rank)
+  const axis = v(0, 1, 0)
+  const start = buf.n
+  for (let k = 0; k <= rings; k++) {
+    const t = k / rings
+    const curve = 0.12 + 0.88 * (t + 0.079 * Math.sin(2 * Math.PI * t))
+    for (let j = 0; j < rim.length; j++) {
+      const { tip, shade } = rim[j]
+      const radial = tip.clone().sub(base)
+      radial.x *= curve
+      radial.z *= curve
+      radial.y *= t
+      radial.applyAxisAngle(axis, 0.82 * (1 - t))
+      const point = base.clone().add(radial)
+      const tint = color.clone().multiplyScalar((0.64 + 0.63 * t) * shade)
+      // Stay inside the opaque portion of the shared leaf texture.
+      buf.point(
+        point,
+        0.65 + 0.08 * Math.sin((2 * Math.PI * j) / rim.length),
+        0.31 + 0.38 * t,
+        tint,
+        center,
+        rank,
+      )
+      if (!k) continue
+      const a = start + (k - 1) * rim.length + j
+      const b = start + (k - 1) * rim.length + ((j + 1) % rim.length)
+      buf.face(a, a + rim.length, b)
+      buf.face(b, a + rim.length, b + rim.length)
+    }
+  }
+}
+
 function foliageMesh(p, model, poly, detailed) {
   const buf = new Buffer(),
     color = new T.Color(p.color)
@@ -178,7 +216,9 @@ function foliageMesh(p, model, poly, detailed) {
     (sp.group === 'Plants' && sp.kind !== 'crown') ||
     p.id === 'palm' ||
     ['palmFan', 'branchFan'].includes(sp.kind)
+  const rims = sp.form?.spathe ? spatheRims(model.blades) : null
   for (const { center, radii, tint, rank, shade } of model.ornaments || []) {
+    if (rims) spatheMesh(buf, p, rims.get(rank), center, detailed ? 13 : poly ? 4 : 8)
     const shape =
       p.style === 'Cubism' ? block : rounded ? ico : poly || (!detailed && radii.x < 0.025) ? bud : ico
     const clr = leafTint(new T.Color(tint).multiplyScalar(shade), p, rank)
@@ -202,6 +242,7 @@ function foliageMesh(p, model, poly, detailed) {
   if (!poly || !model.sprays.length || shrub || sp.botanical)
     for (const { base, tip, side, bow, shade, part, rank } of model.blades) {
       if (poly && shrub && part === 'leaf') continue
+      if (rims && part !== 'leaf') continue
       let clr = part.startsWith('#')
         ? new T.Color(part)
         : part === 'pollen'

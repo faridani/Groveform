@@ -8,12 +8,13 @@ import { exportScene } from '../src/export.js'
 import { disposePlant } from '../src/mesh.js'
 
 const parse = (...args) => plan({}, parseFlags(args))
-test('library, CLI, artwork and parameter defaults agree on 50 cards', () => {
+test('library, CLI, artwork and parameter defaults agree on all cards', () => {
   const ids = catalog().map((s) => s.species)
-  assert.equal(ids.length, 50)
-  assert.equal(new Set(ids).size, 50)
+  assert.ok(ids.length >= 51)
+  assert.equal(ids.length, library.length)
+  assert.equal(new Set(ids).size, library.length)
   assert.deepEqual(ids, schema.properties.species.enum)
-  assert.equal(new Set(library.map((s) => s.latin)).size, 50)
+  assert.equal(new Set(library.map((s) => s.latin)).size, library.length)
   for (const id of ids) {
     assert.deepEqual(defaults(id), clean(defaults(id)), id)
     const file = 'assets/presets/' + id + '.png'

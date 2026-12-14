@@ -63,6 +63,32 @@ test('health changes leaf density while preserving perennial branches and roots'
   }
 })
 
+test('calla spathes, spadices and leaf lobes keep their attachments', () => {
+  const p = { ...defaults('calla'), fullness: 100 }
+  const summer = grow(p)
+  assert.equal(summer.ornaments.length, p.branches)
+  const flowers = summer.blades.filter((b) => b.part !== 'leaf')
+  for (const bud of summer.ornaments) {
+    const panels = flowers.filter((b) => b.rank === bud.rank)
+    assert.equal(panels.length, 24)
+    assert(panels.every((b) => b.base.equals(panels[0].base)))
+    assert(bud.center.y > panels[0].base.y)
+    assert(panels.some((b) => b.tip.y > bud.center.y + bud.radii.y))
+    assert(panels.some((b) => b.tip.y < bud.center.y))
+  }
+  const bare = grow({ ...p, bloom: 0 })
+  assert.equal(bare.ornaments.length, 0)
+  assert.deepEqual(
+    bare.blades,
+    summer.blades.filter((b) => b.part === 'leaf'),
+  )
+  for (const blade of bare.blades)
+    assert.equal(bare.blades.filter((b) => b.rank === blade.rank).length, 3)
+  const winter = grow({ ...p, season: 'Winter' })
+  assert.equal(winter.blades.length + winter.ornaments.length, 0)
+  assert.deepEqual(winter.limbs, summer.limbs)
+})
+
 test('wind reverses in the horizontal plane and loops at fractional speed, roots stay pinned', () => {
   const base = { ...defaults('maple'), wind: 100, speed: 1.15 }
   const s = motionSettings(base)
@@ -103,7 +129,7 @@ test('free fall, drag, gravity, height and ground contact agree for every slider
 })
 
 test('growth and flower settings work independently of leaf color, in 2D and in 3D', () => {
-  for (const id of ['poppy', 'apple', 'cattail', 'shrub']) {
+  for (const id of ['poppy', 'apple', 'cattail', 'shrub', 'calla']) {
     const p = defaults(id)
     const normal = grow(p)
     const tuned = grow({ ...p, bloom: 0 })
@@ -127,7 +153,7 @@ test('growth and flower settings work independently of leaf color, in 2D and in 
   }
 })
 
-test('every stylized model builds finite geometry for all 50 species', () => {
+test('every stylized model builds finite geometry for all species', () => {
   for (const style of modelStyles.filter((s) => s !== 'Natural')) {
     for (const [i, sp] of library.entries()) {
       const p = {

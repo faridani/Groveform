@@ -1,5 +1,6 @@
 import { Color } from 'three'
 import { grow } from './grow.js'
+import { spatheRims } from './herbs.js'
 import { leafTint, showBloom, growthStage } from './condition.js'
 import { flight } from './physics.js'
 import { rng, leafAmount, byID } from './catalog.js'
@@ -108,7 +109,9 @@ export function illustration(p) {
       if (c.z < -0.08) back += layer(rank, x, y, mark)
       else front += layer(rank, x, y, mark)
     }
+  const rims = sp.form?.spathe ? spatheRims(blades) : null
   for (const { base, tip, side, bow, shade, rank, part } of blades) {
+    if (rims && part !== 'leaf') continue
     const mid = tip.clone().lerp(base, 0.5)
     mid.y += bow
     const breadth = Math.max(side.length(), 0.006)
@@ -143,12 +146,61 @@ export function illustration(p) {
   for (const { center, radii, tint: hex, rank, shade } of ornaments) {
     const x = q(center.x),
       y = -q(center.y)
-    front += layer(
-      rank,
-      x,
-      y,
-      `<ellipse cx="${x}" cy="${y}" rx="${q(radii.x)}" ry="${q(radii.y)}" fill="${foliageColor(hex, shade, rank)}"/>`,
+    const pollen = `<ellipse cx="${x}" cy="${y}" rx="${q(radii.x)}" ry="${q(radii.y)}" fill="${foliageColor(hex, shade, rank)}"/>`
+    if (!rims) {
+      front += layer(rank, x, y, pollen)
+      continue
+    }
+    const rim = rims.get(rank)
+    const { base, part } = rim[0]
+    const tip = rim.reduce((highest, edge) => (edge.tip.y > highest.y ? edge.tip : highest), base)
+    const w = q(radii.x * 5.7)
+    const left = x - w,
+      right = x + w
+    const foot = pair(base)
+    const lip = y + 0.43 * w
+    const fold = 'M' + foot + ' Q' + (x - 0.32 * w) + ',' + lip + ' ' + left + ',' + y
+    const backPetal = path(
+      fold +
+        ' Q' +
+        (x - 0.43 * w) +
+        ',' +
+        (y - w) +
+        ' ' +
+        pair(tip) +
+        ' Q' +
+        (x + 0.51 * w) +
+        ',' +
+        (y - w) +
+        ' ' +
+        right +
+        ',' +
+        (y - 0.26 * w) +
+        ' L' +
+        foot +
+        'Z',
+      foliageColor(part, 0.75, rank),
     )
+    const curl = path(
+      fold +
+        ' Q' +
+        x +
+        ',' +
+        (lip + 0.39 * w) +
+        ' ' +
+        right +
+        ',' +
+        (y - 0.26 * w) +
+        ' Q' +
+        (x + 0.48 * w) +
+        ',' +
+        lip +
+        ' ' +
+        foot +
+        'Z',
+      foliageColor(part, 1.14, rank),
+    )
+    front += layer(rank, x, y, backPetal + pollen + curl)
   }
   const width =
     Math.max(1050, q(p.width * 1.38)) + q(Math.abs(Math.tan(((p.lean || 0) * Math.PI) / 180)) * 1.8)

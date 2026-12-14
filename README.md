@@ -1,6 +1,6 @@
 # Groveform
 
-Groveform is a procedural plant editor with [50 tree and plant presets](Examples/Plant%20library.png). Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [51 tree and plant presets](Examples/Plant%20library.png). Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -26,7 +26,7 @@ Open the [4.8 m Japanese maple study](Examples/Japanese%20Maple.grove.json) from
 
 ## Generate models from a script or an AI agent
 
-Run `node tools/cli.mjs list` for the 50 species IDs and `node tools/cli.mjs schema` for the machine-readable generation options. The CLI uses a private headless browser and works with the editor closed. The [CLI guide](CLI.md) covers JSON input, variations, outputs, errors and engine import settings.
+Run `node tools/cli.mjs list` for all species IDs and `node tools/cli.mjs schema` for the machine-readable generation options. The CLI uses a private headless browser and works with the editor closed. The [CLI guide](CLI.md) covers JSON input, variations, outputs, errors and engine import settings.
 
 ```powershell
 .\groveform.cmd generate --species cherry --season spring --height 5.5 --seed 42 --target both
@@ -42,7 +42,7 @@ node tools/cli.mjs generate --input Examples/orchard.json
 
 ## Make a plant
 
-1. Pick from [50 presets](Examples/Plant%20library.png) including 27 trees and 23 other plants. Search by common or botanical name. Hover a thumbnail and use its heart to keep it in Favorites.
+1. Pick from [the visual catalog](Examples/Plant%20library.png) of trees and plants. Try the Calla Lily (`calla`) for its curled ivory flowers, yellow centers and arrow-shaped leaves. Search by common or botanical name. Hover a thumbnail and use its heart to keep it in Favorites.
 2. Use **Structure** and **Foliage** to edit the plant. Type in the number boxes for exact values. Height sets the nominal height in metres. Crown width or spread controls the crown envelope as a percentage of height. The specific seed, branch reach and leaf size affect the final silhouette. Thickness and leaf size are relative to that species' default.
 3. Click the shuffle icon beside **Seed** for a variation. Reusing a seed with identical parameters reproduces the same growth. The season sets the foliage palette and density. Deciduous trees lose their foliage in winter. Use the color swatches to override the defaults.
 4. Drag to orbit in 3D. Right-drag or Shift-drag to pan. In 2.5D the camera stays at a 30-degree elevation. In 2D dragging pans the illustration. Scroll to zoom. Double-click the viewport or press Home to reset it.
@@ -116,7 +116,7 @@ Use Node 22 or newer. After cloning, run `npm ci`, then `npm run dev`. This buil
 - `npm test` checks growth, deterministic seeds, seasons, input limits, physical scale and motion data.
 - `npm run test:browser` exercises the interface and validates a wind GLB with the Khronos validator. Run it with the local server running on port 4692 and Chrome installed.
 - `node tests/browser.mjs exports` checks both shedding clips, the Cycles output and low-poly packages. `node tests/browser.mjs studio high` produces and checks the detailed studio ZIP.
-- `npm run test:library` selects all 50 cards in the editor, checks filters, search and favorites, and saves the spring cherry.
+- `npm run test:library` selects every card in the editor, checks filters, search and favorites, and saves the spring cherry.
 - `npm run test:controls` exercises the style selector, growth controls, wind and fall settings, health, undo, save, reopening and mobile layout.
 - `npm run test:cli` generates engine files, checks collision handling and reimports three animated FBX variants to sample their actual motion in Blender. Requires Chrome and Blender.
 - `npm run cards` renders the library sequentially. Each card passes an illustration, isometric, pixel-art, natural preview and GLB check before writing the thumbnail. Use `npm run cards -- cherry` to regenerate a single card. Follow with `node tools/contact-sheet.mjs` and `npm run build`.

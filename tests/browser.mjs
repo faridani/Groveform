@@ -48,7 +48,7 @@ try {
   console.log('Editor loaded')
   if (process.argv.includes('library')) {
     const count = async () => Number(await page.locator('#plantCount').innerText())
-    assert.equal(await count(), 50)
+    assert.equal(await count(), library.length)
     await page
       .locator('.plant img')
       .evaluateAll((images) => Promise.all(images.map((img) => img.decode())))
@@ -67,7 +67,7 @@ try {
       assert.equal(Number(await page.locator('#n-height').inputValue()), sp.height)
       if ((i + 1) % 10 === 0) console.log(i + 1, sp.name)
     }
-    await snap('azalea')
+    await snap(library.at(-1).id)
     await page.locator('[data-id="azalea"]').hover()
     await click('[data-fav="azalea"]')
     await click('[data-group="Favorites"]')

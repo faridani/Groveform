@@ -14,8 +14,8 @@ const folder = join(root, 'assets/presets')
 const work = join(root, '.checks', 'library')
 await mkdir(work, { recursive: true })
 await mkdir(folder, { recursive: true })
-assert.equal(library.length, 50)
-assert.equal(new Set(library.map((s) => s.id)).size, 50)
+assert.ok(library.length > 0)
+assert.equal(new Set(library.map((s) => s.id)).size, library.length)
 const renderer = await openRenderer()
 try {
   for (const [index, sp] of library.entries()) {
@@ -31,7 +31,7 @@ try {
     await writeFile(join(work, sp.id + '.json'), JSON.stringify({ id: sp.id, ...report }))
     await rm(path)
     console.log(
-      String(index + 1).padStart(2, '0') + '/50',
+      String(index + 1).padStart(2, '0') + '/' + library.length,
       sp.id,
       report.triangles,
       report.warnings + ' warnings',
