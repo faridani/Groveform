@@ -60,6 +60,8 @@ node tools/cli.mjs generate --input Examples/orchard.json
 
 Select **Plant** in Properties. **Maturity** controls branching, girth and spread while preserving the target model height. Use **Crown lift** to raise or lower the branches, **Lean** to bend the growth axis and **Droop** to curl blades and lower the outer canopy. Change **Color variation** to add differences between leaves.
 
+Under **Foliage**, increase **Variegation** to add cream leaf margins and pale patches to stylized tree crowns. Try it at 85% on a Calla Lily. Keeping the same seed lets you adjust the intensity without moving the pattern or changing the flowers.
+
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 
 | Style | Appearance and output |

@@ -2,7 +2,7 @@ import * as T from 'three'
 import { grow, v } from './grow.js'
 import { byID, rng, leafAmount } from './catalog.js'
 import { plantMaterial, addMotion } from './materials.js'
-import { leafTint } from './condition.js'
+import { leafTint, variegation, creamTint } from './condition.js'
 import { isSolid } from './parameters.js'
 import { finishSurface } from './styling.js'
 import { spatheRims } from './herbs.js'
@@ -185,6 +185,7 @@ function foliageMesh(p, model, poly, detailed) {
       const rad = v(rx, ry, rz).multiplyScalar(vol)
       const clr = leafTint(color.clone().multiplyScalar(shade * random(0.68, 1.22)), p, rank)
       const swirl = random(0, 6.28)
+      const marking = variegation(p, rank)
       for (let j = 0; j < crown.count; j += 3) {
         const base = buf.n
         for (let k = 0; k < 3; k++) {
@@ -192,6 +193,8 @@ function foliageMesh(p, model, poly, detailed) {
             .fromBufferAttribute(crown, j + k)
             .applyAxisAngle(v(0, 1, 0), swirl)
           const light = 0.84 + 0.23 * pt.y
+          // Project irregular patches onto each stylized crown in local space.
+          const patch = marking ? Math.max(0, Math.sin(3 * pt.x + 4 * pt.y - 2 * pt.z + rank * 71)) : 0
           if (p.style === 'Cubism') {
             pt.x += pt.y * 0.22
             pt.y += pt.z * 0.17
@@ -202,7 +205,7 @@ function foliageMesh(p, model, poly, detailed) {
             pt.multiplyScalar(wobble).multiply(rad).add(c),
             0,
             0.5,
-            clr.clone().multiplyScalar(light),
+            creamTint(clr.clone(), marking * patch).multiplyScalar(light),
             c,
             rank,
           )
@@ -268,9 +271,13 @@ function foliageMesh(p, model, poly, detailed) {
               : poly
                 ? 2
                 : 1
+      const marking = part === 'leaf' ? variegation(p, rank) : 0
       const fold = plant || detailed
-      const across = fold ? 2 : 1
       const len = side.length()
+      // Separate the cream margin from the green interior on wide blades.
+      // Tiny foliage cards can use the existing corners for a soft gradient.
+      const banded = marking > 0 && plant && len >= 0.018
+      const across = banded ? 6 : fold ? 2 : 1
       const mid = base.clone().lerp(tip, 0.5)
       for (let k = 0; k <= segments; k++) {
         const t = k / segments
@@ -283,12 +290,33 @@ function foliageMesh(p, model, poly, detailed) {
             : poly
               ? 0.06 + Math.sin(t * Math.PI) ** 0.61
               : 1
+        let strip
+        if (banded) {
+          // Follow the curved edge of the alpha mask on textured leaves.
+          const edge = poly ? 0 : 0.38 * (1 - Math.sin(t * Math.PI) ** 0.68)
+          const width = 0.055 + 0.18 * marking
+          const left = Math.min(0.42, edge + width * (0.78 + 0.22 * Math.sin(rank * 90 + 13 * t)))
+          const right = Math.min(0.42, edge + width * (0.7 + 0.3 * Math.cos(rank * 72 - 9 * t)))
+          strip = [0, left, left + 0.032, 0.5, 0.968 - right, 1 - right, 1]
+        }
         for (let j = 0; j <= across; j++) {
-          const u = j / across,
+          const u = banded ? strip[j] : j / across,
             point = center.clone().addScaledVector(side, (2 * u - 1) * breadth)
-          if (fold && j === 1) point.y -= len * 0.16 * breadth
+          if (fold) point.y -= len * 0.16 * breadth * (1 - Math.abs(2 * u - 1))
           const n = buf.n
-          buf.point(point, u, t, c, mid, rank)
+          let pigment = c
+          if (banded && (j <= 1 || j >= across - 1)) {
+            const strongSide = u < 0.5 === rank < 0.5
+            pigment = creamTint(c.clone(), Math.sqrt(marking) * (strongSide ? 1 : 0.73))
+          } else if (marking && (j === 0 || j === across)) {
+            // Broad leaves have a center vertex for the midrib. On simple
+            // two-corner leaf cards, keep one side green for contrast.
+            const primary = rank < 0.5 ? j === 0 : j === across
+            const strength = primary ? 1 : fold ? 0.54 : 0
+            const ripple = 0.77 + 0.23 * Math.sin(rank * 127 + t * 11 + u * 7)
+            pigment = creamTint(c.clone(), marking * strength * ripple)
+          }
+          buf.point(point, u, t, pigment, mid, rank)
           if (j && k) {
             buf.face(n - across - 2, n - 1, n - across - 1)
             buf.face(n - across - 1, n - 1, n)

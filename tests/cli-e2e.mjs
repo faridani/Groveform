@@ -33,6 +33,7 @@ try {
       health: 'semi-healthy',
       direction: 125,
       shear: 71,
+      variegation: 64,
       drag: 80,
     }
     const {
@@ -41,6 +42,7 @@ try {
     const manifest = JSON.parse(await readFile(model.manifest, 'utf8'))
     assert.equal(manifest.animation, animation)
     assert.equal(manifest.parameters.shear, 71)
+    assert.equal(manifest.parameters.variegation, 64)
     assert.equal(manifest.mesh.animationCount, 1)
     assert.equal(manifest.mesh.warnings, 0)
     assert.deepEqual(manifest.files, model.files)

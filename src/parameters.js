@@ -64,6 +64,15 @@ export const shapeParameters = {
     '%',
     'Vary color across individual leaves and flower heads.',
   ],
+  variegation: [
+    0,
+    100,
+    1,
+    0,
+    'Variegation',
+    '%',
+    'Add cream margins to leaves and pale patches to crowns. The seed sets the pattern.',
+  ],
 }
 export const windParameters = {
   direction: [

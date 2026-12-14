@@ -455,7 +455,7 @@ function setup() {
   setLibrary()
   writeFields(['height', 'width', 'girth', 'branches', 'maturity', 'twist', 'lean', 'lift'], 'structure')
   writeFields(['bloom', 'bloomsize'], 'blooms')
-  writeFields(['fullness', 'size', 'droop', 'variation'], 'foliage')
+  writeFields(['fullness', 'size', 'droop', 'variation', 'variegation'], 'foliage')
   writeFields(['direction'], 'heading')
   writeFields(['wind', 'speed', 'gusts', 'shear', 'flexibility', 'flutter'], 'windFields')
   writeFields(['shed', ...Object.keys(fallParameters)], 'fallFields')

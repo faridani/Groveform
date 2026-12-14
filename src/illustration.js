@@ -1,7 +1,7 @@
 import { Color } from 'three'
 import { grow } from './grow.js'
 import { spatheRims } from './herbs.js'
-import { leafTint, showBloom, growthStage } from './condition.js'
+import { leafTint, showBloom, growthStage, variegation, creamTint } from './condition.js'
 import { flight, windExposure } from './physics.js'
 import { rng, leafAmount, byID } from './catalog.js'
 
@@ -59,7 +59,9 @@ export function illustration(p) {
       const w = q(rx * s),
         h = q(ry * s),
         lit = shade * (0.82 + c.z * 0.68 + r(-0.18, 0.22))
-      const light = foliageColor(p.color, lit * 1.32, rank),
+      const marking = variegation(p, rank)
+      const topColor = foliageColor(p.color, lit * 1.32, rank)
+      const light = marking ? '#' + creamTint(new Color(topColor), marking).getHexString() : topColor,
         dark = foliageColor(p.color, lit * 0.73, rank)
       let mark = ''
       if (paper) {
@@ -141,7 +143,28 @@ export function illustration(p) {
           foliageColor(c, shade * 1.36, rank),
         )
       : path(d, foliageColor(c, shade, rank))
-    front += layer(rank, q(mid.x), -q(mid.y), shape)
+    const marking = part === 'leaf' ? variegation(p, rank) : 0
+    let edge = ''
+    if (marking) {
+      const outer = rank < 0.5 ? left : right
+      const inner = outer.clone().lerp(mid, 0.14 + 0.62 * marking)
+      const join = paper ? 'L' : 'Q'
+      const rim =
+        'M' +
+        pair(base) +
+        join +
+        pair(outer) +
+        ' ' +
+        pair(tip) +
+        join +
+        pair(inner) +
+        ' ' +
+        pair(base) +
+        'Z'
+      const pigment = creamTint(new Color(foliageColor(c, shade, rank)), Math.sqrt(marking))
+      edge = path(rim, '#' + pigment.getHexString())
+    }
+    front += layer(rank, q(mid.x), -q(mid.y), shape + edge)
   }
   for (const { center, radii, tint: hex, rank, shade } of ornaments) {
     const x = q(center.x),

@@ -50,6 +50,7 @@ For a single job with all three dimensions, run `node tools/cli.mjs generate --i
 | `--health` | healthy, semi-healthy or sick. Affects canopy density, leaf color and wilt. |
 | `--maturity`, `--lift`, `--lean` | Growth stage in percent, crown lift from −60 to 60, and lean in degrees. Young models have thinner trunks and fewer branches at the specified height. |
 | `--droop`, `--variation` | Outer branch sag and per-leaf color variation in percent. |
+| `--variegation` | Cream leaf markings from 0 to 100 percent. Defaults to 0. For broad leaves try `--species calla --variegation 85`. The seed fixes the pattern. |
 | `--bloom`, `--bloomsize`, `--accent` | Flower, fruit or seed head density and size in percent plus an optional hex color. Check `accents` in `list` and choose a season with the desired features. |
 | `--style`, `--detail` | natural, low-poly, cartoon, cubism, clay, porcelain or stained-glass. Use viewport or high detail. High detail requires natural style. |
 | `--vector` | Add an SVG with illustration, ink or cut-paper. Default none. |

@@ -96,6 +96,21 @@ export function shapeGrowth(plant, p) {
   return plant
 }
 
+// Color and coverage vary deterministically without consuming the growth
+// random stream. A sick plant has more muted cream markings.
+const cream = new Color('#fff1b7')
+export function variegation(p, rank) {
+  if (!p.variegation) return 0
+  const hash = Math.sin(rank * 378.7 + p.seed * 0.023) * 17491.13
+  const patch = hash - Math.floor(hash)
+  return (p.variegation / 100) * (0.36 + 0.64 * patch) * (1 - 0.4 * stress(p))
+}
+
+export function creamTint(color, amount) {
+  if (!amount) return color
+  return color.lerp(cream, Math.min(1, amount))
+}
+
 const yellow = new Color('#d7b647')
 const russet = new Color('#91502a')
 const dry = new Color('#a88958')
