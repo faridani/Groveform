@@ -123,6 +123,7 @@ try {
     'Embroidery',
     'Cyanotype',
     'Mosaic',
+    'Quilling',
     'Illustration',
   ]
   for (const style of surfaces) {
@@ -158,8 +159,11 @@ try {
         await capture()
       }
     }
+    finishWindStudy(style.toLowerCase(), 568)
+  }
+  function finishWindStudy(name, height) {
     encode(
-      style.toLowerCase(),
+      name,
       [0, 50, 100].flatMap((start) => [
         '-framerate',
         '25/2',
@@ -168,7 +172,7 @@ try {
         '-i',
         join(frames, '%d.png'),
       ]),
-      '[0:v][1:v][2:v]hstack=inputs=3,trim=end_frame=50,fps=10,crop=1404:568:0:0,scale=702:284:flags=lanczos,' +
+      `[0:v][1:v][2:v]hstack=inputs=3,trim=end_frame=50,fps=10,crop=1404:${height}:0:0,scale=702:${height / 2}:flags=lanczos,` +
         palette.replace('max_colors=192', 'max_colors=128'),
     )
     number = 0
@@ -257,6 +261,43 @@ try {
     await capture()
   }
   comparison('mosaic', 599)
+
+  for (const [id, label, coilspacing] of [
+    ['spruce', 'Blue spruce', 85],
+    ['willow', 'Weeping willow', 130],
+    ['poppy', 'Corn poppy', 75],
+  ]) {
+    const title = label + ' · ' + coilspacing + '%'
+    const options =
+      id === 'willow'
+        ? { gradient: 66, gradientcolor: '#239f94' }
+        : id === 'poppy'
+          ? { bloomsize: 136, branches: 7, seed: 989 }
+          : {}
+    await plant({
+      id,
+      mode: '2D',
+      style: 'Quilling',
+      options: {
+        coilspacing,
+        width: 1.02,
+        seed: 4281,
+        windOn: true,
+        wind: 68,
+        windtravel: 570,
+        windload: 28,
+        ...options,
+      },
+      labels: [title],
+      active: title,
+      zoom: id === 'spruce' ? 1.07 : 1.14,
+    })
+    for (let i = 0; i < 50; i++) {
+      await advance()
+      await capture()
+    }
+  }
+  finishWindStudy('quilling', 600)
 
   for (const balance of [-95, 0, 95]) {
     const title = 'Crown balance ' + (balance > 0 ? '+' : '') + balance + '%'

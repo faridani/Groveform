@@ -5,6 +5,7 @@ import { printedCanopy, screenPrint } from './screen-print.js'
 import { embroidery, seam, sewnCanopy } from './embroidery.js'
 import { cyanotype, cyanSpray, cyanVeins } from './cyanotype.js'
 import { mosaic } from './mosaic.js'
+import { quilling } from './quilling.js'
 import { spatheRims, lotusPads } from './herbs.js'
 import { floweringHeart, drawHeart } from './hearts.js'
 import { drawBrush } from './bottlebrush.js'
@@ -66,7 +67,7 @@ export function illustration(p, rig) {
     ink = p.style === 'Ink',
     print = p.style === 'Screen print',
     cyan = p.style === 'Cyanotype',
-    tiles = p.style === 'Mosaic' ? mosaic(p) : null,
+    fitted = p.style === 'Mosaic' ? mosaic(p) : p.style === 'Quilling' ? quilling(p) : null,
     sewn = p.style === 'Embroidery' ? embroidery() : null,
     watercolor = p.style === 'Watercolor'
   const foliageColor = (hex, m, rank) =>
@@ -109,8 +110,8 @@ export function illustration(p, rig) {
       const light = marking ? '#' + creamTint(new Color(topColor), marking).getHexString() : topColor,
         dark = foliageColor(pigment, lit * 0.73, rank)
       let mark = ''
-      if (tiles) {
-        mark = tiles.canopy(
+      if (fitted) {
+        mark = fitted.canopy(
           x,
           y,
           w,
@@ -274,8 +275,8 @@ export function illustration(p, rig) {
     const d =
       'M' + pair(base) + 'Q' + pair(left) + ' ' + pair(tip) + 'Q' + pair(right) + ' ' + pair(base)
     const marking = part === 'leaf' ? variegation(p, rank) : 0
-    if (tiles) {
-      const art = tiles.blade(base, mid, tip, left, rank, foliageColor(c, shade, rank), marking)
+    if (fitted) {
+      const art = fitted.blade(base, mid, tip, left, rank, foliageColor(c, shade, rank), marking)
       front += layer(rank, q(pivotX), -q(mid.y), art, base, tip)
       continue
     }
@@ -463,8 +464,8 @@ export function illustration(p, rig) {
     defs = plate.paper
     art = plate.art
   }
-  if (tiles) {
-    const finished = tiles.finish(art)
+  if (fitted) {
+    const finished = fitted.finish(art)
     defs = finished.defs
     art = finished.art
   }

@@ -25,6 +25,7 @@ export const vectorStyles = [
   'Embroidery',
   'Cyanotype',
   'Mosaic',
+  'Quilling',
 ]
 export const isVector = (style) => vectorStyles.includes(style)
 export const isSolid = (style) => modelStyles.includes(style) && style !== 'Natural'
@@ -309,6 +310,15 @@ export const groundParameters = {
 }
 export const dynamics = { ...windParameters, ...fallParameters, ...groundParameters }
 const styleParameters = {
+  coilspacing: [
+    50,
+    200,
+    1,
+    100,
+    'Coil spacing',
+    '%',
+    'Quilling only. Lower values wind the strips of paper more tightly. Higher values open up the curls.',
+  ],
   tilesize: [
     50,
     200,

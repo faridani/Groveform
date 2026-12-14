@@ -228,6 +228,7 @@ function setLibrary() {
             wirewidth: p.wirewidth,
             foldangle: p.foldangle,
             tilesize: p.tilesize,
+            coilspacing: p.coilspacing,
             mode: p.mode,
             health: p.health,
             ...weatherOf(p),
@@ -445,6 +446,7 @@ function fieldValues() {
   $('wireSettings').hidden = p.style !== 'Wirework'
   $('origamiSettings').hidden = p.style !== 'Origami'
   $('mosaicSettings').hidden = p.style !== 'Mosaic'
+  $('quillingSettings').hidden = p.style !== 'Quilling'
   syncPhysics()
 }
 function listenFields() {
@@ -576,6 +578,9 @@ function setup() {
   for (const id of ['foldangle', 'n-foldangle']) $(id).setAttribute('aria-describedby', 'origamiInfo')
   writeFields(['tilesize'], 'mosaicFields')
   for (const id of ['tilesize', 'n-tilesize']) $(id).setAttribute('aria-describedby', 'mosaicInfo')
+  writeFields(['coilspacing'], 'quillingFields')
+  for (const id of ['coilspacing', 'n-coilspacing'])
+    $(id).setAttribute('aria-describedby', 'quillingInfo')
   writeFields(['bloom', 'bloomsize'], 'blooms')
   writeFields(
     ['fullness', 'size', 'leafwidth', 'droop', 'variation', 'variegation', 'gradient'],

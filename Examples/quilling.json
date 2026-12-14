@@ -1,0 +1,18 @@
+{
+  "species": "willow",
+  "seed": 4281,
+  "width": 1.02,
+  "season": "summer",
+  "style": "origami",
+  "foldangle": 40,
+  "vector": "quilling",
+  "coilspacing": 130,
+  "gradient": 66,
+  "gradientcolor": "#239f94",
+  "sprites": "isometric",
+  "animation": "wind",
+  "wind": 68,
+  "windtravel": 570,
+  "windload": 28,
+  "target": "both"
+}

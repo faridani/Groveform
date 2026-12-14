@@ -50,6 +50,19 @@ try {
     assert.equal(await page.locator('#wireSettings').isVisible(), style === 'Wirework')
     assert.equal(await page.locator('#origamiSettings').isVisible(), style === 'Origami')
     assert.equal(await page.locator('#mosaicSettings').isVisible(), style === 'Mosaic')
+    assert.equal(await page.locator('#quillingSettings').isVisible(), style === 'Quilling')
+    if (style === 'Quilling') {
+      assert.equal((await state()).mode, '2D')
+      await num('coilspacing', 55)
+      const tight = await snap('quilling-tight')
+      await num('coilspacing', 160)
+      assert.notEqual(await snap('quilling-open'), tight)
+      await snap('quilling-settings', true)
+      await click('#undo')
+      assert.equal((await state()).coilspacing, 55)
+      await click('#redo')
+      assert.equal((await state()).coilspacing, 160)
+    }
     if (style === 'Mosaic') {
       assert.equal((await state()).mode, '2D')
       await num('tilesize', 60)
@@ -151,7 +164,9 @@ try {
       await snap('isometric-blocks', true)
       await click('[data-mode="3D"]')
     }
-    if (['Watercolor', 'Screen print', 'Embroidery', 'Cyanotype', 'Mosaic'].includes(style)) {
+    if (
+      ['Watercolor', 'Screen print', 'Embroidery', 'Cyanotype', 'Mosaic', 'Quilling'].includes(style)
+    ) {
       for (const format of ['svg', 'png']) {
         await click('#export')
         await page.selectOption('#format', format)
@@ -166,6 +181,7 @@ try {
           else if (style === 'Embroidery') assert.match(bytes.toString(), /<pattern id="thread-/)
           else if (style === 'Cyanotype') assert.match(bytes.toString(), /<g id="cyanotype">/)
           else if (style === 'Mosaic') assert.match(bytes.toString(), /<g id="mosaic"/)
+          else if (style === 'Quilling') assert.match(bytes.toString(), /<g id="quilling"/)
           else assert.match(bytes.toString(), /filter="url\(#watercolor\)"/)
         } else {
           assert.equal(bytes.readUInt32BE(16), 512)
@@ -480,6 +496,7 @@ try {
   assert.equal(before.wirewidth, 155)
   assert.equal(before.foldangle, 58)
   assert.equal(before.tilesize, 165)
+  assert.equal(before.coilspacing, 160)
   assert.equal(before.droop, 44)
   assert.equal(before.leafwidth, 168)
   assert.equal(before.variation, 38)
@@ -527,6 +544,7 @@ try {
   assert.equal(await page.locator('#n-wirewidth').inputValue(), '155')
   assert.equal(await page.locator('#n-foldangle').inputValue(), '58')
   assert.equal(await page.locator('#n-tilesize').inputValue(), '165')
+  assert.equal(await page.locator('#n-coilspacing').inputValue(), '160')
   assert.equal(await page.locator('#n-glide').inputValue(), '85')
   await click('#physicsWind')
   await click('#plantTab')

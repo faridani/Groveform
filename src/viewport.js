@@ -352,6 +352,7 @@ export class Viewport {
     let svg = this.flat.querySelector('svg')
     if (
       this.p.espalier ||
+      this.p.style === 'Quilling' ||
       this.settings.pressure ||
       (this.settings.waveNumber && this.m.breeze.value) ||
       ((this.settings.glide || this.settings.rebounds > 1) && this.m.loss.value)
