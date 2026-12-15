@@ -131,6 +131,31 @@ function cropParts(p, head, detail, emit) {
       if (tuft && i % 2 === 0)
         oval(point(0.2 + t * 1.76, a, width * 0.245), 0.15 * width, 0.185, tint, 1.15)
     }
+  } else if (street === 'firCone' || street === 'firBud') {
+    // Douglas-fir has a long central tongue and two short lateral tips
+    // on each bract. Project the same three-pronged shape into SVG.
+    const bud = street === 'firBud'
+    oval(point(0.97), 0.38, 0.98, tint, 0.61)
+    const count = [7, 13, 21][detail]
+    for (let i = 0; i < count; i++) {
+      const t = (i + 0.5) / count
+      const angle = rank * tau + i * 2.4
+      const spread = 0.36 * Math.sqrt(4 * t * (1 - t))
+      const h = 0.14 + 1.65 * t
+      oval(point(h, angle, spread * 0.81), 0.22, 0.19, tint, 0.88 + 0.19 * (i % 3))
+      if (!detail && i % 2) continue
+      const paper = bud ? '#f49b82' : '#eac38a'
+      for (const sign of [-1, 0, 1]) {
+        const length = sign === 0 ? 0.205 : 0.127
+        oval(
+          point(h + length, angle + sign * 0.19, spread + 0.145),
+          0.042,
+          length,
+          paper,
+          0.91 + 0.09 * sign,
+        )
+      }
+    }
   } else if (street === 'pinecone' || street === 'opencone') {
     const open = street === 'opencone'
     oval(point(0.96), 0.51, 1, tint, 0.59)

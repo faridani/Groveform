@@ -31,7 +31,7 @@ function leafMap(id, relief = false) {
   const r = rng(903)
   ctx.scale(size, size)
   const silver = id === 'agave',
-    needle = ['pine', 'spruce', 'paired-needles'].includes(id)
+    needle = ['pine', 'spruce', 'paired-needles', 'douglas'].includes(id)
   if (relief) {
     ctx.fillStyle = '#8080ff'
     ctx.fillRect(0, 0, 1, 1)
@@ -219,6 +219,15 @@ function leafMap(id, relief = false) {
         0.76 - Math.cos(a) * l,
         id === 'maple' ? 0.087 : 0.155,
       )
+    }
+  } else if (id === 'douglas') {
+    // Short, single needles flatten into sprays on either side of the twig.
+    stroke(0.5, 1, 0.5, 0.056, 0.093, relief ? '#8080ff' : '#bab18b')
+    for (let j = 0; j < 31; j++) {
+      const y = 0.986 - 0.029 * j
+      const side = j % 2 ? -1 : 1
+      const len = r(0.33, 0.46) * Math.min(1, 0.12 + y * 2.3)
+      finger(0.5, y, 0.5 + side * len, Math.max(0.018, y - len * r(0.31, 0.65)), 0.023)
     }
   } else if (id === 'paired-needles') {
     // Two blue-green needles emerge from each sheath along the shoot.

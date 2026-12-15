@@ -170,6 +170,10 @@ Run `node tools/cli.mjs generate --input Examples/lily-of-the-valley.json` for a
 
 Add `--season autumn --animation shake --shed 50 --litter true --detail high --target unreal --out generated/valley-autumn` to drop the berries and keep the leaves. Winter supports static and wind exports. The SVG marks each flower or fruit group with a `data-stage` value of `bud`, `bell`, `green` or `ripe`.
 
+## Douglas-fir
+
+Run `node tools/cli.mjs generate --input Examples/douglas-fir.json` for the [autumn Douglas-fir wind loop](Examples/douglas-fir.json). Use `--season spring` for upright conelets, `--branches 10` for fewer whorls, or `--bloomsize 155` for a closer look at the cone bracts.
+
 ## Eurasian aspen
 
 Run `node tools/cli.mjs generate --input Examples/eurasian-aspen.json` for a [wind loop on a female Eurasian aspen](Examples/eurasian-aspen.json). Use `--flutter 0` to isolate branch sway. Add `--season spring` to see catkins on the same branches that carry summer seed tufts. Set `--bloom 0` to hide both stages. The winter tree has bare branches and supports static or wind exports.

@@ -2,7 +2,7 @@
 
 [**Open Groveform in your browser**](https://faridani.github.io/Groveform/)
 
-Groveform is a procedural plant editor with [72 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [73 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -192,6 +192,10 @@ The [dandelion example](Examples/dandelion.json) exports a 30 cm plant with five
 **Eurasian Aspen** (`eurasian-aspen`) is [one of the world's most widely distributed trees](https://forest.jrc.ec.europa.eu/media/atlas/Populus_tremula.pdf#page=1). Its [flattened leaf stalks](https://treesforlife.org.uk/into-the-forest/trees-plants-animals/trees/aspen/aspen-facts/) let the leaves flutter in a light breeze. The [summer wind example](Examples/eurasian-aspen.json) uses **Leaf flutter** at 165%. This female tree carries green catkins in spring and downy seeds in early summer. Switch to **Autumn** for a golden crown or **Winter** to see the slender trunk and spreading arms.
 
 ![Eurasian aspen with copper-colored new leaves and catkins, summer seed tufts, golden autumn leaves and bare winter branches](docs/gallery/eurasian-aspen-seasons.gif)
+
+**Douglas-fir** (`douglas-fir`) has a straight trunk with [drooping lower branches and rising upper branches](https://landscapeplants.oregonstate.edu/plants/pseudotsuga-menziesii). Compare its [upright spring conelets](https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/douglas-fir/) with the hanging cones in the [autumn example](Examples/douglas-fir.json). Increase **Cone size** and zoom in to find the three points on each bract.
+
+![Douglas-fir showing a spring flush, green cones, tan autumn cones and a thinner winter crop](docs/gallery/douglas-fir-seasons.gif)
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 

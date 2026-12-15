@@ -1,0 +1,13 @@
+{
+  "species": "douglas-fir",
+  "seed": 4281,
+  "season": "autumn",
+  "style": "natural",
+  "bloomsize": 115,
+  "wind": 38,
+  "animation": "wind",
+  "inertia": 51,
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}
