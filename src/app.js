@@ -141,8 +141,11 @@ function store(key, value) {
     /* Private browsing may disallow storage. */
   }
 }
+// Only new editor projects start in motion. Saved projects and CLI jobs
+// keep their own species and wind settings.
+const starterPlant = () => ({ ...defaults('maple'), windOn: true })
 const prior = read('groveform.project', {})
-let p = defaults(),
+let p = starterPlant(),
   title = 'Untitled plant'
 try {
   p = clean(prior.plant)
@@ -867,7 +870,7 @@ function setup() {
   }
   on('new', () => {
     title = 'Untitled plant'
-    apply(defaults())
+    apply(starterPlant())
     view.resetCamera()
   })
   on('save', () => {

@@ -39,6 +39,10 @@ try {
   await page.waitForSelector('#loading', { state: 'hidden', timeout: 15000 })
   await page.evaluate(() => document.fonts.ready)
   await snap('plant', true)
+  assert.equal((await state()).id, 'maple')
+  assert.equal((await state()).windOn, true)
+  // Hold the canopy still for pixel comparisons across style changes.
+  await click('#windToggle')
   const samples = new Set()
   for (const style of styles) {
     await page.selectOption('#style', style)

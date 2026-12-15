@@ -20,7 +20,7 @@ The first corn poppy GIF comes from the original 11.7-second screen recording. T
 
 ## Start
 
-[Launch the hosted editor](https://faridani.github.io/Groveform/) in a WebGL 2 browser. Try a plant, switch views and download PNG, SVG, sprite sheets or animated GLB files. The editor remembers your latest plant in that browser. Use **Save** to download a `.grove.json` project and **Open project** to pick it up on another device or in the local editor.
+[Launch the hosted editor](https://faridani.github.io/Groveform/) in a WebGL 2 browser. Your first visit and **New project** open a 3D Japanese Maple with **Wind** on at 28%. Switch views and download PNG, SVG, sprite sheets or animated GLB files. On later visits the editor restores your latest plant and wind setting in that browser. Use **Save** to download a `.grove.json` project and **Open project** to pick it up on another device or in the local editor.
 
 ### Local editor and Blender
 

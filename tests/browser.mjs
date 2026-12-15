@@ -125,6 +125,8 @@ try {
   } else {
     const json = JSON.parse(await file('plant.grove.json', '#save'))
     assert.equal(json.plant.id, 'maple')
+    assert.equal(json.plant.windOn, true)
+    assert.equal(json.plant.wind, 28)
     await click('[data-mode="2D"]')
     await snap('2d')
     await click('#export')
@@ -161,7 +163,7 @@ try {
     await snap('agave-ui')
     await page.setInputFiles('#inputFile', '.checks/plant.grove.json')
     await page.waitForFunction(() => document.querySelector('#species').textContent === 'Japanese Maple')
-    await click('#windToggle')
+    assert.equal(await page.getAttribute('#windToggle', 'aria-pressed'), 'true')
     await click('#export')
     const glb = await file('maple.glb')
     const result = await validator.validateBytes(new Uint8Array(glb), { maxIssues: 10 })

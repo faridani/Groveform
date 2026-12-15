@@ -49,7 +49,31 @@ try {
     await download.saveAs(path)
     return readFile(path)
   }
-  await page.click('[data-id="maple"]')
+  const pixels = async () =>
+    page.locator('#viewport canvas:visible').evaluate(async (canvas) => {
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+      return canvas.toDataURL()
+    })
+  const checkStarter = async () => {
+    assert.equal(await page.textContent('#species'), 'Japanese Maple')
+    assert.equal(await page.getAttribute('#windToggle', 'aria-pressed'), 'true')
+    assert.equal(await page.getAttribute('#physicsWind', 'aria-pressed'), 'true')
+    assert.equal(await page.inputValue('#n-wind'), '28')
+    const first = await pixels()
+    assert((await pixels()) !== first, 'Expected the Japanese Maple to move before any interaction')
+  }
+  await checkStarter()
+  await page.screenshot({ path: dir + '/welcome.png' })
+  // Turning wind off and changing species must survive a reload.
+  await page.click('#windToggle')
+  await page.click('[data-id="ginkgo"]')
+  await page.reload()
+  await page.locator('#loading').waitFor({ state: 'hidden' })
+  assert.equal(await page.textContent('#species'), 'Ginkgo')
+  assert.equal(await page.getAttribute('#windToggle', 'aria-pressed'), 'false')
+  await page.click('#project')
+  await page.click('#new')
+  await checkStarter()
   await page.click('[data-season="Autumn"]')
   const project = JSON.parse(await file('#save', 'maple.grove.json'))
   assert.equal(project.plant.season, 'Autumn')
@@ -103,11 +127,6 @@ try {
   })
   await page.waitForFunction(() => document.querySelector('#n-friction')?.value === '0.02')
   await page.click('#physicsTab')
-  const pixels = async () =>
-    page.locator('#viewport canvas:visible').evaluate(async (canvas) => {
-      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
-      return canvas.toDataURL()
-    })
   const slick = await pixels()
   await page.fill('#n-friction', '0.85')
   await page.press('#n-friction', 'Enter')
@@ -118,7 +137,7 @@ try {
   console.log(
     site,
     library.length,
-    'cards, project save and open, SVG, sprites, animated GLB and ground friction passed',
+    'cards, moving Japanese Maple, session restore, save and open, SVG, sprites, animated GLB and ground friction passed',
   )
 } finally {
   await browser.close()
