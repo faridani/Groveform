@@ -2,7 +2,7 @@
 
 [**Open Groveform in your browser**](https://faridani.github.io/Groveform/)
 
-Groveform is a procedural plant editor with [88 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [89 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -256,6 +256,10 @@ The [dandelion example](Examples/dandelion.json) exports a 30 cm plant with five
 **Almond Tree** (`almond`) uses the [California open-vase training system](https://ipm.ucanr.edu/PMG/GARDEN/FRUIT/CULTURAL/almondtraining.html) for a [widely cultivated nut crop](https://fas.usda.gov/data/production/commodity/0577400). Find it under [*Prunus amygdalus* or *Prunus dulcis*](https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A60439867-2/general-information). The [five-petalled blossoms open before the leaves](https://extension.usu.edu/treebrowser/catalog/almond). Green fruit grows on the same spurs, then the hulls split to expose the shells. [Shake blossoms from the bare branches](Examples/almond.json).
 
 ![Almond Tree with pale spring blossoms, green almonds, golden leaves and bare winter branches](docs/gallery/almond-seasons.gif)
+
+**European Beech** (`european-beech`) models *Fagus sylvatica*, [widespread from southern Scandinavia to the Mediterranean](https://www.euforgen.org/species/fagus-sylvatica/). A smooth gray trunk supports low, spreading boughs with [wavy oval leaves and bristled husks](https://trees.stanford.edu/ENCYC/FAGsyl.htm). In autumn the husks open to show two three-sided nuts. Set Maturity to 20% in winter to see how [young trees retain dry tan leaves](https://www.saps.org.uk/trees/beech.htm). [Generate the copper autumn canopy in wind](Examples/european-beech.json).
+
+![European Beech through lime-green spring, dark summer, copper autumn and a bare mature winter crown](docs/gallery/european-beech-seasons.gif)
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 

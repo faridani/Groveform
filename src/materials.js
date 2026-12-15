@@ -90,9 +90,12 @@ function leafMap(id, relief = false) {
               : tooth
         // American aspen has a finely toothed edge ending in a short point.
         const margin =
-          id === 'quaking'
-            ? (0.974 + 0.025 * Math.cos(33 * Math.PI * t)) * (1 - 0.55 * Math.max(0, (t - 0.77) / 0.23))
-            : bite
+          id === 'beech'
+            ? (0.94 + 0.052 * Math.cos(16 * Math.PI * t)) * (1 - 0.49 * Math.max(0, (t - 0.84) / 0.16))
+            : id === 'quaking'
+              ? (0.974 + 0.025 * Math.cos(33 * Math.PI * t)) *
+                (1 - 0.55 * Math.max(0, (t - 0.77) / 0.23))
+              : bite
         path.lineTo(length * t, sign * edge * width * margin)
       }
     path.closePath()
@@ -106,10 +109,11 @@ function leafMap(id, relief = false) {
     ctx.clip(path)
     if (!needle)
       for (let side of [-1, 1]) {
-        for (let j = 1; j < 14; j++) {
-          const t = j / 15
+        const veins = id === 'beech' ? 8 : 13
+        for (let j = 1; j <= veins; j++) {
+          const t = j / (veins + 2)
           const u = t * length,
-            v = length * Math.min(1, t + (0.14 + r(0, 0.12)))
+            v = length * Math.min(1, t + (id === 'beech' ? 0.222 : 0.14 + r(0, 0.12)))
           stroke(u, 0, v, side * width * 1.04, 0.0034, relief ? '#7593ed' : '#fffbd879')
           for (let b = 1; b < 12; b++) {
             const q = b / 12
@@ -423,14 +427,16 @@ function leafMap(id, relief = false) {
   return map
 }
 
-function paleBarkMap(aspen) {
-  const key = aspen ? 'aspen' : 'birch'
+function paleBarkMap(texture) {
+  const aspen = texture === 'aspen' || texture === 'quaking'
+  const beech = texture === 'beech'
+  const key = beech ? 'beech' : aspen ? 'aspen' : 'birch'
   if (textures.has(key)) return textures.get(key)
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 1024
   const ctx = canvas.getContext('2d'),
     r = rng(4692)
-  ctx.fillStyle = aspen ? '#eceddb' : '#f5efe3'
+  ctx.fillStyle = beech ? '#efefef' : aspen ? '#eceddb' : '#f5efe3'
   ctx.fillRect(0, 0, 1024, 1024)
   for (let k = 0; k < 3600; k++) {
     const x = r(0, 1024),
@@ -451,13 +457,23 @@ function paleBarkMap(aspen) {
       }
       continue
     }
-    ctx.fillStyle = k % 17 ? '#a8977c19' : '#5b5248d9'
+    if (beech && k % 113 === 0) {
+      // Shallow, curved wrinkles in the smooth gray bark.
+      ctx.strokeStyle = '#726a6655'
+      ctx.lineWidth = r(1.5, 4)
+      ctx.beginPath()
+      ctx.moveTo(x - length * 0.65, y - 6)
+      ctx.quadraticCurveTo(x, y + length * 0.22, x + length * 0.65, y - 4)
+      ctx.stroke()
+      continue
+    }
+    ctx.fillStyle = beech ? '#69696210' : k % 17 ? '#a8977c19' : '#5b5248d9'
     ctx.beginPath()
     ctx.ellipse(x, y, length * 0.5, r(0.3, k % 17 ? 2 : 4), r(-0.03, 0.03), 0, Math.PI * 2)
     ctx.fill()
   }
   const t = new T.CanvasTexture(canvas)
-  t.name = aspen ? 'Aspen_bark' : 'Birch_bark'
+  t.name = beech ? 'European_beech_bark' : aspen ? 'Aspen_bark' : 'Birch_bark'
   t.wrapS = t.wrapT = T.RepeatWrapping
   t.colorSpace = T.SRGBColorSpace
   textures.set(key, t)
@@ -592,7 +608,7 @@ export function plantMaterial(p, leaves, poly = false) {
           : surface === 'plane' || surface === 'river-gum'
             ? mottledBarkMap(surface)
             : surface === 'pale'
-              ? paleBarkMap(texture === 'aspen' || texture === 'quaking')
+              ? paleBarkMap(texture)
               : bark
                 ? textures.get('diff')
                 : null,

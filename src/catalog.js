@@ -328,16 +328,18 @@ export function clean(input) {
   p.loss = Math.min(1, Math.max(0, Number(input.loss) || 0))
   return p
 }
-export const leafAmount = (p) =>
-  p.season === 'Winter' && !byID(p.id).evergreen
-    ? 0
-    : (p.fullness / 100) *
-      (1 - stress(p) * 0.48) *
-      (p.season === 'Autumn' && !byID(p.id).evergreen
-        ? 0.81
-        : p.season === 'Spring'
-          ? (byID(p.id).form?.springDensity ?? 0.87)
-          : 1)
+export function leafAmount(p) {
+  const sp = byID(p.id)
+  const canopy = (p.fullness / 100) * (1 - stress(p) * 0.48)
+  if (p.season === 'Winter' && !sp.evergreen) {
+    // Marcescent saplings keep dry leaves after older trees are bare.
+    const juvenile = Math.max(0, 1 - (p.maturity ?? 100) / 80)
+    return canopy * (sp.form?.juvenileRetention ?? 0) * juvenile
+  }
+  if (p.season === 'Autumn' && !sp.evergreen) return canopy * 0.81
+  if (p.season === 'Spring') return canopy * (sp.form?.springDensity ?? 0.87)
+  return canopy
+}
 export function rng(seed) {
   let x = seed | 0
   return (lo = 0, hi = 1) => {

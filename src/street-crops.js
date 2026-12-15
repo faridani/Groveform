@@ -3,6 +3,7 @@ import { leafTint } from './condition.js'
 import { drawMango, mangoMesh } from './mango.js'
 import { drawOrange, orangeMesh } from './sweet-orange.js'
 import { drawCacaoPod, cacaoPodMesh } from './cacao.js'
+import { beechNutFaces } from './european-beech.js'
 
 const tau = 2 * Math.PI
 // SphereGeometry duplicates the UV seam and leaves two unused pole
@@ -141,6 +142,72 @@ function cropParts(p, head, detail, emit) {
         z.multiplyScalar(r * (flower ? 0.515 : 0.295)),
         color,
       )
+    }
+  } else if (street === 'beechFlower') {
+    // Pollen heads hang below the shorter reddish female flowers.
+    const a = tau * rank
+    const head = ray(a, 1.98, 0.69, 0.054, 0.054, '#967944', 0.91)
+    oval(head, 0.553, 0.581, tint)
+    for (let i = 0; i < 9; i++) {
+      const dir = radial(i * 2.4)
+      const floret = head
+        .clone()
+        .addScaledVector(dir, 0.435 * r)
+        .addScaledVector(axis, r * 0.295 * Math.sin(i * 1.48))
+      oval(floret, 0.178, 0.218, tint, 0.85 + 0.146 * (i % 3))
+    }
+    for (const sign of [-1, 1]) {
+      const flower = ray(a + Math.PI + sign * 0.46, 0.422, 0.573, 0.09, 0.098, '#94734d', 1)
+      oval(flower, 0.189, 0.215, '#ae4b3a')
+    }
+  } else if (street === 'beechBurr' || street === 'beechNuts') {
+    const open = street === 'beechNuts'
+    oval(point(0.351), 0.078, 0.413, '#8f7441')
+    oval(point(0.733), 0.501, 0.363, tint, 0.78)
+    // Four bristled valves spread away from the paired ripe seeds.
+    for (let i = 0; i < 4; i++) {
+      const a = tau * (rank + i / 4 + 0.125)
+      const out = radial(a)
+      const half = axis
+        .clone()
+        .multiplyScalar(r * (open ? 0.315 : 0.683))
+        .addScaledVector(out, r * (open ? 0.604 : 0.116))
+      const across = radial(a + Math.PI / 2).multiplyScalar(0.439 * r)
+      const face = half
+        .clone()
+        .cross(across)
+        .setLength((open ? 0.156 : 0.327) * r)
+      const at = point(0.679, a, 0.291).add(half)
+      emit(
+        at,
+        across,
+        face,
+        half,
+        leafTint(new Color(tint).multiplyScalar(shade * (0.84 + 0.109 * i)), p, rank),
+      )
+      const n = [2, 6, 11][detail]
+      for (let j = 0; j < n; j++) {
+        const t = (2 * (j + 0.5)) / n - 1
+        const spike = out
+          .clone()
+          .addScaledVector(axis, open ? -0.906 : 0.29)
+          .setLength(0.177 * r)
+        const base = at
+          .clone()
+          .addScaledVector(half, t)
+          .addScaledVector(across, 0.47 * Math.sin(j * 2.4))
+        base.addScaledVector(spike, (open ? 0.89 : 1.698) * Math.sqrt(1 - t * t) + 0.39)
+        emit(
+          base,
+          across.clone().setLength(0.039 * r),
+          spike
+            .clone()
+            .cross(across)
+            .setLength(0.039 * r),
+          spike,
+          leafTint(new Color(tint).multiplyScalar(shade * 1.21), p, rank),
+        )
+      }
     }
   } else if (street === 'almondBloom') {
     // Overlapping petals with a pink eye and a ring of golden anthers.
@@ -556,6 +623,14 @@ export function streetCropMesh(buf, p, head, poly, detailed) {
   if (head.street === 'mango') return mangoMesh(buf, p, head, poly, detailed)
   if (head.street === 'orange') return orangeMesh(buf, p, head, poly, detailed)
   if (head.street === 'cacaoPod') return cacaoPodMesh(buf, p, head, poly, detailed)
+  if (head.street === 'beechNuts') {
+    beechNutFaces(head, (a, b, c, light) => {
+      const color = leafTint(new Color('#74351b').multiplyScalar(light * head.shade), p, head.rank)
+      const first = buf.n
+      for (const pt of [a, b, c]) buf.point(pt, 0.5, 0.5, color, head.center, head.rank)
+      buf.face(first, first + 1, first + 2)
+    })
+  }
   const detail = poly ? 0 : detailed ? 2 : 1
   cropParts(p, head, detail, (center, x, y, z, color) => {
     const small = head.street !== 'palmBunch' && Math.max(x.length(), y.length()) < 0.21 * head.radii.x
@@ -583,6 +658,18 @@ export function drawStreetCrop(p, head) {
   if (head.street === 'orange') return drawOrange(p, head)
   if (head.street === 'cacaoPod') return drawCacaoPod(p, head)
   const art = []
+  if (head.street === 'beechNuts') {
+    beechNutFaces(head, (a, b, c, light) => {
+      const col = leafTint(new Color('#74351b').multiplyScalar(light * head.shade), p, head.rank)
+      const points = [a, b, c]
+        .map((pt) => Math.round(pt.x * 1000) + ',' + Math.round(-pt.y * 1000))
+        .join(' ')
+      art.push({
+        depth: (a.z + b.z + c.z) / 3,
+        svg: '<polygon points="' + points + '" fill="#' + col.getHexString() + '"/>',
+      })
+    })
+  }
   cropParts(p, head, 1, (center, x, y, z, color) => {
     // Project the ellipsoid onto the XY plane. The eigenvectors of
     // the projected shape give the angle and two radii of the ellipse.
