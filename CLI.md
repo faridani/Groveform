@@ -170,6 +170,10 @@ Run `node tools/cli.mjs generate --input Examples/lily-of-the-valley.json` for a
 
 Add `--season autumn --animation shake --shed 50 --litter true --detail high --target unreal --out generated/valley-autumn` to drop the berries and keep the leaves. Winter supports static and wind exports. The SVG marks each flower or fruit group with a `data-stage` value of `bud`, `bell`, `green` or `ripe`.
 
+## Rubber Tree
+
+Run `node tools/cli.mjs generate --input Examples/rubber-tree.json` to export the [copper flush and yellow flower sprays](Examples/rubber-tree.json). Choose `--season summer` for green seed capsules or `--season autumn` for woody capsules. Use `--season winter` to show the bare, tiered branches during the brief period of leaf loss.
+
 ## Ponderosa Pine
 
 Run `node tools/cli.mjs generate --input Examples/ponderosa-pine.json` for an [autumn Ponderosa Pine in wind](Examples/ponderosa-pine.json). Add `--maturity 25 --season spring` for a dark young trunk and pollen clusters. Use `--season summer` for green seed cones or `--season winter` for a sparse crop of brown cones. Adjust `--bloomsize` to scale them.

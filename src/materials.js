@@ -74,6 +74,7 @@ function leafMap(id, relief = false) {
                     id === 'smooth' ||
                     id === 'spoon' ||
                     id === 'locust' ||
+                    id === 'hevea' ||
                     id === 'cacao' ||
                     id === 'sweet-orange'
                   ? 1
@@ -231,6 +232,15 @@ function leafMap(id, relief = false) {
     stroke(0.5, 1, 0.5, 0.74, 0.024, relief ? '#8080ff' : '#aec16e')
     finger(0.5, 0.983, 0.5, 0.846, 0.074)
     finger(0.5, 0.854, 0.5, 0.011, 0.49)
+  } else if (id === 'hevea') {
+    // All three leaflets share one petiole, wind phase and abscission point.
+    const rib = relief ? '#8080ff' : '#c8bd73'
+    stroke(0.5, 1, 0.5, 0.595, 0.023, rib)
+    for (const sign of [-1, 1]) {
+      stroke(0.5, 0.621, 0.5 + 0.065 * sign, 0.564, 0.017, rib)
+      finger(0.5 + 0.05 * sign, 0.581, 0.5 + 0.465 * sign, 0.234, 0.109)
+    }
+    finger(0.5, 0.602, 0.5, 0.012, 0.124)
   } else if (id === 'locust') {
     // A terminal leaflet and six pairs along a shared rachis. Broaden
     // the middle node to keep the seed and flower UVs on the stalk.
@@ -536,7 +546,11 @@ export function plantMaterial(p, leaves, poly = false) {
     alphaTest: leaves && !poly ? 0.36 : 0,
   })
   if (
-    (texture === 'holly' || p.id === 'magnolia' || p.id === 'mango' || p.id === 'cacao') &&
+    (texture === 'holly' ||
+      texture === 'hevea' ||
+      p.id === 'magnolia' ||
+      p.id === 'mango' ||
+      p.id === 'cacao') &&
     leaves &&
     !poly
   )

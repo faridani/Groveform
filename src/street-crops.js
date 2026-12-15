@@ -316,6 +316,27 @@ function cropParts(p, head, detail, emit) {
     for (let j = 0; j < 5; j++) {
       oval(point(0.66 + j * 0.323), 0.114, 0.131, tint, 1.2)
     }
+  } else if (street === 'heveaBloom') {
+    // Branched panicle with little yellow, bell-shaped flowers.
+    oval(point(0.99), 0.052, 1.04, '#908643')
+    for (let i = 0; i < 9; i++) {
+      const a = rank * tau + 2.4 * i
+      const h = 0.62 + i * 0.158
+      const spread = 0.697 - 0.052 * i
+      const tip = ray(a, h, spread, 0.032, 0.032, '#a19252', 0.94)
+      oval(tip, 0.124, 0.171, tint, 1.13)
+      oval(point(h + 0.093, a, spread), 0.153, 0.085, tint, 0.91)
+    }
+    oval(point(2.09), 0.159, 0.19, tint)
+  } else if (street === 'heveaFruit') {
+    // Three seed chambers form one lobed capsule below a slender stalk.
+    oval(point(0.5), 0.057, 0.56, '#827640')
+    for (let i = 0; i < 3; i++) {
+      const a = (rank + i / 3) * tau
+      oval(point(1.63, a, 0.416), 0.579, 0.76, tint, 1.09 - 0.088 * i)
+      if (detail) oval(point(1.69, a, 0.953), 0.035, 0.271, tint, 0.58)
+    }
+    oval(point(2.333), 0.078, 0.123, '#685436')
   } else if (street === 'pinePollen') {
     oval(point(0.51), 0.117, 0.55, '#8a5c2b')
     for (let i = 0; i < 10; i++) {

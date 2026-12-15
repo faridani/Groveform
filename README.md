@@ -2,7 +2,7 @@
 
 [**Open Groveform in your browser**](https://faridani.github.io/Groveform/)
 
-Groveform is a procedural plant editor with [83 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [84 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -236,6 +236,10 @@ The [dandelion example](Examples/dandelion.json) exports a 30 cm plant with five
 **Ponderosa Pine** (`ponderosa-pine`) models *Pinus ponderosa*, [widespread across western North America](https://research.fs.usda.gov/silvics/ponderosa-pine). Raise Maturity to lift the crown above a clear trunk and reveal [cinnamon bark plates](https://landscapeplants.oregonstate.edu/plants/pinus-ponderosa). Long needles grow in tufts at the ends of the boughs. Spring shows [yellow pollen clusters](https://www.burkeherbarium.org/imagecollection/taxon.php?Taxon=Pinus+ponderosa) on new shoots. Green seed cones turn brown in autumn and a few stay on through winter. [Generate the autumn tree in wind](Examples/ponderosa-pine.json).
 
 ![Ponderosa Pine through four seasons with pollen clusters and prickly seed cones](docs/gallery/ponderosa-pine-seasons.gif)
+
+**Rubber Tree** (`rubber-tree`) is the Pará rubber tree (*Hevea brasiliensis*). [CIRAD reports 12 million hectares under cultivation](https://www.cirad.fr/en/our-activities-our-impact/tropical-value-chains/rubber/context-and-issues). A single leader carries [tiers of upright branches](https://academic.oup.com/jxb/article/55/399/1045/524928) with [three leaflets per stalk and three-lobed capsules](https://www.nparks.gov.sg/florafaunaweb/flora/2/9/2953). The four seasons represent [stages in the tropical leaf cycle](https://plantuse.plantnet.org/en/Hevea_brasiliensis_%28PROSEA%29), from drooping copper leaves through a green crown and golden leaf fall to a brief bare phase. [Generate the spring flush in wind](Examples/rubber-tree.json).
+
+![Rubber Tree with copper new growth, green leaflets, golden foliage and bare winter branches](docs/gallery/rubber-tree-seasons.gif)
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 
