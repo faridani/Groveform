@@ -2,7 +2,7 @@
 
 [**Open Groveform in your browser**](https://faridani.github.io/Groveform/)
 
-Groveform is a procedural plant editor with [76 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [77 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -208,6 +208,10 @@ The [dandelion example](Examples/dandelion.json) exports a 30 cm plant with five
 **Black Locust** (`black-locust`) is native to North America and [widely planted across Europe](https://forest.jrc.ec.europa.eu/media/atlas/Robinia_pseudoacacia.pdf) and [northern China](https://www.sciencedirect.com/science/article/pii/S2666900521000368). The [spring example](Examples/black-locust.json) hangs white flowers below branches lined with paired spines. The [compound leaves and flat pods](https://plants.ces.ncsu.edu/plants/robinia-pseudoacacia/common-name/black-locust/) follow separate seasonal cycles. Use Shake in winter to release the remaining pods.
 
 ![Black Locust growing white flower clusters, green pods, yellow autumn leaves and a few brown pods on bare branches](docs/gallery/black-locust-seasons.gif)
+
+**Sweet Orange** (`sweet-orange`) represents [the most widely grown citrus](https://useful-plants.linnaeus.naturalis.nl/linnaeus_ng/app/views/species/nsr_taxon.php?cat=TAB_DESCRIPTION&id=127836). The preset follows the [Washington navel at UC Riverside](https://citrusvariety.ucr.edu/crc1241A), with a rounded, drooping crown and a winter harvest. Five-petaled blossoms give way to green fruit that ripens to deep orange. The [winter example](Examples/sweet-orange.json) shakes the fruit onto the ground.
+
+![Sweet Orange with white spring blossoms, small green fruit, a gold autumn crop and ripe winter navels](docs/gallery/sweet-orange-seasons.gif)
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 

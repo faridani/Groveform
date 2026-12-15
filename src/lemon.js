@@ -158,6 +158,12 @@ const profile = [
 ]
 
 export function lemonMesh(buf, p, fruit, poly, detailed) {
+  return citrusMesh(buf, p, fruit, poly, detailed, profile, 1)
+}
+
+// Revolve the rind and five-lobed calyx together. The blossom end can
+// either project beyond the final ring or fold inward to form a navel.
+export function citrusMesh(buf, p, fruit, poly, detailed, rings, end) {
   const { center, axis, radii, rank, tint, shade } = fruit
   const sides = p.style === 'Cubism' ? 5 : poly ? 8 : detailed ? 32 : 15
   const pivot = center.clone().addScaledVector(axis, radii.y * 0.54)
@@ -167,7 +173,7 @@ export function lemonMesh(buf, p, fruit, poly, detailed) {
   const start = buf.n
   const at = (t) => center.clone().addScaledVector(axis, t * radii.y)
   buf.point(center, 0.62, 0.45, stem, pivot, rank)
-  for (const [i, [t, r]] of profile.entries()) {
+  for (const [i, [t, r]] of rings.entries()) {
     const base = at(t)
     for (let j = 0; j < sides; j++) {
       const angle = (j * 2 * Math.PI) / sides
@@ -190,7 +196,7 @@ export function lemonMesh(buf, p, fruit, poly, detailed) {
     }
   }
   const pole = buf.n
-  buf.point(at(1), 0.61, 0.56, rind, pivot, rank)
+  buf.point(at(end), 0.61, 0.56, rind, pivot, rank)
   for (let j = 0; j < sides; j++) buf.face(pole - sides + j, pole - sides + ((j + 1) % sides), pole)
 }
 

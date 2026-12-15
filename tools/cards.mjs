@@ -20,7 +20,7 @@ const renderer = await openRenderer()
 try {
   for (const [index, sp] of library.entries()) {
     if (selected.length && !selected.includes(sp.id)) continue
-    const p = defaults(sp.id)
+    const p = defaults(sp.id, sp.form?.cardSeason)
     assert.deepEqual(clean(p), p)
     const preview = await renderer.render(p, true)
     const path = join(work, sp.id + '.glb')

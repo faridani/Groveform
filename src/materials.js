@@ -67,7 +67,12 @@ function leafMap(id, relief = false) {
               ? 0.78 + 0.22 * Math.cos(t * 11 * Math.PI)
               : id === 'split' && t > 0.24 && t < 0.87 && (j + (sign === 1 ? 0 : 4)) % 14 < 2
                 ? 0.16
-                : silver || needle || id === 'smooth' || id === 'spoon' || id === 'locust'
+                : silver ||
+                    needle ||
+                    id === 'smooth' ||
+                    id === 'spoon' ||
+                    id === 'locust' ||
+                    id === 'sweet-orange'
                   ? 1
                   : j % 4 === 0
                     ? 0.92
@@ -195,6 +200,11 @@ function leafMap(id, relief = false) {
       ctx.fillStyle = relief ? '#866bf844' : '#ffffdd38'
       ctx.fillRect(x, y, radius, radius * 0.6)
     }
+  } else if (id === 'sweet-orange') {
+    // A narrow wing on the petiole meets the main oval blade at a joint.
+    stroke(0.5, 1, 0.5, 0.74, 0.024, relief ? '#8080ff' : '#aec16e')
+    finger(0.5, 0.983, 0.5, 0.846, 0.074)
+    finger(0.5, 0.854, 0.5, 0.011, 0.49)
   } else if (id === 'locust') {
     // A terminal leaflet and six pairs along a shared rachis. Broaden
     // the middle node to keep the seed and flower UVs on the stalk.

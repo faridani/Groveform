@@ -170,6 +170,10 @@ Run `node tools/cli.mjs generate --input Examples/lily-of-the-valley.json` for a
 
 Add `--season autumn --animation shake --shed 50 --litter true --detail high --target unreal --out generated/valley-autumn` to drop the berries and keep the leaves. Winter supports static and wind exports. The SVG marks each flower or fruit group with a `data-stage` value of `bud`, `bell`, `green` or `ripe`.
 
+## Sweet Orange
+
+Run `node tools/cli.mjs generate --input Examples/sweet-orange.json` for a [winter navel orange harvest](Examples/sweet-orange.json). The example enables Shake and ground litter. Use `--season spring --animation wind` for blossoms or `--season summer --animation static` for small green fruit. Adjust `--bloom` and `--bloomsize` to control the number and size of the oranges.
+
 ## Black Locust
 
 Run `node tools/cli.mjs generate --input Examples/black-locust.json` to export [spring flowers in the wind](Examples/black-locust.json). Add `--season winter --animation shake` to shed pods from bare branches. Use `--bloom` to thin the flower or pod crop and `--bloomsize` to adjust its size.

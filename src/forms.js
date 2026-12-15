@@ -17,6 +17,7 @@ import { growBlackLocust } from './black-locust.js'
 import { mangoSite } from './mango.js'
 import { growConvallaria } from './convallaria.js'
 import { growLemon } from './lemon.js'
+import { growSweetOrange } from './sweet-orange.js'
 import { growPricklyPear } from './prickly-pear.js'
 
 // Attachments sharing a cluster fall together. Independent RNG streams mean
@@ -79,6 +80,7 @@ export function growForm(ctx) {
     case 'street':
       return growStreetTree(kit)
     case 'crown':
+      if (sp.id === 'sweet-orange') return growSweetOrange(kit)
       if (sp.id === 'black-locust') return growBlackLocust(kit)
       return sp.id === 'eurasian-aspen' ? growAspen(kit) : canopy(kit)
     case 'evergreen':

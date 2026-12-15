@@ -1,6 +1,7 @@
 import { Color, SphereGeometry, Vector3 } from 'three'
 import { leafTint } from './condition.js'
 import { drawMango, mangoMesh } from './mango.js'
+import { drawOrange, orangeMesh } from './sweet-orange.js'
 
 const tau = 2 * Math.PI
 // SphereGeometry duplicates the UV seam and leaves two unused pole
@@ -112,6 +113,19 @@ function cropParts(p, head, detail, emit) {
         for (let j = -1; j <= 1; j++) ray(a + 0.628 + j * 0.14, 0.53, 0.78, 0.056, 0.05, tint, 1.08)
     }
     oval(point(cup ? 0.52 : 0.29), 0.22, cup ? 0.46 : 0.21, '#edb338')
+  } else if (street === 'orangeBloom') {
+    // Five waxy petals cup an inner ring of stamens.
+    for (let j = 0; j < 5; j++) {
+      const a = rank * tau + (j * tau) / 5
+      ray(a, 0.36, 1, 0.326, 0.12, tint, 0.96 + 0.11 * (j % 2))
+      if (detail) {
+        for (const side of [-1, 1]) {
+          const tip = ray(a + side * 0.29, 0.46, 0.289, 0.034, 0.034, '#ffe6a1', 1)
+          oval(tip, 0.065, 0.071, '#f4b122')
+        }
+      }
+    }
+    oval(point(0.23), 0.186, 0.27, '#f3ac1b')
   } else if (street === 'mangoBud' || street === 'mangoBloom') {
     const bloom = street === 'mangoBloom'
     const n = [6, 11, 17][detail]
@@ -249,6 +263,7 @@ function cropParts(p, head, detail, emit) {
 // the opaque middle of the leaf atlas, including on the lobed plane leaf.
 export function streetCropMesh(buf, p, head, poly, detailed) {
   if (head.street === 'mango') return mangoMesh(buf, p, head, poly, detailed)
+  if (head.street === 'orange') return orangeMesh(buf, p, head, poly, detailed)
   const detail = poly ? 0 : detailed ? 2 : 1
   cropParts(p, head, detail, (center, x, y, z, color) => {
     const small = Math.max(x.length(), y.length()) < 0.21 * head.radii.x
@@ -273,6 +288,7 @@ export function streetCropMesh(buf, p, head, poly, detailed) {
 
 export function drawStreetCrop(p, head) {
   if (head.street === 'mango') return drawMango(p, head)
+  if (head.street === 'orange') return drawOrange(p, head)
   const art = []
   cropParts(p, head, 1, (center, x, y, z, color) => {
     // Project the ellipsoid onto the XY plane. The eigenvectors of

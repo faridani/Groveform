@@ -1,0 +1,11 @@
+{
+  "species": "sweet-orange",
+  "seed": 4281,
+  "season": "winter",
+  "style": "natural",
+  "animation": "shake",
+  "litter": true,
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}
