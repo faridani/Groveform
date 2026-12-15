@@ -142,6 +142,49 @@ function cropParts(p, head, detail, emit) {
         color,
       )
     }
+  } else if (street === 'almondBloom') {
+    // Overlapping petals with a pink eye and a ring of golden anthers.
+    for (let i = 0; i < 5; i++) {
+      const a = rank * tau + (i * tau) / 5
+      ray(a, 0.288 + 0.06 * Math.sin(a * 3), 1.07, 0.406, 0.124, tint, 0.91 + 0.087 * (i % 3))
+    }
+    oval(point(0.158), 0.314, 0.123, '#cb667d')
+    const count = [3, 6, 12][detail]
+    for (let i = 0; i < count; i++) {
+      const a = tau * (rank + i / count)
+      const tip = ray(a, 0.365, 0.278, 0.029, 0.027, '#fff4ce', 1)
+      oval(tip, 0.068, 0.054, '#e79e23')
+    }
+  } else if (street === 'almondDrupe' || street === 'almondSplit') {
+    const split = street === 'almondSplit'
+    const turn = rank * tau
+    oval(point(0.25), 0.068, 0.29, '#7b6535')
+    if (split) {
+      // The dry hull pulls apart along the seam, showing a tan shell.
+      oval(point(1.375), 0.576, 0.986, '#d3a165')
+      oval(point(2.215), 0.214, 0.241, '#c48d4e')
+    }
+    for (let i = 0; i < 2; i++) {
+      const a = turn + i * Math.PI
+      const radialAxis = radial(a)
+      const at = point(1.29, a, split ? 0.666 : 0.25)
+      const along = axis
+        .clone()
+        .multiplyScalar(1.029 * r)
+        .addScaledVector(radialAxis, (split ? 0.394 : 0.069) * r)
+      const side = radial(a + Math.PI / 2).multiplyScalar(0.653 * r)
+      const face = along
+        .clone()
+        .cross(side)
+        .setLength((split ? 0.194 : 0.483) * r)
+      emit(
+        at,
+        side,
+        face,
+        along,
+        leafTint(new Color(tint).multiplyScalar(shade * (1.07 - 0.21 * i)), p, rank),
+      )
+    }
   } else if (street === 'coffeeBloom') {
     // A white five-lobed star at the mouth of a short flower tube.
     oval(point(0.584), 0.159, 0.639, tint, 0.81)

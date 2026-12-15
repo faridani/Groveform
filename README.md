@@ -2,7 +2,7 @@
 
 [**Open Groveform in your browser**](https://faridani.github.io/Groveform/)
 
-Groveform is a procedural plant editor with [87 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [88 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -252,6 +252,10 @@ The [dandelion example](Examples/dandelion.json) exports a 30 cm plant with five
 **Arabica Coffee** (`arabica-coffee`) models a 2.5 m cultivated *Coffea arabica*. [FAO estimates that Arabica accounts for about 60% of coffee production worldwide](https://www.fao.org/coffee). Paired horizontal branches carry [opposite leaves and clusters of five-petalled flowers](https://ask.ifas.ufl.edu/publication/HS306). The season control follows one crop from spring flowers to green cherries, ripe red cherries and a smaller late crop. [Generate the ripe tree in wind](Examples/arabica-coffee.json).
 
 ![Arabica Coffee with white flowers and clusters of green, red and dark ripe cherries](docs/gallery/arabica-coffee-seasons.gif)
+
+**Almond Tree** (`almond`) uses the [California open-vase training system](https://ipm.ucanr.edu/PMG/GARDEN/FRUIT/CULTURAL/almondtraining.html) for a [widely cultivated nut crop](https://fas.usda.gov/data/production/commodity/0577400). Find it under [*Prunus amygdalus* or *Prunus dulcis*](https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A60439867-2/general-information). The [five-petalled blossoms open before the leaves](https://extension.usu.edu/treebrowser/catalog/almond). Green fruit grows on the same spurs, then the hulls split to expose the shells. [Shake blossoms from the bare branches](Examples/almond.json).
+
+![Almond Tree with pale spring blossoms, green almonds, golden leaves and bare winter branches](docs/gallery/almond-seasons.gif)
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 

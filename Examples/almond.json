@@ -1,0 +1,13 @@
+{
+  "species": "almond",
+  "seed": 4281,
+  "season": "spring",
+  "style": "natural",
+  "bloomsize": 112,
+  "wind": 28,
+  "animation": "shake",
+  "shed": 65,
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}

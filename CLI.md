@@ -170,6 +170,10 @@ Run `node tools/cli.mjs generate --input Examples/lily-of-the-valley.json` for a
 
 Add `--season autumn --animation shake --shed 50 --litter true --detail high --target unreal --out generated/valley-autumn` to drop the berries and keep the leaves. Winter supports static and wind exports. The SVG marks each flower or fruit group with a `data-stage` value of `bud`, `bell`, `green` or `ripe`.
 
+## Almond Tree
+
+Run `node tools/cli.mjs generate --input Examples/almond.json` for an [Almond Tree shedding spring blossoms](Examples/almond.json). Choose `--season summer --animation wind` for green fruit or `--season autumn` to shake split hulls. In spring `--bloom 0` leaves only the bare branches, so choose a static export or wind when disabling the flowers.
+
 ## Arabica Coffee
 
 Run `node tools/cli.mjs generate --input Examples/arabica-coffee.json` for [Arabica Coffee with ripe cherries](Examples/arabica-coffee.json). Add `--season spring` for white flowers or `--season summer` for green fruit. Use `--branches 10` to grow ten tiers of opposite branches and `--bloom 0` to clear the crop without thinning the leaves.

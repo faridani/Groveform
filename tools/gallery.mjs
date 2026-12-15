@@ -1075,6 +1075,7 @@ try {
     ['river-red-gum', 1.01],
     ['black-spruce', 1.04],
     ['arabica-coffee', 1.04],
+    ['almond', 1.04],
   ]) {
     for (const season of seasons) {
       await plant({ id, season, labels: seasons, active: season, zoom })
