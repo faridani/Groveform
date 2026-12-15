@@ -2,6 +2,7 @@ import * as T from 'three'
 import { surfaceLamps } from './styling.js'
 import { byID, rng } from './catalog.js'
 import { windStations } from './physics.js'
+import { defaultFriction } from './parameters.js'
 
 const textures = new Map()
 export async function loadBark() {
@@ -321,6 +322,7 @@ export function motionUniforms() {
     windCarry: { value: 0 },
     keepLitter: { value: 0 },
     groundSlide: { value: 0 },
+    groundFriction: { value: defaultFriction },
     groundBounce: { value: 0 },
     rebounds: { value: 1 },
     lifetime: { value: 9 },
@@ -334,7 +336,7 @@ export function motionUniforms() {
 // Match physics.js in the shadow and color passes. For very short falls,
 // expand the distance near zero to avoid cancellation in single precision.
 const risingAir = `
-  uniform float updraft, leafGlide, windCarry;
+  uniform float updraft, leafGlide, windCarry, groundFriction;
   uniform int rebounds;
   float distanceInAir(float u, float r) {
     if (u < .04) return .5*(1.-r*r)*u*u*(1.-2.*r*u/3.+(3.*r*r-1.)*u*u/6.);
@@ -505,7 +507,7 @@ export function addMotion(mesh, uniforms, leaf, style) {
             }
             vec2 momentum=shift+carryMomentum+exitDir*(leafGlide*hitSpeed*contact/flightParams.z);
             float speed=groundSlide*retention*length(momentum)*flightParams.z/contact;
-            float stopTime=min(groundSlide,min(contact,speed/(.08*g)));
+            float stopTime=min(groundSlide,min(contact,speed/(groundFriction*g)));
             float dt=min(stopTime,remaining);
             float skid=stopTime>0.?dt*(1.-.5*dt/stopTime):0.;
             shift+=momentum*(groundSlide*(airTime+retention*skid)/contact);

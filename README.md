@@ -337,6 +337,12 @@ Run `node tools/cli.mjs generate --input Examples/rebounds.json` for the [ginkgo
 
 **Ground slide** controls how much sideways speed a leaf keeps at each bounce. At 0% the leaf stops moving sideways on contact. At 80% it keeps 80% of its speed through the first hop and 64% through the second. Friction slows the final slide to a stop.
 
+**Ground friction** sets how quickly the leaf slows down after its last hop. Try the [autumn apple tree](Examples/ground-friction.json) with **Keep fallen leaves** on and **Ground slide** at 100%. At **0.02** the leaves slide farther from the trunk. At **0.85** they collect closer to where they landed. Earlier projects use **0.08**.
+
+![Two apple trees shake together. Leaves skid farther on the left at 0.02 friction and stop sooner on the right at 0.85.](docs/gallery/apple-friction.gif)
+
+The readout estimates the final skid of a sample leaf falling from the top. It excludes drift and bounces. **Time limit** means the duration already reached the shorter of the fall time and the slide setting in seconds (up to one second at 100%). Lower friction then leaves that sample unchanged. Run `node tools/cli.mjs generate --input Examples/ground-friction.json` for the tree on the right. Add `--friction 0.02 --out generated/slick` for the left.
+
 ## Choose an export
 
 | Output | Use |
@@ -372,7 +378,7 @@ Use Node 22 or newer. After cloning, run `npm ci`, then `npm run dev`. This buil
 
 - `npm test` checks growth, deterministic seeds, seasons, input limits, physical scale and motion data.
 - `npm run test:browser` exercises the interface and validates a wind GLB with the Khronos validator. Run it with the local server running on port 4692 and Chrome installed.
-- `npm run test:pages` checks the built editor under the `/Groveform/` path in Chrome. Add `-- --live` to check the published site. The [Pages workflow](.github/workflows/pages.yml) builds and deploys only `dist/` on each push to `main`.
+- `npm run test:pages` checks the built editor under the `/Groveform/` path in Chrome. Run `node tests/pages.mjs --live` to verify project files, exports and ground friction on the published site. The [Pages workflow](.github/workflows/pages.yml) builds and deploys only `dist/` on each push to `main`.
 - `node tests/browser.mjs exports` checks both shedding clips, the Cycles output and low-poly packages. `node tests/browser.mjs studio high` produces and checks the detailed studio ZIP.
 - `npm run test:library` selects every card in the editor, checks filters, search and favorites, and saves the spring cherry.
 - `npm run test:controls` exercises the style selector, growth controls, wind and fall settings, health, undo, save, reopening and mobile layout.

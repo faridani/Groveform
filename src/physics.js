@@ -1,6 +1,6 @@
 // Shared motion model. Positions use normalized growth units. Vertical travel
 // is evaluated in metres, then converted back to the mesh's coordinate space.
-import { stress } from './parameters.js'
+import { defaultFriction, stress } from './parameters.js'
 
 export const tau = Math.PI * 2
 export const clamp = (x) => Math.min(1, Math.max(0, x))
@@ -68,6 +68,7 @@ export function motionSettings(p, meters = p.height, event) {
     carry: p.windOn && p.drag ? ((p.windcarry ?? 0) * p.wind) / 100 : 0,
     litter: p.litter,
     slide: retainedSpeed(p),
+    friction: retainedSpeed(p) ? (p.friction ?? defaultFriction) : defaultFriction,
     bounce: restitution(p),
     rebounds: reboundCount(p),
   }
@@ -316,13 +317,24 @@ function groundMotion(s, elapsed, height, drag, contact, offsetX, offsetZ, exitX
   const speed =
     (s.slide * retention * Math.hypot(offsetX + exitX * carry, offsetZ + exitZ * carry) * s.meters) /
     contact
-  const stop = Math.min(s.slide, contact, speed / (0.08 * s.gravity))
+  // Kinetic friction opposes motion at μg. Preserve the time limits of
+  // existing clips even on slick ground or after a very short fall.
+  const brakingTime = speed / (s.friction * s.gravity)
+  const stop = Math.min(s.slide, contact, brakingTime)
   const time = Math.min(stop, remaining)
   const skid = stop ? time * (1 - (0.5 * time) / stop) : 0
   const travel = 1 + (s.slide * (airTime + retention * skid)) / contact
-  return { hop, travel, runout: carry * (travel - 1) }
+  return { hop, travel, runout: carry * (travel - 1), speed, stop, capped: stop < brakingTime }
 }
-export function flight(s, rank, cy, t) {
+// Run the actual descent of a mid-ranked leaf from the canopy. Report
+// only the final skid, excluding horizontal motion during rebounds.
+export function skidPreview(p) {
+  const sample = { distance: 0, seconds: 0, capped: false }
+  if (retainedSpeed(p)) flight(motionSettings(p), 0.5, 1, Infinity, sample)
+  return sample
+}
+
+export function flight(s, rank, cy, t, sample) {
   const elapsed = Math.max(0, t - releaseTime(s, rank, cy))
   const distance = Math.max(0.0001, cy * s.meters)
   const k = s.drag * (0.52 + 0.48 * rank)
@@ -402,6 +414,11 @@ export function flight(s, rank, cy, t) {
     travel = ground.travel
     glideX += exitX * ground.runout
     glideZ += exitZ * ground.runout
+    if (sample) {
+      sample.distance = 0.5 * ground.speed * ground.stop
+      sample.seconds = ground.stop
+      sample.capped = ground.capped
+    }
   }
   // Flatten at each contact and open slightly during the rebound.
   const settle = smooth((f - 0.83) / 0.17) * (1 - clamp((hop * s.meters) / distance))

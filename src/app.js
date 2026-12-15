@@ -54,7 +54,15 @@ import {
 import { hasShedParts } from './grow.js'
 import { Viewport } from './viewport.js'
 import { exportModel } from './export.js'
-import { clipDuration, dropTime, motionSettings, tau, windBend, windCarry } from './physics.js'
+import {
+  clipDuration,
+  dropTime,
+  motionSettings,
+  skidPreview,
+  tau,
+  windBend,
+  windCarry,
+} from './physics.js'
 import {
   decoration,
   defaultGradientColor,
@@ -438,6 +446,19 @@ function syncPhysics() {
       ? 'Each hop reaches ' + height + '% of the previous hop’s height.'
       : 'Raise Ground bounce to see successive hops.'
   }
+  const skid = $('frictionInfo')
+  skid.hidden = !p.litter
+  if (!skid.hidden) {
+    const { distance, seconds, capped } = skidPreview(p)
+    skid.textContent = p.slide
+      ? 'Canopy leaf · ' +
+        (distance * 100).toFixed(1) +
+        ' cm skid in ' +
+        seconds.toFixed(2) +
+        ' s' +
+        (capped ? ' (time limit)' : '')
+      : 'Raise Ground slide to let leaves skid.'
+  }
   for (const button of all('[data-weather]')) {
     const values = winds[button.dataset.weather]
     pressed(button, p.windOn && Object.keys(values).every((k) => p[k] === values[k]))
@@ -745,6 +766,12 @@ function setup() {
   )
   for (const id of ['bounce', 'n-bounce', 'rebounds', 'n-rebounds'])
     $(id).setAttribute('aria-describedby', 'reboundInfo')
+  $('friction').parentElement.insertAdjacentHTML(
+    'afterend',
+    '<p class="note" id="frictionInfo" hidden title="Estimated skid after the last hop for a sample leaf from the top. Ground slide and fall time limit how long a skid can last."></p>',
+  )
+  for (const id of ['slide', 'n-slide', 'friction', 'n-friction'])
+    $(id).setAttribute('aria-describedby', 'frictionInfo')
   setupProperties()
   listenFields()
   refreshIcons()

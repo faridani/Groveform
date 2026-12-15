@@ -386,6 +386,7 @@ export class Viewport {
     m.leafGlide.value = settings.glide
     m.windCarry.value = settings.carry
     m.groundSlide.value = settings.slide
+    m.groundFriction.value = settings.friction
     m.groundBounce.value = settings.bounce
     m.rebounds.value = settings.rebounds
     m.shakeWave.value.set(settings.travel, settings.force, settings.decay, settings.omega)
@@ -437,7 +438,11 @@ export class Viewport {
       this.vectorRig.roots ||
       this.settings.pressure ||
       ((this.settings.waveNumber || this.settings.tilt || this.settings.root) && this.m.breeze.value) ||
-      ((this.settings.glide || this.settings.carry || this.settings.rebounds > 1) && this.m.loss.value)
+      ((this.settings.glide ||
+        this.settings.carry ||
+        this.settings.slide ||
+        this.settings.rebounds > 1) &&
+        this.m.loss.value)
     ) {
       // Fit bent stems and detached layers on a copy so an export
       // never changes the live camera.
@@ -507,6 +512,7 @@ export class Viewport {
         (sample ||
           this.settings.glide ||
           this.settings.carry ||
+          this.settings.slide ||
           this.settings.pressure ||
           this.settings.rebounds > 1) &&
         this.m.loss.value

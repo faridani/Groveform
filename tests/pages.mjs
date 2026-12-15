@@ -85,8 +85,41 @@ try {
       await page.screenshot({ path: dir + '/editor.png' })
     }
   }
+  // Reopen a resting ground layer so that only the friction uniform
+  // changes. Compare the WebGL pixels without controls or toast messages.
+  Object.assign(project.plant, {
+    mode: '3D',
+    style: 'Low poly',
+    loss: 0.9,
+    windOn: false,
+    litter: true,
+    slide: 100,
+    friction: 0.02,
+  })
+  await page.setInputFiles('#inputFile', {
+    name: 'litter.grove.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(project)),
+  })
+  await page.waitForFunction(() => document.querySelector('#n-friction')?.value === '0.02')
+  await page.click('#physicsTab')
+  const pixels = async () =>
+    page.locator('#viewport canvas:visible').evaluate(async (canvas) => {
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+      return canvas.toDataURL()
+    })
+  const slick = await pixels()
+  await page.fill('#n-friction', '0.85')
+  await page.press('#n-friction', 'Enter')
+  assert((await pixels()) !== slick, 'Ground friction did not change the rendered litter')
+  await page.click('#undo')
+  assert((await pixels()) === slick, 'Undo did not restore the original skid distances')
   assert.deepEqual(errors, [])
-  console.log(site, library.length, 'cards, project save and open, SVG, sprites and animated GLB passed')
+  console.log(
+    site,
+    library.length,
+    'cards, project save and open, SVG, sprites, animated GLB and ground friction passed',
+  )
 } finally {
   await browser.close()
 }

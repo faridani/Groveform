@@ -803,6 +803,54 @@ try {
   )
   number = 0
 
+  // Compare the same shake over two surfaces, keeping the release and impact speeds fixed.
+  for (const friction of [0.02, 0.85]) {
+    const title = 'Friction ' + friction.toFixed(2)
+    await plant({
+      id: 'apple',
+      season: 'Autumn',
+      options: {
+        seed: 4281,
+        height: 4,
+        width: 0.74,
+        branches: 6,
+        size: 155,
+        fullness: 33,
+        shed: 92,
+        gravity: 0.8,
+        drag: 70,
+        litter: true,
+        slide: 100,
+        friction,
+      },
+      zoom: 0.76,
+      labels: [title],
+      active: title,
+    })
+    await advance([0.25, 0.64])
+    await capture(4)
+    await page.evaluate(() => window.gallery.effect('shake'))
+    for (let i = 0; i < 44; i++) {
+      await advance()
+      await capture(i === 43 ? 8 : 1)
+    }
+  }
+  encode(
+    'apple-friction',
+    [0, 55].flatMap((start) => [
+      '-framerate',
+      '25/2',
+      '-start_number',
+      String(start),
+      '-i',
+      join(frames, '%d.png'),
+    ]),
+    '[0:v][1:v]hstack=inputs=2,trim=end_frame=55,scale=702:486:flags=lanczos,' +
+      'drawbox=x=350:y=0:w=2:h=ih:c=white:t=fill,' +
+      palette,
+  )
+  number = 0
+
   // Replay Test bend at half speed, with the same plant and push on both sides.
   for (const shaketravel of [0, 260]) {
     const title = 'Shake travel ' + shaketravel + ' ms'

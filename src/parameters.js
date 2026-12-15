@@ -345,6 +345,7 @@ export const fallParameters = {
     'Slow falling foliage with rising air. Needs air resistance and works independently of horizontal wind.',
   ],
 }
+export const defaultFriction = 0.08
 export const groundParameters = {
   bounce: [
     0,
@@ -372,6 +373,15 @@ export const groundParameters = {
     'Ground slide',
     '%',
     'Keep a share of sideways speed on landing. Friction slows fallen leaves to a stop.',
+  ],
+  friction: [
+    0.01,
+    1,
+    0.01,
+    defaultFriction,
+    'Ground friction',
+    '',
+    'Coefficient of sliding friction after the last hop. Use a low value for slick ground and a high value for rough soil. Requires Ground slide.',
   ],
 }
 export const dynamics = { ...windParameters, ...fallParameters, ...groundParameters }

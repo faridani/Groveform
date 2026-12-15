@@ -99,6 +99,7 @@ For a single job with all three dimensions, run `node tools/cli.mjs generate --i
 | `--bounce` | Ground bounce from 0 to 100 percent. Defaults to 0. Use `--animation shake --litter true --bounce 85 --slide 50` for one rebound followed by a slide. Ignored when litter is off. |
 | `--rebounds` | Number of hops from 1 to 4, default 1. Requires `--litter true` and nonzero `--bounce`. For a series of shorter hops try `--animation die --litter true --bounce 100 --rebounds 4 --slide 85` or the [ginkgo Shake example](Examples/rebounds.json). Multiple hops add morph targets. Read `durationSeconds` for the full clip length. |
 | `--slide` | Sideways speed retained at each bounce or landing, from 0 to 100 percent. Defaults to 0. Use `--animation shake --litter true --slide 80` for a short skid before the leaves stop. Ignored when litter is off. |
+| `--friction` | Sliding friction coefficient from 0.01 to 1 in steps of 0.01. Defaults to 0.08. Use `--litter true --slide 100 --friction 0.85` for a quick stop or `--friction 0.02` for slick ground. Friction acts after the final bounce. The skid lasts at most the fall time or the slide percentage divided by 100 in seconds, whichever is shorter. Try the [apple tree shake](Examples/ground-friction.json). |
 | `--dead`, `--loss` | Initial state, a boolean and the fraction of canopy already removed from 0 to 1. |
 | `--target`, `--out` | unity, unreal or both (default). Output root defaults to `generated`. Each folder is named `<species>-<seed>`. |
 

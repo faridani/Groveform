@@ -1,0 +1,20 @@
+{
+  "species": "apple",
+  "seed": 4281,
+  "season": "autumn",
+  "height": 4,
+  "width": 0.74,
+  "branches": 6,
+  "size": 155,
+  "fullness": 33,
+  "animation": "shake",
+  "shed": 92,
+  "gravity": 0.8,
+  "drag": 70,
+  "litter": true,
+  "slide": 100,
+  "friction": 0.85,
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}

@@ -51,6 +51,7 @@ try {
       glide: 71,
       litter: true,
       slide: 77,
+      friction: 0.47,
       bounce: 94,
       rebounds: 3,
     }
@@ -74,6 +75,7 @@ try {
     assert.equal(manifest.parameters.gradient, -78)
     assert.equal(manifest.parameters.gradientcolor, '#fa7b35')
     assert.equal(manifest.parameters.slide, 77)
+    assert.equal(manifest.parameters.friction, 0.47)
     assert.equal(manifest.parameters.rebounds, 3)
     assert.equal(manifest.parameters.glide, 71)
     assert.equal(manifest.parameters.windcarry, 2.45)
@@ -84,11 +86,13 @@ try {
     const { preview, project, unity, unreal, textures } = manifest.files
     const saved = JSON.parse(await readFile(join(model.folder, project), 'utf8'))
     assert.equal(saved.plant.rebounds, 3)
+    assert.equal(saved.plant.friction, 0.47)
     assert.equal(saved.plant.crowntilt, 91)
     assert.equal(saved.plant.rootsway, 73)
     const data = await readFile(join(model.folder, unreal))
     const baked = JSON.parse(data.toString('utf8', 20, 20 + data.readUInt32LE(12)))
     assert.equal(baked.nodes.find((n) => n.extras?.groveform).extras.groveform.rebounds, 3)
+    assert.equal(baked.nodes.find((n) => n.extras?.groveform).extras.groveform.friction, 0.47)
     assert.equal(baked.nodes.find((n) => n.extras?.groveform).extras.groveform.crowntilt, 91)
     assert.equal(baked.nodes.find((n) => n.extras?.groveform).extras.groveform.rootsway, 73)
     const foliage = baked.nodes.find((n) => n.name === 'Foliage')
