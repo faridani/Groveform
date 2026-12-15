@@ -569,18 +569,34 @@ export function illustration(p, rig) {
   if (
     sp.kind === 'street' ||
     sp.kind === 'holly' ||
+    sp.kind === 'waling-waling' ||
+    sp.kind === 'jade-vine' ||
     sp.kind === 'dandelion' ||
     sp.kind === 'convallaria'
   ) {
     // Include the whole ornament, including its stalk or pendant lobes.
     const reach =
-      sp.kind === 'street' ? 2 : sp.kind === 'holly' ? 3.3 : sp.kind === 'convallaria' ? 2.6 : 1.5
+      sp.kind === 'waling-waling'
+        ? 2.5
+        : sp.kind === 'jade-vine'
+          ? 4.5
+          : sp.kind === 'street'
+            ? 2
+            : sp.kind === 'holly'
+              ? 3.3
+              : sp.kind === 'convallaria'
+                ? 2.6
+                : 1.5
     for (const { center, radii } of ornaments) {
       top = Math.max(top, q(center.y + reach * radii.x + 0.025))
       span = Math.max(span, q(2 * (Math.abs(center.x) + reach * radii.x + 0.025)))
     }
   }
-  if (['holly', 'traveler', 'dandelion', 'convallaria'].includes(sp.kind)) {
+  if (
+    ['holly', 'coffee', 'waling-waling', 'hapuu', 'traveler', 'dandelion', 'convallaria'].includes(
+      sp.kind,
+    )
+  ) {
     for (const { base, tip, side, bow } of blades) {
       const margin = 1.25 * side.length() + 0.035
       top = Math.max(top, q(Math.max(base.y, tip.y) + margin + bow))

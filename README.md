@@ -2,7 +2,7 @@
 
 [**Open Groveform in your browser**](https://faridani.github.io/Groveform/)
 
-Groveform is a procedural plant editor with [91 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [101 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -124,10 +124,6 @@ Use **Leaf gradient** to blend a second color into the upper leaves with a posit
 
 ![The same silver birch with orange lower leaves at −100%, summer green at 0% and orange upper leaves at +100%](docs/gallery/birch-gradient.png)
 
-**Jade Vine** (`jade-vine`) is a Philippine rainforest liana trained on twisting woody stems, with glossy trifoliate leaves. [Kew](https://www.kew.org/plants/jade-vine) describes stems to 18 m and pendent flower trusses to 3 m; [Singapore's NParks](https://www.nparks.gov.sg/florafaunaweb/flora/1/5/1506) notes the claw-shaped blue-green flowers and fleshy beaked pods. Spring carries the long turquoise claw chains, Summer a shorter flush with pods, and Autumn and Winter keep evergreen foliage with mint bud chains. **Cluster size** scales each hanging chain from its shoot. Run `node tools/cli.mjs generate --input Examples/jade-vine.json` to export the [spring example](Examples/jade-vine.json) with a wind loop, SVG and sprite sheet.
-
-![Jade vine with turquoise spring claw chains, a shorter summer flush with pods, and mint bud chains under evergreen autumn and winter leaves](docs/gallery/jade-vine-seasons.gif)
-
 **Japanese Wisteria** (`wisteria`) grows as a trained tree with winding stems. Choose Spring for long hanging violet flower clusters, Summer for a lighter bloom or Autumn for gold foliage. **Flower size** scales each hanging cluster from its branch. **Flower density** thins whole clusters. Run `node tools/cli.mjs generate --input Examples/wisteria.json` to export the [spring example](Examples/wisteria.json) with a wind loop, SVG and sprite sheet.
 
 **Sacred Lotus** (`lotus`) has cupped leaves with radial veins, upright spring buds, layered pink summer flowers and autumn seed heads. **Flower stems** controls the size of the clump. **Variegation** adds pale rims to the leaves. Run `node tools/cli.mjs generate --input Examples/lotus.json` for a [summer lotus](Examples/lotus.json) with wind, a watercolor SVG and eight isometric views.
@@ -138,10 +134,6 @@ Use **Leaf gradient** to blend a second color into the upper leaves with a posit
 
 **Crimson Bottlebrush** (`bottlebrush`) grows narrow evergreen leaves on a fan of woody canes. Red flower spikes with gold tips open in spring and summer. Autumn brings clusters of brown seed capsules. Adjust **Canes** and **Flower size** or run `node tools/cli.mjs generate --input Examples/bottlebrush.json` for a [summer shrub](Examples/bottlebrush.json) with a wind loop, SVG artwork and eight isometric views.
 
-**ʻŌhiʻa Lehua** (`ohia-lehua`) is [Hawaiʻi's most abundant native tree](https://www.fs.usda.gov/psw/publications/conard/psw_1990_conard001_adee.pdf), endemic to the islands and first to colonize new lava. The preset grows an upright, gnarled trunk into an irregular evergreen crown of small, leathery oval leaves, with bronze-tinged spring growth. Red lehua pompoms of long stamens crown the shoot tips at their spring peak, thin through summer, give way to small woody autumn capsules and return sparsely in winter, since [individual trees may flower at any time of year](https://gms.ctahr.hawaii.edu/gs/handler/getmedia.ashx?moid=6364&dt=3&g=12). Use `--accent` to try the yellow and orange flower forms. Run `node tools/cli.mjs generate --input Examples/ohia-lehua.json` for a [spring tree in the wind](Examples/ohia-lehua.json) with an SVG illustration and eight isometric views.
-
-![ʻŌhiʻa lehua with red spring pompoms, a thinner summer bloom, woody autumn capsules and sparse winter flowers on an evergreen crown](docs/gallery/ohia-lehua-seasons.gif)
-
 **Lemon Tree** (`lemon`) has a low, branching trunk and arching shoots. Spring adds five-petaled white blossoms. The summer lemons turn golden in autumn, and fewer fruits hang among the darker winter leaves. Adjust **Fruit size** to change the rind and stem together. Run `node tools/cli.mjs generate --input Examples/lemon.json` for a [summer tree](Examples/lemon.json) with a shake animation, watercolor artwork and eight isometric views.
 
 **Prickly Pear** (`prickly-pear`) grows chains of flattened pads on a short woody base. Spring brings golden flowers, Summer adds red fruit, Autumn deepens the fruit to purple and Winter leaves the pads bare. Adjust **Arms** and **Pad width** to shape the cactus. In Summer, set **Leaves per shake** to **25%** and shake once to drop the fruit while keeping every pad. Run `node tools/cli.mjs generate --input Examples/prickly-pear.json` for a [flowering cactus](Examples/prickly-pear.json) with a wind loop, SVG and eight isometric views.
@@ -149,10 +141,6 @@ Use **Leaf gradient** to blend a second color into the upper leaves with a posit
 **Hardy Fuchsia** (`fuchsia`) grows pairs of leaves along arching canes. Spring buds open into red and violet flowers in summer. Each flower falls as a unit when shaken. Autumn brings dark berries, and winter reveals the bare canes. Adjust **Canes** and **Flower size** to change the silhouette. Large flowers scale down near the soil. The [summer example](Examples/fuchsia.json) includes a wind loop, editable SVG and eight isometric views.
 
 ![Hardy Fuchsia swaying through spring buds, summer flowers, autumn berries and bare winter canes](docs/gallery/fuchsia-seasons.gif)
-
-**Waling-Waling** (`waling-waling`) is the [Mindanao orchid *Vanda sanderiana*](https://philippines.fieldmuseum.org/natural-history/narrative/4145), shown mounted on a short trunk section as it grows on dipterocarp trunks in the wild. Two ranks of strap leaves climb each monopodial stem while thick silvery aerial roots grip the mount. Spikes from the upper leaf axils carry large flat flowers with pale rose upper tepals and broad lower sepals [netted with dark red veins](https://www.orchidspecies.com/euanthesanderiana.htm). Buds open through summer to an autumn peak, a few blooms linger into winter, and the leaves stay green all year. The [autumn example](Examples/waling-waling.json) includes wind, a vector illustration and eight isometric views.
-
-![Waling-Waling turning in the wind through spring buds, summer blooms, an autumn peak and a few winter flowers above evergreen strap leaves](docs/gallery/waling-waling-seasons.gif)
 
 **Frangipani** (`frangipani`) grows two fans of leaves on each forked bough. Pink buds open into pinwheel flowers with five ivory petals and a golden throat. Try changing the flower color to paint just the curled edges. In autumn, paired seed pods hang from the tips. The [summer example](Examples/frangipani.json) includes wind, a vector illustration and eight isometric views.
 
@@ -165,10 +153,6 @@ Use **Leaf gradient** to blend a second color into the upper leaves with a posit
 **Hansa Rose** (`rose`) grows on prickly canes with five leaflets per leaf. Switch from Spring to Summer to see each bud open into a spiral of 22 curled petals. Autumn replaces the blooms with scarlet rose hips. In Winter, use **Shake** to drop the remaining dark hips or set **Hip density** to zero to see the bare canes. The [summer example](Examples/rose.json) includes wind, an editable SVG and eight isometric views. The double flowers and hips draw on the [Royal Horticultural Society’s Hansa rose profile](https://www.rhs.org.uk/plants/39334/rosa-rugosa-hansa/details).
 
 ![Hansa Rose swaying through spring buds, layered pink summer flowers, red autumn hips and dark winter fruit](docs/gallery/rose-seasons.gif)
-
-**Hāpuʻu** (`hapuu`) lifts a crown of huge arching bipinnate fronds on a single fibrous trunk rough with old stipe bases. New fronds uncoil from the crown heart as fiddleheads wrapped in golden pulu, most of them in the spring flush; the crown itself stays green through winter, since a fern makes spores under its leaflets instead of flowers. Increase **Fronds** to thicken the crown, or set **Fiddlehead density** to zero to hide the crosiers. The [spring example](Examples/hapuu.json) includes a wind loop, an SVG illustration and eight isometric views. The model follows the [Native Plants of Hawaiʻi profile](https://www.nativeplantsofhawaii.org/c/cibotium-glaucum) of this endemic Hawaiian tree fern.
-
-![Hāpuʻu turning in the wind with a spring flush of golden fiddleheads and an evergreen frond crown through summer, autumn and winter](docs/gallery/hapuu-seasons.gif)
 
 **Traveler’s Tree** (`traveler`) spreads a fan of broad, split leaves above a ringed trunk. Orbit the [summer example](Examples/traveler.json) to see the two rows of stalks nearly line up. Increase **Stalks** to fill the fan, or lower **Fullness** to expose the outer stalks. In Autumn, **Shake** drops the blue seeds with their boat-shaped bracts. Groveform uses seasons to show different stages. The living tree can flower and fruit year-round, as described by [University of Florida Extension](https://ask.ifas.ufl.edu/publication/st565).
 
@@ -201,10 +185,6 @@ The [dandelion example](Examples/dandelion.json) exports a 30 cm plant with five
 - Search for **Brisbane Box** or **brush box**. Its [white flowers](https://plantselector.botanicgardens.sa.gov.au/Plants/Details/141) appear in spring and summer. Switch to autumn for woody capsules.
 - Compare the [southern magnolia’s ivory flowers and red seeds](https://facilities.utah.edu/tree-tour/tree-display.php?tree_name=southern-magnolia) by switching from spring to autumn. Its broad, glossy leaves stay green through winter.
 
-**Koa** (`koa`) is [endemic to the Hawaiian Islands](https://plants.usda.gov/DocumentLibrary/factsheet/pdf/fs_acko.pdf) and typically grows 15–25 m tall on a straight trunk. Mature trees bear no true leaves: [sickle-shaped phyllodes](http://www.agroforestry.net/tti/Acacia-koa.pdf), flattened leaf stalks 7–25 cm long, hang from the spreading crown. The [winter example](Examples/koa.json) shows the [pale yellow spherical flower heads](https://www.fs.usda.gov/psw/publications/allen/psw_2002_allen001.pdf) at their mid-to-late winter peak. Switch to summer or autumn for the flat seed pods.
-
-![Koa retaining grey-green phyllodes as cream flower heads give way to flat green and brown seed pods](docs/gallery/koa-seasons.gif)
-
 **Scots Pine** (`scots-pine`) grows paired needles on spreading branches, with [copper bark higher on the trunk](https://forest.jrc.ec.europa.eu/en/european-atlas/qr-trees/scots-pine/). In the [autumn wind example](Examples/scots-pine.json), reduce **Maturity** to bring the crown closer to the ground. Switch to **Spring** to see the cones open. The seasonal controls show representative stages of a [cone cycle that takes more than one year](https://www.conifers.org/~conifers/pi/Pinus_sylvestris.php).
 
 ![Scots pine retaining blue-green needles as its cones change through four seasons](docs/gallery/scots-pine-seasons.gif)
@@ -216,10 +196,6 @@ The [dandelion example](Examples/dandelion.json) exports a 30 cm plant with five
 **Douglas-fir** (`douglas-fir`) has a straight trunk with [drooping lower branches and rising upper branches](https://landscapeplants.oregonstate.edu/plants/pseudotsuga-menziesii). Compare its [upright spring conelets](https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/douglas-fir/) with the hanging cones in the [autumn example](Examples/douglas-fir.json). Increase **Cone size** and zoom in to find the three points on each bract.
 
 ![Douglas-fir showing a spring flush, green cones, tan autumn cones and a thinner winter crop](docs/gallery/douglas-fir-seasons.gif)
-
-**Narra** (`narra`) is the [national tree of the Philippines](http://www.ateneo.edu/ais/campusflora/narra), declared in 1934. Its [spreading dome-shaped crown and drooping branches](https://www.nparks.gov.sg/florafaunaweb/flora/3/0/3093) shade the street, and older trunks flare into plank buttresses. In the [spring example](Examples/narra.json) the canopy turns yellow with fragrant panicles after the dry-season leaf drop, following the [February to May flowering](http://hort.purdue.edu/newcrop/duke_energy/Pterocarpus_indicus.html) of the Philippines. Switch to summer or autumn for the flat, circular winged pods, and use Shake in winter to release the last discs from the bare branches.
-
-![Narra covered in yellow spring panicles, then green and tan winged disc pods into a bare winter crown](docs/gallery/narra-seasons.gif)
 
 **Mango Tree** (`mango`) has a broad crown and long, glossy leaves. Mangoes grow [throughout the tropics and subtropics](https://ask.ifas.ufl.edu/publication/mg216). This preset follows a [Florida flowering season](https://ask.ifas.ufl.edu/publication/ST404) with winter buds, spring flowers and summer fruit. Open the [summer example](Examples/mango.json) and use **Shake** at 28% to drop the ripe mangoes while most leaves stay attached.
 
@@ -268,6 +244,70 @@ The [dandelion example](Examples/dandelion.json) exports a 30 cm plant with five
 **River Red Gum** (`river-red-gum`) models *Eucalyptus camaldulensis*, [widespread along Australian waterways](https://anbg.gov.au/cpbr/WfHC/Eucalyptus-camaldulensis/) and [planted across many tropical and subtropical countries](https://prosea.prota4u.org/view.aspx?id=3010). Raise Maturity to narrow the leaves and bring out the [leaning trunk and twisting limbs](https://hortflora.rbg.vic.gov.au/taxon/ad99bce8-5340-11e7-b82b-005056b0018f). Each cluster has seven sites for [beaked buds, flowers and woody fruit](https://plantnet.rbgsyd.nsw.gov.au/cgi-bin/NSWfl.pl?lvl=sp&name=Eucalyptus~camaldulensis&page=nswfl). [Generate cream summer flowers in wind](Examples/river-red-gum.json).
 
 ![River Red Gum through four seasons with drooping leaves, beaked buds, cream flowers and gumnuts](docs/gallery/river-red-gum-seasons.gif)
+
+**Black Spruce** (`black-spruce`) models *Picea mariana*, [abundant across northern North America](https://research.fs.usda.gov/silvics/black-spruce). Short blue-green needles cover drooping boughs with upturned tips. The [dense crown at the top](https://natural-resources.canada.ca/stories/simply-science/part-2-embers-ecosystems) carries upright purple conelets beside [older cones that can persist for years](https://landscapeplants.oregonstate.edu/plants/picea-mariana). Lower Maturity to thin out the older crop. [Generate a spring tree in wind](Examples/black-spruce.json).
+
+![Black Spruce in four seasons with fresh purple conelets and older brown cones clustered near the top](docs/gallery/black-spruce-seasons.gif)
+
+**Arabica Coffee** (`arabica-coffee`) models a 2.5 m cultivated *Coffea arabica*. [FAO estimates that Arabica accounts for about 60% of coffee production worldwide](https://www.fao.org/coffee). Paired horizontal branches carry [opposite leaves and clusters of five-petalled flowers](https://ask.ifas.ufl.edu/publication/HS306). The season control follows one crop from spring flowers to green cherries, ripe red cherries and a smaller late crop. [Generate the ripe tree in wind](Examples/arabica-coffee.json).
+
+![Arabica Coffee with white flowers and clusters of green, red and dark ripe cherries](docs/gallery/arabica-coffee-seasons.gif)
+
+**Almond Tree** (`almond`) uses the [California open-vase training system](https://ipm.ucanr.edu/PMG/GARDEN/FRUIT/CULTURAL/almondtraining.html) for a [widely cultivated nut crop](https://fas.usda.gov/data/production/commodity/0577400). Find it under [*Prunus amygdalus* or *Prunus dulcis*](https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A60439867-2/general-information). The [five-petalled blossoms open before the leaves](https://extension.usu.edu/treebrowser/catalog/almond). Green fruit grows on the same spurs, then the hulls split to expose the shells. [Shake blossoms from the bare branches](Examples/almond.json).
+
+![Almond Tree with pale spring blossoms, green almonds, golden leaves and bare winter branches](docs/gallery/almond-seasons.gif)
+
+**European Beech** (`european-beech`) models *Fagus sylvatica*, [widespread from southern Scandinavia to the Mediterranean](https://www.euforgen.org/species/fagus-sylvatica/). A smooth gray trunk supports low, spreading boughs with [wavy oval leaves and bristled husks](https://trees.stanford.edu/ENCYC/FAGsyl.htm). In autumn the husks open to show two three-sided nuts. Set Maturity to 20% in winter to see how [young trees retain dry tan leaves](https://www.saps.org.uk/trees/beech.htm). [Generate the copper autumn canopy in wind](Examples/european-beech.json).
+
+![European Beech through lime-green spring, dark summer, copper autumn and a bare mature winter crown](docs/gallery/european-beech-seasons.gif)
+
+**Dahurian Larch** (`dahurian-larch`) models *Larix gmelinii*, [a dominant tree across central and eastern Siberia](https://www.nature.com/articles/s42003-022-03455-0). Short shoots on the spreading boughs support [tufts of soft needles](https://www.treesandshrubsonline.org/articles/larix/larix-gmelinii/). Increase Cluster spread to open each tuft. [Purple conelets develop into upright brown cones](https://www.rhs.org.uk/plants/9838/larix-gmelinii/details) that remain after the golden needles drop. [Shake the autumn tree](Examples/dahurian-larch.json).
+
+![Dahurian Larch with spring and summer needle tufts, a golden autumn crown and winter seed cones](docs/gallery/dahurian-larch-seasons.gif)
+
+**Avocado Tree** (`avocado`) models *Persea americana*, [grown across the tropics and subtropics](https://www.fao.org/4/X5043E/x5043E04.htm) and [commercially in Southern California](https://selectree.calpoly.edu/tree-detail/persea-americana). The low crown carries [glossy evergreen leaves, yellow-green flower sprays and hanging pear-shaped fruit](https://ask.ifas.ufl.edu/publication/ST435). In the [autumn example](Examples/avocado.json), the fruit hangs from the same twig tips that carried spring flowers. Switch to winter to leave a smaller crop on the tree.
+
+![Avocado Tree through spring bloom, young green fruit, autumn harvest and a smaller winter crop](docs/gallery/avocado-seasons.gif)
+
+**Lodgepole Pine** (`lodgepole-pine`) models the tall inland form of *Pinus contorta*. The species [ranges from Yukon to Baja California and dominates millions of hectares of forest](https://research.fs.usda.gov/silvics/lodgepole-pine). As the tree matures, its lower branches thin out, leaving a long bare trunk. Zoom in on the [summer example](Examples/lodgepole-pine.json) to see [paired needles and ruby conelets near the tips](https://www.nps.gov/yell/learn/nature/forests.htm). Older cones stay on the inner branches through winter.
+
+![Lodgepole Pine changes from bright spring shoots to summer conelets and winter foliage with retained cones](docs/gallery/lodgepole-pine-seasons.gif)
+
+**White Mulberry** (`white-mulberry`) models *Morus alba*, [cultivated worldwide to feed silkworms](https://plants.usda.gov/DocumentLibrary/plantguide/pdf/pg_moal.pdf#page=2). Lower Maturity to see the [more deeply lobed leaves of young trees](https://www.arboretum.purdue.edu/explorer/plants/452/). Spring catkins give way to [elongated fruit in cream, pink and deep purple](https://extension.umn.edu/natural-resources/forestry-and-wildlife/invasive-species/white-mulberry). The [summer example](Examples/white-mulberry.json) shakes whole mulberries off the drooping tips. The crown turns yellow in autumn and sheds its leaves for winter.
+
+![White Mulberry with spring catkins, summer fruit, a yellow autumn crown and bare branches in winter](docs/gallery/white-mulberry-seasons.gif)
+
+**Neem Tree** (`neem`) models *Azadirachta indica*, [widely grown in the tropics and subtropics](https://flora.rajagiri.edu/plants/azadirachta-indica-a-juss-neem-tree). Zoom in on the [spring example](Examples/neem.json) for [toothed, asymmetric leaflets and white flower clusters](https://landscapeplants.oregonstate.edu/plants/azadirachta-indica). Green and yellow fruit hang from the same shoots in summer. The winter setting represents a dry season with thinner foliage.
+
+![Neem Tree with pale spring flower sprays, yellow summer fruit, a smaller autumn crop and a thinner winter canopy](docs/gallery/neem-seasons.gif)
+
+**European Pear** (`european-pear`) models *Pyrus communis*, [grown in temperate regions around the world](https://www.rosaceae.org/organism/24590) and [the leading commercial pear in California](https://fruitsandnuts.ucdavis.edu/pear-california). Short fruiting spurs carry [clusters of white flowers, then green or yellow fruit](https://gardeningsolutions.ifas.ufl.edu/mastergardener/resources/plantid/fruits-and-nuts/pear/). Shake the [autumn example](Examples/european-pear.json) to drop golden pears from the amber crown, or switch to winter to see the bare spurs.
+
+![European Pear with white spring blossom clusters, green summer pears, a golden autumn harvest and bare winter spurs](docs/gallery/european-pear-seasons.gif)
+
+**ʻŌhiʻa Lehua** (`ohia-lehua`) models the Hawaiian tree [*Metrosideros polymorpha*](https://nativeplants.hawaii.edu/plants/metrosideros-polymorpha/). The [spring example](Examples/ohia-lehua.json) puts red flower heads on the tips of its crooked branches. Switch to autumn for woody capsules or set the accent color to yellow for a different flower form.
+
+![ʻŌhiʻa lehua with red spring pompoms, a thinner summer bloom, woody autumn capsules and sparse winter flowers on an evergreen crown](docs/gallery/ohia-lehua-seasons.gif)
+
+**Koa** (`koa`) has a tall trunk and a spreading crown of [sickle-shaped phyllodes](https://nativeplants.hawaii.edu/plants/acacia-koa/). The [winter example](Examples/koa.json) carries pale round flower heads. In summer, green pods hang at the same sites and turn brown in autumn.
+
+![Koa retaining grey-green phyllodes as cream flower heads give way to flat green and brown seed pods](docs/gallery/koa-seasons.gif)
+
+**Hāpuʻu** (`hapuu`) is a [Hawaiian tree fern](https://nativeplants.leeward.hawaii.edu/plants/cibotium-glaucum/). Look inside the [spring crown](Examples/hapuu.json) for golden fiddleheads curling above the arching fronds. The Fiddlehead density control thins the curled shoots while leaving mature fronds in place.
+
+![Hāpuʻu turning in the wind with a spring flush of golden fiddleheads and an evergreen frond crown through summer, autumn and winter](docs/gallery/hapuu-seasons.gif)
+
+**Narra** (`narra`) grows a broad crown over a flared trunk. The [spring example](Examples/narra.json) shows yellow flower sprays among new leaves. Switch to summer for [winged disc-shaped pods](https://www.nparks.gov.sg/florafaunaweb/flora/3/0/3093), then shake the last pods from the bare winter branches.
+
+![Narra covered in yellow spring panicles, then green and tan winged disc pods into a bare winter crown](docs/gallery/narra-seasons.gif)
+
+**Jade Vine** (`jade-vine`) shows [*Strongylodon macrobotrys*](https://www.kew.org/plants/jade-vine) trained around a woody support. In the [spring example](Examples/jade-vine.json), long chains of turquoise flowers sway below the leaves. Adjust Cluster size to scale each chain from its attachment point. Look for pods in summer and autumn.
+
+![Jade vine with turquoise spring claw chains, a shorter summer flush with pods, and mint bud chains under evergreen autumn and winter leaves](docs/gallery/jade-vine-seasons.gif)
+
+**Waling-Waling** (`waling-waling`) models the [orchid *Vanda sanderiana* from Mindanao](https://philippines.fieldmuseum.org/natural-history/narrative/4145) on a short trunk mount. The [autumn example](Examples/waling-waling.json) shows the open flowers, veined lower sepals and silvery aerial roots. Switch to spring for unopened buds.
+
+![Waling-Waling turning in the wind through spring buds, summer blooms, an autumn peak and a few winter flowers above evergreen strap leaves](docs/gallery/waling-waling-seasons.gif)
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 

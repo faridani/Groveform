@@ -83,9 +83,7 @@ export function growNarra({
     for (let j = 0; j < 4; j++) {
       const base = arm[7 + j * 3]
       const dir = a + bend + (j % 2 ? -1 : 1) * rand(0.5, 1.3)
-      const end = base
-        .clone()
-        .add(radial(dir, rand(0.06, 0.15) * w, rand(0.01, 0.07) - 0.035 * j))
+      const end = base.clone().add(radial(dir, rand(0.06, 0.15) * w, rand(0.01, 0.07) - 0.035 * j))
       const shoot = fork(base, end, 0.17 * trunk, 0.0009, -0.012, 5, 0.07)
       const rx = rand(0.1, 0.155) * w
       const ry = rand(0.045, 0.072) * (1 - 0.18 * t)

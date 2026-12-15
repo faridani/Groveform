@@ -55,8 +55,15 @@ export function growJadeVine({
     const group = cluster()
     const spring = p.season === 'Spring',
       summer = p.season === 'Summer'
-    group.density *= (spring ? 0.82 : summer ? 1.22 : p.season === 'Autumn' ? 1.05 : 1.38) * (secondary ? 1.42 : 1)
-    const reach = spring ? d(0.36, 0.52) : summer ? d(0.27, 0.41) : p.season === 'Autumn' ? d(0.15, 0.23) : d(0.11, 0.18)
+    group.density *=
+      (spring ? 0.82 : summer ? 1.22 : p.season === 'Autumn' ? 1.05 : 1.38) * (secondary ? 1.42 : 1)
+    const reach = spring
+      ? d(0.36, 0.52)
+      : summer
+        ? d(0.27, 0.41)
+        : p.season === 'Autumn'
+          ? d(0.15, 0.23)
+          : d(0.11, 0.18)
     const length = Math.min(reach * (secondary ? 0.82 : 1), origin.y - 0.07)
     const drift = d(-0.045, 0.045)
     const twist = d(0, tau)
@@ -66,10 +73,7 @@ export function growJadeVine({
     for (let k = 0; k < count; k++) {
       const t = (k + 0.5) / count
       const dir = angle + twist + phi * k
-      const center = origin
-        .clone()
-        .add(radial(angle, t * drift, -length * t))
-        .add(radial(dir, 0.017 * (1 - 0.3 * t)))
+      const center = origin.clone().add(radial(angle, t * drift, -length * t))
       const bud = !(spring || summer) || t > (spring ? 0.84 : 0.72)
       const size = d(0.85, 1.14) * (1.06 - 0.34 * t)
       const tint =
@@ -83,7 +87,9 @@ export function growJadeVine({
         shade,
         tint,
         axis: radial(dir, 0.58, -1).normalize(),
-        radii: bud ? v(0.0105 * size, 0.019 * size, 0.0105 * size) : v(0.016 * size, 0.027 * size, 0.013 * size),
+        radii: bud
+          ? v(0.0105 * size, 0.019 * size, 0.0105 * size)
+          : v(0.016 * size, 0.027 * size, 0.013 * size),
       })
     }
   }
@@ -99,7 +105,7 @@ export function growJadeVine({
     if (p.season !== 'Summer' && p.season !== 'Autumn') return
     if (group.density >= fullness) return
     ornaments.push({
-      center: origin.clone().add(radial(angle, 0.012, -0.018)),
+      center: origin,
       stage: 'pod',
       rank: group.rank,
       shade,
@@ -120,15 +126,21 @@ export function growJadeVine({
     const elbow = mix(start, end, 0.55).add(radial(a + Math.PI / 2, rand(-0.06, 0.06) * kink, 0.11))
     const r = trunk * (0.5 - level * 0.28)
     const arm = fork(start, elbow, r, r * 0.45, 0.03, 6, 0.05)
-    fork(arm[12], end.clone().add(v(0, -0.055, 0)), r * 0.45, 0.0014, -0.02, 4, 0.05)
+    const extension = fork(arm[12], end.clone().add(v(0, -0.055, 0)), r * 0.45, 0.0014, -0.02, 4, 0.05)
     // A curling tendril tip keeps searching past the canopy edge.
     const curl = Array.from({ length: 9 }, (_, j) => {
       const t = j / 8
       return end
         .clone()
-        .add(radial(a + t * 4.4 * kink, 0.035 * (1 - t * 0.55), -0.055 - 0.05 * t + 0.018 * Math.sin(t * 5)))
+        .add(
+          radial(
+            a + t * 4.4 * kink,
+            0.035 * (1 - t * 0.55),
+            -0.055 - 0.05 * t + 0.018 * Math.sin(t * 5),
+          ),
+        )
     })
-    limb(curl, 0.0022, 0.0007)
+    limb([extension.at(-1), ...curl], 0.0022, 0.0007)
     for (let j = 0; j < 3; j++) {
       const side = a + phi * j
       const anchor = end.clone().add(radial(side, j ? w * rand(0.04, 0.105) : 0, rand(-0.03, 0.035)))
@@ -228,10 +240,16 @@ export function drawJadeVine(p, head) {
   const transform = `translate(${Math.round(center.x * 1000)} ${Math.round(-center.y * 1000)}) rotate(${angle.toFixed(2)}) scale(${head.radii.x * 20} ${y})`
   let art = path('M-3,0H3L4,34H-4Z', stalk)
   if (stage === 'pod') {
-    art += path('M0,26C-34,44 -36,118 -8,156C4,172 26,178 38,168C20,164 12,150 16,128C22,88 20,44 0,26Z', main)
+    art += path(
+      'M0,26C-34,44 -36,118 -8,156C4,172 26,178 38,168C20,164 12,150 16,128C22,88 20,44 0,26Z',
+      main,
+    )
     art += path('M-14,52Q-24,104 -6,146Q-16,100 -4,58Z', pale)
   } else if (stage === 'bud') {
-    art += path('M0,24C-26,44 -28,104 2,140C16,156 34,162 46,154C28,146 20,128 22,96C24,58 16,34 0,24Z', main)
+    art += path(
+      'M0,24C-26,44 -28,104 2,140C16,156 34,162 46,154C28,146 20,128 22,96C24,58 16,34 0,24Z',
+      main,
+    )
     art += path('M-10,50Q-16,96 2,128Q-8,88 0,54Z', pale)
   } else {
     // A hooked beak: the belly swells, then the tip curls back upward.

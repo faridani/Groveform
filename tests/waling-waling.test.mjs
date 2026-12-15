@@ -40,6 +40,20 @@ test('mounted stems keep strap leaves and aerial roots through every season', ()
   }
 })
 
+test('Waling-Waling stays mounted with dense stems and attaches every flower to a spike', () => {
+  for (const branches of [3, 8, 28]) {
+    const tree = grow({ ...p, branches, fullness: 100 }, 0)
+    const mount = tree.limbs.find((l) => l.role === 'trunk')
+    const nodes = new Set(tree.limbs.filter((l) => l.role === 'spike').flatMap((l) => l.points))
+    assert(tree.ornaments.length > 0)
+    for (const head of tree.ornaments) assert(nodes.has(head.center))
+    for (const stem of tree.limbs.filter((l) => l.role === 'branch')) {
+      assert(mount.points.some((pt) => pt.distanceTo(stem.points[0]) < 1e-8))
+      assert(stem.points.every((pt) => pt.y >= 0))
+    }
+  }
+})
+
 test('Waling-Waling bloom controls survive project and CLI edits without moving the mount', () => {
   const job = plan(
     {},

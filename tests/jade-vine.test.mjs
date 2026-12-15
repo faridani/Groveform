@@ -62,6 +62,21 @@ test('jade vine twists woody stems and hangs long turquoise claw chains in sprin
   }
   // The chains hang far below their shoots, well past a wisteria raceme.
   assert(longest > 0.4)
+  // Claws start on a stalk and pods start directly on a woody node.
+  for (const { axis, flowers } of groups.values()) {
+    const direction = axis.tip.clone().sub(axis.base)
+    for (const flower of flowers) {
+      const step = flower.center.clone().sub(axis.base)
+      assert(step.cross(direction).length() < 1e-9)
+    }
+  }
+  const nodes = summer.limbs.flatMap((l) => l.points)
+  for (const pod of summer.ornaments.filter((o) => o.stage === 'pod')) {
+    assert(nodes.some((pt) => pt.distanceTo(pod.center) < 1e-8))
+  }
+  for (const curl of plant.limbs.filter((l) => l.points.length === 10)) {
+    assert(plant.limbs.some((l) => l !== curl && l.points.at(-1) === curl.points[0]))
+  }
 })
 
 test('jade vine density, health and scale treat each hanging chain as a unit', () => {

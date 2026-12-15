@@ -1,3 +1,5 @@
+import { showBloom } from './condition.js'
+
 // Hāpuʻu habit. A single fibrous trunk, rough with old stipe bases,
 // carries a crown of huge arching bipinnate fronds. New fronds rise
 // from the crown as golden pulu-covered fiddleheads; there are no
@@ -21,6 +23,7 @@ export function growHapuu({
   ornaments,
 }) {
   const crownY = 0.56
+  const pinnaScale = Math.sqrt(p.size / 100)
   const lean = v(rand(-0.016, 0.016), 0, rand(-0.012, 0.012)).multiplyScalar(kink)
   const stem = limb(
     Array.from({ length: 21 }, (_, i) => {
@@ -67,28 +70,20 @@ export function growHapuu({
     })
     limb(points, trunk * 0.3, 0.0011, 'spike')
     const group = cluster()
-    group.density *= 0.5
+    // Keep the mature crown leafy at the preset fullness. Thinning drops
+    // pinnae on a whole frond together, leaving its old stipe exposed.
+    group.density *= 0.82
     const pairs = 15
     for (let k = 0; k < pairs; k++) {
       const s = 0.16 + (0.81 * k) / (pairs - 1)
       const at = points[Math.round(s * 24)]
       const span =
-        length * 0.3 * Math.sin(Math.PI * (0.12 + 0.78 * s)) ** 0.7 * rand(0.88, 1.08)
+        pinnaScale * length * 0.3 * Math.sin(Math.PI * (0.12 + 0.78 * s)) ** 0.7 * rand(0.88, 1.08)
       for (const sign of [-1, 1]) {
         const dir = a + sign * rand(0.82, 1.02)
-        const tip = at
-          .clone()
-          .add(radial(dir, span, span * (0.16 - 0.34 * s) + rand(-0.008, 0.008)))
+        const tip = at.clone().add(radial(dir, span, span * (0.16 - 0.34 * s) + rand(-0.008, 0.008)))
         const side = radial(dir + tau / 4, span * 0.21)
-        blade(
-          at,
-          tip,
-          side,
-          -span * 0.07,
-          rand(0.72, 1.18) * flush * (0.82 + 0.3 * t),
-          'leaf',
-          group,
-        )
+        blade(at, tip, side, -span * 0.07, rand(0.72, 1.18) * flush * (0.82 + 0.3 * t), 'leaf', group)
       }
     }
     // A short terminal pinna finishes the frond tip.
@@ -108,7 +103,6 @@ export function growHapuu({
   // into a spiral knob of golden pulu. Spring flushes the most.
   for (let i = 0; i < 6; i++) {
     const { density, rank } = cluster()
-    if (density >= stage.density) continue
     const a = offset + phi * i + rand(-0.3, 0.3)
     const height = rand(0.13, 0.21) * (p.season === 'Spring' ? 1.12 : 0.92)
     const base = crown.clone().add(radial(a, trunk * 0.4, 0.01))
@@ -123,24 +117,28 @@ export function growHapuu({
           .add(radial(a + tau / 4, Math.sin(s * 3.1) * 0.008 * kink)),
       )
     }
-    const knob = stage.size * rand(0.85, 1.2) * Math.sqrt(p.size / 100)
+    const radius = stage.size * rand(0.85, 1.2) * pinnaScale
+    const shade = rand(0.9, 1.18)
+    const release = 0.81 + rank * 0.14
+    // Hide the coiled stalk together with its tip. Sample geometry first so
+    // thinning one curl cannot redistribute the remaining fiddleheads.
+    if (density >= stage.density || !showBloom(release, (p.bloom ?? 100) / 100)) continue
+    const knob = radius * ((p.bloomsize ?? 100) / 100)
     for (let k = 1; k <= 12; k++) {
       const s = k / 12
       const turn = s * tau * 1.35
       const r = knob * 1.7 * (1 - 0.62 * s)
       points.push(
-        curl
-          .clone()
-          .add(radial(a, Math.sin(turn) * r, knob * 1.7 - Math.cos(turn) * r - knob * 0.4)),
+        curl.clone().add(radial(a, Math.sin(turn) * r, knob * 1.7 - Math.cos(turn) * r - knob * 0.4)),
       )
     }
     limb(points, trunk * 0.22, trunk * 0.13, 'spike')
     ornaments.push({
       center: curl.clone().add(v(0, knob * 1.25, 0)),
-      radii: v(knob, knob * 1.08, knob),
+      radii: v(radius, radius * 1.08, radius),
       tint: stage.color,
-      rank: 0.9 + 0.08 * rank,
-      shade: rand(0.9, 1.18),
+      rank: release,
+      shade,
     })
   }
 }

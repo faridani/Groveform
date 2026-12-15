@@ -13,12 +13,13 @@ const tau = Math.PI * 2,
 const up = v(0, 1, 0)
 const mix = (a, b, t) => a.clone().lerp(b, t)
 
-// Seed pods, balls, dry lanterns and hips can fall after the last leaf is gone. Check actual
-// survivors so a thinned or empty winter crop cannot export a shedding clip.
+// Check actual survivors when flowers precede the leaves or a crop
+// stays on bare winter shoots. A thinned tree may have nothing to drop.
 export function hasShedParts(p) {
   if (
-    ['lantern', 'rose', 'london-plane', 'black-locust', 'narra'].includes(p.id) &&
-    p.season === 'Winter'
+    (p.id === 'almond' && p.season === 'Spring') ||
+    (['lantern', 'rose', 'london-plane', 'black-locust', 'dahurian-larch', 'narra'].includes(p.id) &&
+      p.season === 'Winter')
   )
     return grow(p, 0).ornaments.some((h) => Math.fround(h.rank) >= (p.loss ?? 0))
   return leafAmount(p) > 0
@@ -357,7 +358,8 @@ export function grow(p, detail = 1) {
     if (p.rootreach) extendRoots(specimen, p)
     return specimen
   }
-  if (detail === 0) return finish()
+  // Trees with explicit spur foliage already have needles on their twig nodes.
+  if (detail === 0 || sp.form?.spurLeaves) return finish()
 
   // Each shoot carries its own connected whorl of leaves. Use more, smaller
   // leaves on the high-detail mesh, with the same crown and main branches.

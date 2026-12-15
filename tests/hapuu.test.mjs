@@ -24,7 +24,10 @@ test('Hāpuʻu keeps one fibrous trunk and an evergreen frond crown all year', (
   )
   assert(stubs.length > 30)
   for (const model of models) {
-    assert.deepEqual(model.limbs.filter((l) => l.role === 'trunk'), trunks)
+    assert.deepEqual(
+      model.limbs.filter((l) => l.role === 'trunk'),
+      trunks,
+    )
     assert(model.blades.length > 300)
     const reach = Math.max(...model.blades.map((b) => Math.hypot(b.tip.x, b.tip.z)))
     const top = Math.max(...model.blades.map((b) => b.tip.y))
@@ -54,6 +57,14 @@ test('Golden fiddleheads flush in spring and respect the crop controls', () => {
   }
   const bare = grow({ ...p, bloom: 0 }, 0)
   assert.equal(bare.ornaments.length, 0)
+  const curls = (tree) => tree.limbs.filter((l) => l.role === 'spike' && l.points.length === 23)
+  assert.equal(curls(bare).length, 0)
+  for (const bloom of [15, 35, 72, 100]) {
+    const thinned = grow({ ...p, bloom }, 0)
+    assert.equal(curls(thinned).length, thinned.ornaments.filter((o) => o.rank < 0.96).length)
+  }
+  const small = grow({ ...p, size: 60 }, 0)
+  assert(small.blades[0].side.length() < grow(p, 0).blades[0].side.length())
   const large = grow({ ...p, bloomsize: 150, accent: '#e6b04a' }, 0)
   assert.equal(large.ornaments.length, spring.length)
   for (const [i, head] of large.ornaments.entries()) {

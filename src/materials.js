@@ -52,7 +52,7 @@ function leafMap(id, relief = false) {
     ctx.save()
     ctx.translate(x, y)
     ctx.rotate(a)
-    const broad = ['birch', 'shrub', 'flower', 'fern', 'rose', 'aspen', 'quaking'].includes(id)
+    const broad = ['birch', 'shrub', 'flower', 'fern', 'rose', 'aspen', 'quaking', 'pear'].includes(id)
     const path = new Path2D()
     for (const sign of [-1, 1])
       for (let j = 0; j <= 120; j++) {
@@ -75,23 +75,32 @@ function leafMap(id, relief = false) {
                     id === 'spoon' ||
                     id === 'locust' ||
                     id === 'hevea' ||
-                    id === 'cacao' ||
+                    id === 'avocado' ||
                     id === 'ohia' ||
                     id === 'hapuu' ||
                     id === 'narra' ||
                     id === 'jade-vine' ||
+                    id === 'cacao' ||
                     id === 'sweet-orange'
                   ? 1
                   : j % 4 === 0
                     ? 0.92
                     : 1
         // Offset the saw teeth on the two edges of a rose leaflet.
-        const bite = id === 'rose' ? 0.88 + ((j + (sign > 0 ? 2 : 0)) % 8) * 0.017 : tooth
+        const bite =
+          id === 'arabica'
+            ? 0.939 + 0.053 * Math.sin(17 * t * Math.PI + sign * 0.74)
+            : id === 'rose'
+              ? 0.88 + ((j + (sign > 0 ? 2 : 0)) % 8) * 0.017
+              : tooth
         // American aspen has a finely toothed edge ending in a short point.
         const margin =
-          id === 'quaking'
-            ? (0.974 + 0.025 * Math.cos(33 * Math.PI * t)) * (1 - 0.55 * Math.max(0, (t - 0.77) / 0.23))
-            : bite
+          id === 'beech'
+            ? (0.94 + 0.052 * Math.cos(16 * Math.PI * t)) * (1 - 0.49 * Math.max(0, (t - 0.84) / 0.16))
+            : id === 'quaking'
+              ? (0.974 + 0.025 * Math.cos(33 * Math.PI * t)) *
+                (1 - 0.55 * Math.max(0, (t - 0.77) / 0.23))
+              : bite
         path.lineTo(length * t, sign * edge * width * margin)
       }
     path.closePath()
@@ -105,10 +114,11 @@ function leafMap(id, relief = false) {
     ctx.clip(path)
     if (!needle)
       for (let side of [-1, 1]) {
-        for (let j = 1; j < 14; j++) {
-          const t = j / 15
+        const veins = id === 'beech' ? 8 : 13
+        for (let j = 1; j <= veins; j++) {
+          const t = j / (veins + 2)
           const u = t * length,
-            v = length * Math.min(1, t + (0.14 + r(0, 0.12)))
+            v = length * Math.min(1, t + (id === 'beech' ? 0.222 : 0.14 + r(0, 0.12)))
           stroke(u, 0, v, side * width * 1.04, 0.0034, relief ? '#7593ed' : '#fffbd879')
           for (let b = 1; b < 12; b++) {
             const q = b / 12
@@ -231,6 +241,82 @@ function leafMap(id, relief = false) {
     stroke(0.5, 1, 0.5, 0, 0.043, relief ? '#7d93ed' : '#eff79b')
     stroke(0.535, 1, 0.535, 0, 0.028, relief ? '#836be9' : '#8baf60')
     ctx.restore()
+  } else if (id === 'arabica') {
+    // Short petiole, glossy wavy margins and a narrow, drawn-out tip.
+    stroke(0.5, 1, 0.5, 0.804, 0.048, relief ? '#8080ff' : '#baca79')
+    finger(0.5, 0.925, 0.5, 0.074, 0.49)
+    finger(0.5, 0.206, 0.49, 0.004, 0.067)
+  } else if (id === 'sweet-orange') {
+    // A narrow wing on the petiole meets the main oval blade at a joint.
+    stroke(0.5, 1, 0.5, 0.74, 0.024, relief ? '#8080ff' : '#aec16e')
+    finger(0.5, 0.983, 0.5, 0.846, 0.074)
+    finger(0.5, 0.854, 0.5, 0.011, 0.49)
+  } else if (id === 'river-gum') {
+    // Narrow asymmetric lance with a curved midrib and an off-centre tip.
+    const rib = relief ? '#7c93f4' : '#e1dcc2'
+    stroke(0.5, 1, 0.5, 0.865, 0.041, rib)
+    ctx.save()
+    const mask = new Path2D()
+    mask.moveTo(0.5, 0.916)
+    mask.bezierCurveTo(0.99, 0.831, 1.22, 0.442, 0.143, 0.008)
+    mask.bezierCurveTo(0.545, 0.375, -0.263, 0.739, 0.5, 0.916)
+    const grad = ctx.createLinearGradient(0.145, 0, 0.92, 0)
+    grad.addColorStop(0, relief ? '#847efa' : '#cedbc9')
+    grad.addColorStop(0.53, relief ? '#8d89fa' : '#f9fbeb')
+    grad.addColorStop(1, relief ? '#7685fe' : '#bec7b6')
+    ctx.fillStyle = grad
+    ctx.fill(mask)
+    ctx.clip(mask)
+    const mid = (t) => 0.5 + 0.108 * Math.sin(t * Math.PI) - 0.357 * t * t * t
+    for (let i = 0; i < 64; i++) {
+      const t = i / 64,
+        y = 0.916 - 0.908 * t
+      const x = mid(t)
+      stroke(x, y, mid(t + 1 / 64), y - 0.908 / 64, 0.019 - 0.013 * t, rib)
+      if (i % 3 === 0)
+        for (const side of [-1, 1])
+          stroke(x, y, x + side * 0.469, y - 0.148, 0.003, relief ? '#7187f7' : '#fff3c984')
+    }
+    ctx.restore()
+  } else if (id === 'hevea') {
+    // All three leaflets share one petiole, wind phase and abscission point.
+    const rib = relief ? '#8080ff' : '#c8bd73'
+    stroke(0.5, 1, 0.5, 0.595, 0.023, rib)
+    for (const sign of [-1, 1]) {
+      stroke(0.5, 0.621, 0.5 + 0.065 * sign, 0.564, 0.017, rib)
+      finger(0.5 + 0.05 * sign, 0.581, 0.5 + 0.465 * sign, 0.234, 0.109)
+    }
+    finger(0.5, 0.602, 0.5, 0.012, 0.124)
+  } else if (id === 'neem') {
+    // A bent midrib gives each asymmetric leaflet its hooked tip. The
+    // teeth on the wider edge are offset from those on the narrow edge.
+    const rib = relief ? '#8186fa' : '#d3db91'
+    stroke(0.5, 1, 0.5, 0.171, 0.019, rib)
+    stroke(0.5, 0.55, 0.5, 0.45, 0.096, rib)
+    for (let i = 0; i < 6; i++) {
+      const reach = 0.31 + 0.157 * Math.sin((Math.PI * (i + 0.37)) / 6)
+      for (const side of [-1, 1]) {
+        const base = 0.916 - 0.122 * i + (side === 1 ? 0.026 : 0)
+        const x = (t) => 0.5 + side * t * reach
+        const y = (t) => base - (0.042 + (0.038 * i) / 5) * t - 0.101 * t * t
+        const path = new Path2D()
+        path.moveTo(0.5, base)
+        for (const sign of [-1, 1]) {
+          for (let j = 0; j <= 80; j++) {
+            const t = sign === 1 ? j / 80 : 1 - j / 80
+            const tooth = 0.85 + 0.15 * ((t * 8 + 0.25 * sign + 1) % 1)
+            const width = (sign === 1 ? 0.059 : 0.041) * Math.pow(Math.sin(Math.PI * t ** 0.76), 0.86)
+            path.lineTo(x(t), y(t) + sign * tooth * width)
+          }
+        }
+        path.closePath()
+        ctx.fillStyle = relief ? '#8080ff' : i % 2 ? '#e5f2da' : '#f0f7d6'
+        ctx.fill(path)
+        for (let j = 0; j < 10; j++)
+          stroke(x(j / 10), y(j / 10), x((j + 1) / 10), y((j + 1) / 10), 0.005, rib)
+      }
+    }
+    finger(0.5, 0.271, 0.488, 0.009, 0.079)
   } else if (id === 'ohia') {
     // A short stalk carries a small, rounded, leathery blade with an
     // entire margin, crowded in opposite pairs on the living shoots.
@@ -290,52 +376,12 @@ function leafMap(id, relief = false) {
       stroke(x - w * 0.5, 1, x - w * 0.5, 0, w, relief ? '#7381f9' : '#93a96b7d')
       stroke(x + w * 0.5, 1, x + w * 0.5, 0, w, relief ? '#907ff6' : '#fffed8bf')
     }
-  } else if (id === 'sweet-orange') {
-    // A narrow wing on the petiole meets the main oval blade at a joint.
-    stroke(0.5, 1, 0.5, 0.74, 0.024, relief ? '#8080ff' : '#aec16e')
-    finger(0.5, 0.983, 0.5, 0.846, 0.074)
-    finger(0.5, 0.854, 0.5, 0.011, 0.49)
-  } else if (id === 'river-gum') {
-    // Narrow asymmetric lance with a curved midrib and an off-centre tip.
-    const rib = relief ? '#7c93f4' : '#e1dcc2'
-    stroke(0.5, 1, 0.5, 0.865, 0.041, rib)
-    ctx.save()
-    const mask = new Path2D()
-    mask.moveTo(0.5, 0.916)
-    mask.bezierCurveTo(0.99, 0.831, 1.22, 0.442, 0.143, 0.008)
-    mask.bezierCurveTo(0.545, 0.375, -0.263, 0.739, 0.5, 0.916)
-    const grad = ctx.createLinearGradient(0.145, 0, 0.92, 0)
-    grad.addColorStop(0, relief ? '#847efa' : '#cedbc9')
-    grad.addColorStop(0.53, relief ? '#8d89fa' : '#f9fbeb')
-    grad.addColorStop(1, relief ? '#7685fe' : '#bec7b6')
-    ctx.fillStyle = grad
-    ctx.fill(mask)
-    ctx.clip(mask)
-    const mid = (t) => 0.5 + 0.108 * Math.sin(t * Math.PI) - 0.357 * t * t * t
-    for (let i = 0; i < 64; i++) {
-      const t = i / 64,
-        y = 0.916 - 0.908 * t
-      const x = mid(t)
-      stroke(x, y, mid(t + 1 / 64), y - 0.908 / 64, 0.019 - 0.013 * t, rib)
-      if (i % 3 === 0)
-        for (const side of [-1, 1])
-          stroke(x, y, x + side * 0.469, y - 0.148, 0.003, relief ? '#7187f7' : '#fff3c984')
-    }
-    ctx.restore()
-  } else if (id === 'hevea') {
-    // All three leaflets share one petiole, wind phase and abscission point.
-    const rib = relief ? '#8080ff' : '#c8bd73'
-    stroke(0.5, 1, 0.5, 0.595, 0.023, rib)
-    for (const sign of [-1, 1]) {
-      stroke(0.5, 0.621, 0.5 + 0.065 * sign, 0.564, 0.017, rib)
-      finger(0.5 + 0.05 * sign, 0.581, 0.5 + 0.465 * sign, 0.234, 0.109)
-    }
-    finger(0.5, 0.602, 0.5, 0.012, 0.124)
   } else if (id === 'hapuu') {
     // One pinna of the bipinnate frond: many small pinnules angled
     // toward the tip along a golden-brown midrib.
     const rib = relief ? '#8080ff' : '#c9a35e'
     stroke(0.5, 1, 0.5, 0.04, 0.03, rib)
+    stroke(0.5, 0.551, 0.5, 0.448, 0.095, rib)
     for (let i = 0; i < 15; i++) {
       const y = 0.94 - 0.058 * i
       const span = 0.13 + 0.33 * Math.sin((Math.PI * (i + 1.5)) / 17)
@@ -350,23 +396,6 @@ function leafMap(id, relief = false) {
     finger(0.5, 0.64, 0.07, 0.3, 0.125)
     finger(0.5, 0.64, 0.93, 0.3, 0.125)
     finger(0.5, 0.68, 0.5, 0.012, 0.155)
-  } else if (id === 'locust') {
-    // A terminal leaflet and six pairs along a shared rachis. Broaden
-    // the middle node to keep the seed and flower UVs on the stalk.
-    const rib = relief ? '#8080ff' : '#cdd790'
-    stroke(0.5, 1, 0.5, 0.12, 0.028, rib)
-    stroke(0.5, 0.55, 0.5, 0.45, 0.093, rib)
-    for (let i = 0; i < 6; i++) {
-      const y = 0.901 - 0.127 * i
-      const span = 0.35 + 0.12 * Math.sin((i * Math.PI) / 5)
-      for (const side of [-1, 1]) {
-        finger(0.5, y, 0.5 + side * span, y - 0.089 - 0.007 * i, 0.052)
-      }
-    }
-    finger(0.5, 0.217, 0.5, 0.009, 0.106)
-  } else if (id === 'quaking') {
-    stroke(0.5, 1, 0.5, 0.57, 0.019, relief ? '#8080ff' : '#c1c785')
-    finger(0.5, 0.69, 0.5, 0.005, 0.487)
   } else if (id === 'narra') {
     // Four pairs of large, glossy ovate leaflets alternate along the
     // rachis below a terminal leaflet, each drawn out to a point.
@@ -382,6 +411,40 @@ function leafMap(id, relief = false) {
       }
     }
     finger(0.5, 0.26, 0.5, 0.008, 0.13)
+  } else if (id === 'locust') {
+    // A terminal leaflet and six pairs along a shared rachis. Broaden
+    // the middle node to keep the seed and flower UVs on the stalk.
+    const rib = relief ? '#8080ff' : '#cdd790'
+    stroke(0.5, 1, 0.5, 0.12, 0.028, rib)
+    stroke(0.5, 0.55, 0.5, 0.45, 0.093, rib)
+    for (let i = 0; i < 6; i++) {
+      const y = 0.901 - 0.127 * i
+      const span = 0.35 + 0.12 * Math.sin((i * Math.PI) / 5)
+      for (const side of [-1, 1]) {
+        finger(0.5, y, 0.5 + side * span, y - 0.089 - 0.007 * i, 0.052)
+      }
+    }
+    finger(0.5, 0.217, 0.5, 0.009, 0.106)
+  } else if (id === 'mulberry' || id === 'mulberry-lobed') {
+    // Fast-growing young shoots carry more deeply lobed leaves.
+    stroke(0.5, 1, 0.5, 0.68, 0.029, relief ? '#8080ff' : '#b3bd68')
+    if (id === 'mulberry-lobed') {
+      for (const sign of [-1, 1]) {
+        finger(0.5, 0.741, 0.5 + sign * 0.416, 0.61, 0.159)
+        finger(0.5, 0.691, 0.5 + sign * 0.478, sign < 0 ? 0.269 : 0.356, 0.141)
+      }
+      finger(0.5, 0.766, 0.508, 0.008, 0.191)
+    } else {
+      for (const sign of [-1, 1]) finger(0.5, 0.68, 0.5 + sign * 0.39, 0.642, 0.152)
+      finger(0.5, 0.782, 0.5, 0.069, 0.467)
+      finger(0.5, 0.341, 0.521, 0.012, 0.095)
+    }
+  } else if (id === 'pear') {
+    stroke(0.5, 1, 0.5, 0.693, 0.024, relief ? '#8080ff' : '#b9ac6d')
+    finger(0.5, 0.795, 0.5, 0.025, 0.474)
+  } else if (id === 'quaking') {
+    stroke(0.5, 1, 0.5, 0.57, 0.019, relief ? '#8080ff' : '#c1c785')
+    finger(0.5, 0.69, 0.5, 0.005, 0.487)
   } else if (id === 'aspen') {
     // A long flat petiole suspends a rounded, scalloped leaf blade.
     stroke(0.5, 1, 0.5, 0.63, 0.021, relief ? '#8080ff' : '#bec889')
@@ -420,6 +483,48 @@ function leafMap(id, relief = false) {
         id === 'maple' ? 0.087 : 0.155,
       )
     }
+  } else if (id === 'lodgepole') {
+    // Each blade of a two-needle fascicle carries its own pale stomatal lines.
+    ctx.fillStyle = relief ? '#8080ff' : '#e0edc7'
+    ctx.fillRect(0.086, 0, 0.828, 1)
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 3; i++) {
+        const x = 0.5 + side * (0.09 + 0.084 * i)
+        stroke(x, 0.94, x + side * 0.051, 0.017, 0.028, relief ? '#7a91fa' : '#fbffe6')
+      }
+      stroke(0.5 + 0.39 * side, 1, 0.5 + 0.39 * side, 0, 0.046, relief ? '#6885fa' : '#abc086')
+    }
+    stroke(0.5, 0.99, 0.5, 0.89, 0.77, relief ? '#8695fa' : '#bd9a62')
+  } else if (id === 'larch-tuft') {
+    // Seven soft needles to a fan. Several fans meet at a short shoot.
+    ctx.save()
+    ctx.lineCap = 'round'
+    stroke(0.5, 0.99, 0.5, 0.096, 0.086, relief ? '#8080ff' : '#ced486')
+    for (let j = -3; j <= 3; j++) {
+      const spread = j / 3
+      const x = 0.5 + spread * 0.458
+      const y = 0.029 + Math.abs(spread) * 0.21
+      const pigment = j % 2 ? '#edf4c8' : '#d3e4b8'
+      stroke(0.5, 0.964, x, y, 0.049, relief ? '#7483f5' : pigment)
+      stroke(0.5, 0.947, x - 0.012, y, 0.013, relief ? '#86a0f3' : '#fcffda')
+    }
+    ctx.restore()
+  } else if (id === 'black-spruce') {
+    // Blunt needles radiate around the short, cinnamon-colored twig.
+    ctx.save()
+    ctx.lineCap = 'round'
+    stroke(0.5, 1, 0.5, 0.064, 0.091, relief ? '#8080ff' : '#cf9061')
+    for (let i = 0; i < 52; i++) {
+      const y = 0.981 - i * 0.018
+      const turn = i * 2.39996
+      const spread = r(0.32, 0.466) * Math.min(1, 0.3 + 3 * y)
+      const x = 0.5 + spread * Math.cos(turn)
+      const tip = Math.max(0.024, y - r(0.084, 0.196))
+      const lit = Math.sin(turn) > 0
+      stroke(0.5, y, x, tip, 0.054, relief ? '#7183f9' : lit ? '#d2e0db' : '#a0b4aa')
+      stroke(0.5, y - 0.011, x, tip - 0.009, 0.013, relief ? '#81a2e4' : lit ? '#fafffb' : '#cadae3')
+    }
+    ctx.restore()
   } else if (id === 'norway-spruce') {
     // Single needles spiral around a russet twig. Foreshortening leaves
     // both short, front-facing needles and a pointed outer silhouette.
@@ -494,14 +599,16 @@ function leafMap(id, relief = false) {
   return map
 }
 
-function paleBarkMap(aspen) {
-  const key = aspen ? 'aspen' : 'birch'
+function paleBarkMap(texture) {
+  const aspen = texture === 'aspen' || texture === 'quaking'
+  const beech = texture === 'beech'
+  const key = beech ? 'beech' : aspen ? 'aspen' : 'birch'
   if (textures.has(key)) return textures.get(key)
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 1024
   const ctx = canvas.getContext('2d'),
     r = rng(4692)
-  ctx.fillStyle = aspen ? '#eceddb' : '#f5efe3'
+  ctx.fillStyle = beech ? '#efefef' : aspen ? '#eceddb' : '#f5efe3'
   ctx.fillRect(0, 0, 1024, 1024)
   for (let k = 0; k < 3600; k++) {
     const x = r(0, 1024),
@@ -522,13 +629,23 @@ function paleBarkMap(aspen) {
       }
       continue
     }
-    ctx.fillStyle = k % 17 ? '#a8977c19' : '#5b5248d9'
+    if (beech && k % 113 === 0) {
+      // Shallow, curved wrinkles in the smooth gray bark.
+      ctx.strokeStyle = '#726a6655'
+      ctx.lineWidth = r(1.5, 4)
+      ctx.beginPath()
+      ctx.moveTo(x - length * 0.65, y - 6)
+      ctx.quadraticCurveTo(x, y + length * 0.22, x + length * 0.65, y - 4)
+      ctx.stroke()
+      continue
+    }
+    ctx.fillStyle = beech ? '#69696210' : k % 17 ? '#a8977c19' : '#5b5248d9'
     ctx.beginPath()
     ctx.ellipse(x, y, length * 0.5, r(0.3, k % 17 ? 2 : 4), r(-0.03, 0.03), 0, Math.PI * 2)
     ctx.fill()
   }
   const t = new T.CanvasTexture(canvas)
-  t.name = aspen ? 'Aspen_bark' : 'Birch_bark'
+  t.name = beech ? 'European_beech_bark' : aspen ? 'Aspen_bark' : 'Birch_bark'
   t.wrapS = t.wrapT = T.RepeatWrapping
   t.colorSpace = T.SRGBColorSpace
   textures.set(key, t)
@@ -635,7 +752,8 @@ function ponderosaMap() {
 }
 
 export function plantMaterial(p, leaves, poly = false) {
-  const { surface, texture } = byID(p.id)
+  const { surface, texture: adultTexture, form } = byID(p.id)
+  const texture = p.maturity < 50 && form?.juvenileTexture ? form.juvenileTexture : adultTexture
   const bark = !poly && !leaves && surface !== 'green'
   const material = new T.MeshStandardMaterial({
     side: T.DoubleSide,
@@ -663,7 +781,7 @@ export function plantMaterial(p, leaves, poly = false) {
           : surface === 'plane' || surface === 'river-gum'
             ? mottledBarkMap(surface)
             : surface === 'pale'
-              ? paleBarkMap(texture === 'aspen' || texture === 'quaking')
+              ? paleBarkMap(texture)
               : bark
                 ? textures.get('diff')
                 : null,
@@ -677,15 +795,18 @@ export function plantMaterial(p, leaves, poly = false) {
   if (
     (texture === 'holly' ||
       texture === 'hevea' ||
+      texture === 'avocado' ||
+      texture === 'narra' ||
+      texture === 'waling-waling' ||
+      texture === 'pear' ||
+      adultTexture === 'mulberry' ||
+      texture === 'arabica' ||
       p.id === 'magnolia' ||
       p.id === 'mango' ||
       p.id === 'cacao') &&
-    (texture === 'holly' || p.id === 'magnolia' || p.id === 'mango' || p.id === 'cacao') &&
-    (texture === 'holly' || p.id === 'magnolia' || p.id === 'mango' || p.id === 'narra') &&
     leaves &&
     !poly
   )
-  if ((texture === 'holly' || texture === 'waling-waling' || p.id === 'magnolia' || p.id === 'mango') && leaves && !poly)
     material.roughness = 0.38
   if (p.style === 'Wirework') material.roughness = 0.28
   if (p.style === 'Origami') material.roughness = 0.96

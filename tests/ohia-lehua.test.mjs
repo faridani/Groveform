@@ -43,8 +43,7 @@ test('ʻŌhiʻa lehua is upright and small-leaved beside its pōhutukawa relativ
   const pohutukawa = byID('pohutukawa')
   assert(ohia.width < pohutukawa.width)
   assert(ohia.leaf < pohutukawa.leaf)
-  const reach = (tree) =>
-    Math.max(...tree.sprays.map((s) => Math.hypot(s.c.x, s.c.z) + s.rx))
+  const reach = (tree) => Math.max(...tree.sprays.map((s) => Math.hypot(s.c.x, s.c.z) + s.rx))
   assert(reach(grow(p, 0)) < reach(grow(defaults('pohutukawa'), 0)))
   assert.equal(grow(defaults('pohutukawa', 'Winter'), 0).ornaments.length, 0)
   assert(grow(defaults(id, 'Winter'), 0).ornaments.length > 0)

@@ -43,10 +43,9 @@ export function growKoa({
     // Lower boughs spread widest and flatten; upper ones ascend and
     // shorten, giving the open umbrella outline of a mature tree.
     const reach = w * (0.47 - 0.24 * t) * (0.84 + 0.16 * age) * rand(0.88, 1.05)
-    const rise = 0.3 - 0.17 * t + rand(-0.02, 0.03)
+    const rise = Math.min(0.91 - start.y, 0.3 - 0.17 * t + rand(-0.02, 0.03))
     const bend = kink * rand(-0.16, 0.16)
     const end = start.clone().add(radial(a + bend, reach, rise))
-    end.y = Math.min(0.91, end.y)
     const arm = limb(
       [
         start,
@@ -63,9 +62,7 @@ export function growKoa({
     for (let j = 0; j < 4; j++) {
       const base = arm[6 + j * 3]
       const dir = a + bend + (j % 2 ? -1 : 1) * rand(0.42, 1.18)
-      const tip = base
-        .clone()
-        .add(radial(dir, rand(0.05, 0.11) * w, rand(0.015, 0.075) * (1 - 0.5 * t)))
+      const tip = base.clone().add(radial(dir, rand(0.05, 0.11) * w, rand(0.015, 0.075) * (1 - 0.5 * t)))
       tip.y = Math.min(0.92, tip.y)
       const shoot = fork(base, tip, trunk * 0.17, 0.0009, 0.012, 5, 0.05)
       const rx = rand(0.085, 0.125) * w

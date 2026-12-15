@@ -29,7 +29,7 @@ export function growWalingWaling({
   // The mount is a cut length of host trunk, slightly leaning, with one
   // sawn stub. The orchid stems sit on and beside its top.
   const mountTop = radial(offset + 0.6, 0.02 * kink, 0.26)
-  limb(
+  const mount = limb(
     [v(), radial(offset, 0.012 * kink, 0.13), mountTop],
     trunk * 1.02,
     trunk * 0.92,
@@ -68,21 +68,19 @@ export function growWalingWaling({
       const turn = decoration(-0.16, 0.16)
       // Spring carries buds, summer opens the lower flowers first, autumn
       // is the peak and a few long-lasting blooms linger into winter.
-      const stage =
-        p.season === 'Spring' || (p.season === 'Summer' && k >= count - 3) ? 'bud' : 'flower'
+      const stage = p.season === 'Spring' || (p.season === 'Summer' && k >= count - 3) ? 'bud' : 'flower'
       const gate = p.season === 'Winter' ? 0.45 : 1
       if (group.density >= fullness * gate) continue
       const at = line[Math.round(4 + (12 * k) / (count - 1))]
       const side = k % 2 ? 1 : -1
-      const center = at.clone().add(radial(a + side * 1.15, 0.05, 0.012))
       ornaments.push({
-        center,
+        center: at,
         stage,
         shade,
         rank: group.rank,
         tint: form.petal,
-        axis: radial(a + side * 0.25 + turn, 1, 0.38).normalize(),
-        radii: v(radius, radius * (stage === 'bud' ? 0.95 : 0.55), radius),
+        axis: radial(a + side * 0.53 + turn, 1, 0.32).normalize(),
+        radii: v(radius, radius * (stage === 'bud' ? 1.41 : 1.12), radius),
       })
     }
   }
@@ -90,9 +88,11 @@ export function growWalingWaling({
   for (let i = 0; i < p.branches; i++) {
     const main = i === 0
     const a = offset + i * 2.25
-    const fan = a + 0.9 + (main ? 0 : (i % 2 ? 0.85 : -0.85))
-    const base = radial(a, main ? 0.012 : 0.08, main ? 0.24 : 0.21 - 0.015 * i)
-    const top = radial(a + 0.3 * kink, main ? 0.05 : 0.23, (main ? 0.88 : 0.76) - 0.03 * i)
+    const fan = a + 2.06 + (main ? 0 : i % 2 ? 0.85 : -0.85)
+    // Spread extra stems over the mount without pushing later shoots below ground.
+    const level = i / (p.branches - 1)
+    const base = mount[Math.round(10 - 6 * level)]
+    const top = radial(a + 0.3 * kink, main ? 0.05 : 0.23, main ? 0.88 : 0.76 - 0.11 * level)
     const knee = mix(base, top, 0.5).add(radial(a + 1.2, 0.018 * kink, 0))
     const stem = limb([base, knee, top], trunk * (main ? 0.4 : 0.32), trunk * 0.2, 'branch', 16)
 
@@ -109,9 +109,7 @@ export function growWalingWaling({
       for (let j = 1; j <= 4; j++) {
         const t = j / 4
         const grip = hang && t > 0.6 ? 0.085 + 0.05 * t : trunk * 1.38
-        path.push(
-          radial(angle + drift * t, grip, start.y + (endY - start.y) * t ** 1.15),
-        )
+        path.push(radial(angle + drift * t, grip, start.y + (endY - start.y) * t ** 1.15))
       }
       const line = limb(path, 0.013, 0.008, 'stubble', 14)
       const end = line.at(-1)
@@ -292,13 +290,12 @@ export function walingMesh(buf, p, head, poly, detailed) {
           }
           const blotch = (1 - t) ** 2 * (1 - Math.abs(u))
           const spots = Math.max(0, Math.sin(u * 8 + tepal.angle * 7 + t * 5)) ** 8 * (1 - t)
-          return scratch
-            .copy(pale)
-            .lerp(edge, Math.min(1, 0.85 * blotch + 0.55 * spots + 0.18 * t * t))
+          return scratch.copy(pale).lerp(edge, Math.min(1, 0.85 * blotch + 0.55 * spots + 0.18 * t * t))
         },
       })
     }
-    sweep(buf, rows, across, axis, count, pivot, rank, R * 0.055)
+    // Orient the ring so its normal follows the tepal's outward growth.
+    sweep(buf, rows, across.negate(), axis, count, pivot, rank, R * 0.055)
   }
 
   // The small fleshy lip juts down and forward under a pale column.
@@ -312,10 +309,7 @@ export function walingMesh(buf, p, head, poly, detailed) {
         .addScaledVector(axis, R * (0.05 + 0.17 * Math.sin(Math.PI * (0.15 + 0.7 * t)))),
       width: R * (0.15 * Math.sin(Math.PI * (0.18 + 0.74 * t)) + 0.015),
       depth: R * 0.09,
-      color: (u) =>
-        scratch
-          .copy(lip)
-          .lerp(column, Math.max(0, 1 - Math.abs(u) * 2.4) * (1 - t) * 0.75),
+      color: (u) => scratch.copy(lip).lerp(column, Math.max(0, 1 - Math.abs(u) * 2.4) * (1 - t) * 0.75),
     })
   }
   sweep(buf, lipRows, right, axis, count, pivot, rank)
@@ -329,7 +323,10 @@ export function walingMesh(buf, p, head, poly, detailed) {
         color: () => column,
       },
       {
-        point: pivot.clone().addScaledVector(axis, R * 0.2).addScaledVector(up, R * 0.05),
+        point: pivot
+          .clone()
+          .addScaledVector(axis, R * 0.2)
+          .addScaledVector(up, R * 0.05),
         width: R * 0.075,
         depth: R * 0.075,
         color: () => column,

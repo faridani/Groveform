@@ -1,0 +1,11 @@
+{
+  "species": "lodgepole-pine",
+  "seed": 4281,
+  "season": "summer",
+  "style": "natural",
+  "animation": "wind",
+  "wind": 44,
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}

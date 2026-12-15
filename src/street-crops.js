@@ -1,8 +1,10 @@
 import { Color, SphereGeometry, Vector3 } from 'three'
 import { leafTint } from './condition.js'
 import { drawMango, mangoMesh } from './mango.js'
+import { drawHangingFruit, hangingFruitMesh } from './hanging-fruit.js'
 import { drawOrange, orangeMesh } from './sweet-orange.js'
 import { drawCacaoPod, cacaoPodMesh } from './cacao.js'
+import { beechNutFaces } from './european-beech.js'
 
 const tau = 2 * Math.PI
 // SphereGeometry duplicates the UV seam and leaves two unused pole
@@ -78,39 +80,6 @@ function cropParts(p, head, detail, emit) {
         )
       }
     }
-  } else if (street === 'lehua') {
-    // A terminal corymb of many flowers reads as one pompom: long
-    // stamens radiate in every direction from a small woody core,
-    // ending in pale anthers. Unlike the pōhutukawa brush, the head
-    // is a ball rather than a fan.
-    oval(point(0), 0.34, 0.34, tint, 0.62)
-    const count = [14, 28, 44][detail]
-    for (let i = 0; i < count; i++) {
-      const t = (i + 0.5) / count
-      const along = 1 - 1.72 * t
-      const spread = Math.sqrt(Math.max(0, 1 - along * along))
-      const tip = ray(
-        i * 2.4 + rank * tau,
-        along * 1.04,
-        spread * 1.04,
-        detail ? 0.058 : 0.12,
-        detail ? 0.054 : 0.09,
-        tint,
-        0.78 + 0.44 * t,
-      )
-      if (detail && i % 2 === 0) oval(tip, 0.052, 0.05, '#ffd166')
-    }
-  } else if (street === 'ohiaCapsule') {
-    // A small bell-shaped woody capsule with a lobed rim where the
-    // calyx remains, opening to release minute seeds.
-    oval(point(0.62), 0.52, 0.78, tint, 0.82)
-    oval(point(1.24), 0.4, 0.3, tint, 0.58)
-    const count = [3, 6, 9][detail]
-    for (let i = 0; i < count; i++) {
-      const a = rank * tau + (i * tau) / count
-      oval(point(1.42, a, 0.34), 0.17, 0.2, tint, 1.08)
-    }
-    if (detail) oval(point(1.5), 0.16, 0.14, '#5d3d22')
   } else if (street === 'brush') {
     // Fan the red stamens out of one throat, with fine pollen tips.
     oval(point(0.24), 0.36, 0.35, tint, 0.7)
@@ -175,6 +144,330 @@ function cropParts(p, head, detail, emit) {
         color,
       )
     }
+  } else if (street === 'neemFlower' || street === 'neemFruit') {
+    const flower = street === 'neemFlower'
+    const n = flower ? [5, 8, 12][detail] : 5
+    oval(point(0.84), 0.041, 0.89, '#899946')
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) / n
+      const angle = rank * tau + 2.4 * i
+      const h = 0.68 + 1.36 * t
+      const d = 0.829 - 0.511 * t
+      const tip = ray(angle, h, d, 0.034, 0.031, '#708638', 1.03)
+      if (!flower) {
+        const young = !p.accent && p.season === 'Summer' && (i + Math.round(rank * 31)) % 4 === 0
+        oval(point(h + 0.27, angle, d), 0.239, 0.36, young ? '#90aa39' : tint, 0.94 + 0.11 * (i % 3))
+      } else if (!detail) {
+        oval(tip, 0.213, 0.12, tint)
+      } else {
+        const shadeColor = leafTint(new Color(tint).multiplyScalar(shade), p, rank)
+        for (let j = 0; j < 5; j++) {
+          const a = angle + (j * tau) / 5
+          emit(
+            tip.clone().addScaledVector(radial(a), 0.129 * r),
+            radial(a).multiplyScalar(0.152 * r),
+            radial(a + Math.PI / 2).multiplyScalar(0.074 * r),
+            axis.clone().multiplyScalar(0.049 * r),
+            shadeColor,
+          )
+        }
+        oval(point(h + 0.042, angle, d), 0.078, 0.091, '#e8af32')
+      }
+    }
+  } else if (street === 'beechFlower') {
+    // Pollen heads hang below the shorter reddish female flowers.
+    const a = tau * rank
+    const head = ray(a, 1.98, 0.69, 0.054, 0.054, '#967944', 0.91)
+    oval(head, 0.553, 0.581, tint)
+    for (let i = 0; i < 9; i++) {
+      const dir = radial(i * 2.4)
+      const floret = head
+        .clone()
+        .addScaledVector(dir, 0.435 * r)
+        .addScaledVector(axis, r * 0.295 * Math.sin(i * 1.48))
+      oval(floret, 0.178, 0.218, tint, 0.85 + 0.146 * (i % 3))
+    }
+    for (const sign of [-1, 1]) {
+      const flower = ray(a + Math.PI + sign * 0.46, 0.422, 0.573, 0.09, 0.098, '#94734d', 1)
+      oval(flower, 0.189, 0.215, '#ae4b3a')
+    }
+  } else if (street === 'beechBurr' || street === 'beechNuts') {
+    const open = street === 'beechNuts'
+    oval(point(0.351), 0.078, 0.413, '#8f7441')
+    oval(point(0.733), 0.501, 0.363, tint, 0.78)
+    // Four bristled valves spread away from the paired ripe seeds.
+    for (let i = 0; i < 4; i++) {
+      const a = tau * (rank + i / 4 + 0.125)
+      const out = radial(a)
+      const half = axis
+        .clone()
+        .multiplyScalar(r * (open ? 0.315 : 0.683))
+        .addScaledVector(out, r * (open ? 0.604 : 0.116))
+      const across = radial(a + Math.PI / 2).multiplyScalar(0.439 * r)
+      const face = half
+        .clone()
+        .cross(across)
+        .setLength((open ? 0.156 : 0.327) * r)
+      const at = point(0.679, a, 0.291).add(half)
+      emit(
+        at,
+        across,
+        face,
+        half,
+        leafTint(new Color(tint).multiplyScalar(shade * (0.84 + 0.109 * i)), p, rank),
+      )
+      const n = [2, 6, 11][detail]
+      for (let j = 0; j < n; j++) {
+        const t = (2 * (j + 0.5)) / n - 1
+        const spike = out
+          .clone()
+          .addScaledVector(axis, open ? -0.906 : 0.29)
+          .setLength(0.177 * r)
+        const base = at
+          .clone()
+          .addScaledVector(half, t)
+          .addScaledVector(across, 0.47 * Math.sin(j * 2.4))
+        base.addScaledVector(spike, (open ? 0.89 : 1.698) * Math.sqrt(1 - t * t) + 0.39)
+        emit(
+          base,
+          across.clone().setLength(0.039 * r),
+          spike
+            .clone()
+            .cross(across)
+            .setLength(0.039 * r),
+          spike,
+          leafTint(new Color(tint).multiplyScalar(shade * 1.21), p, rank),
+        )
+      }
+    }
+  } else if (street === 'lehua') {
+    // A terminal corymb of many flowers reads as one pompom: long
+    // stamens radiate in every direction from a small woody core,
+    // ending in pale anthers. Unlike the pōhutukawa brush, the head
+    // is a ball rather than a fan.
+    oval(point(0), 0.34, 0.34, tint, 0.62)
+    const count = [14, 28, 44][detail]
+    for (let i = 0; i < count; i++) {
+      const t = (i + 0.5) / count
+      const along = 1 - 1.72 * t
+      const spread = Math.sqrt(Math.max(0, 1 - along * along))
+      const tip = ray(
+        i * 2.4 + rank * tau,
+        along * 1.04,
+        spread * 1.04,
+        detail ? 0.058 : 0.12,
+        detail ? 0.054 : 0.09,
+        tint,
+        0.78 + 0.44 * t,
+      )
+      if (detail && i % 2 === 0) oval(tip, 0.052, 0.05, '#ffd166')
+    }
+  } else if (street === 'ohiaCapsule') {
+    // A small bell-shaped woody capsule with a lobed rim where the
+    // calyx remains, opening to release minute seeds.
+    oval(point(0.62), 0.52, 0.78, tint, 0.82)
+    oval(point(1.24), 0.4, 0.3, tint, 0.58)
+    const count = [3, 6, 9][detail]
+    for (let i = 0; i < count; i++) {
+      const a = rank * tau + (i * tau) / count
+      oval(point(1.42, a, 0.34), 0.17, 0.2, tint, 1.08)
+    }
+    if (detail) oval(point(1.5), 0.16, 0.14, '#5d3d22')
+  } else if (street === 'koaBloom') {
+    // A short raceme of pale puffballs: a main head and a smaller side
+    // head, each a sphere of stamen tips around a deeper core.
+    oval(point(0.62), 0.045, 0.68, '#7c7a45')
+    ray(rank * tau, 1.04, 0.94, 0.032, 0.032, '#7c7a45', 1)
+    const count = [10, 18, 28][detail]
+    for (const [along, angle, spread, scale] of [
+      [1.58, 0, 0, 1],
+      [1.04, rank * tau, 0.94, 0.58],
+    ]) {
+      const head = point(along, angle, spread)
+      const local = (length, a, out) =>
+        head
+          .clone()
+          .addScaledVector(axis, r * length * scale)
+          .addScaledVector(radial(a), r * out * scale)
+      oval(head, 0.6 * scale, 0.6 * scale, tint, 0.82)
+      for (let i = 0; i < count; i++) {
+        const y = (2 * (i + 0.5)) / count - 1
+        const out = 0.82 * Math.sqrt(1 - y * y)
+        const tip = local(0.82 * y, i * 2.4 + rank * tau, out)
+        oval(tip, 0.17 * scale, 0.17 * scale, tint, i % 2 ? 1.14 : 0.96)
+        if (detail && i % 3 === 0)
+          oval(local(0.97 * y, i * 2.4 + rank * tau, out * 1.16), 0.07 * scale, 0.07 * scale, '#e8c766')
+      }
+    }
+  } else if (street === 'koaPod') {
+    // A broad, flat pod hanging from its stalk, with the seed outlines
+    // showing along its face and a short point at the tip.
+    oval(point(0.2), 0.034, 0.22, '#6f6136')
+    const angle = rank * tau
+    const across = radial(angle)
+    const face = radial(angle + Math.PI / 2)
+    const color = leafTint(new Color(tint).multiplyScalar(shade), p, rank)
+    emit(
+      point(1.42),
+      across.clone().multiplyScalar(0.38 * r),
+      face.multiplyScalar(0.085 * r),
+      axis.clone().multiplyScalar(r * 1.18),
+      color,
+    )
+    for (let j = 0; j < 6; j++) {
+      oval(point(0.62 + j * 0.32), 0.15, 0.14, tint, 1.08)
+    }
+    oval(point(2.68), 0.07, 0.16, tint, 0.9)
+  } else if (street === 'narraBloom') {
+    // A branched panicle of bright yellow pea-flowers. Each flower
+    // shows a broad standard petal over a smaller keel, with an
+    // orange throat where the stamens emerge.
+    oval(point(0.95), 0.042, 1, '#7d8f3a')
+    const count = [9, 15, 21][detail]
+    for (let i = 0; i < count; i++) {
+      const t = i / count
+      const a = rank * tau + 2.4 * i
+      const h = 0.34 + 1.9 * t
+      const spread = 0.58 * (1 - 0.62 * t)
+      const scale = 1 - 0.34 * t
+      ray(a, h, spread * 0.92, 0.03, 0.03, '#8a9a42', 0.92)
+      oval(point(h, a, spread), 0.25 * scale, 0.29 * scale, tint, 1.02 + 0.13 * (i % 2))
+      oval(point(h + 0.2 * scale, a, spread + 0.13 * scale), 0.16 * scale, 0.17 * scale, tint, 0.84)
+      if (detail) oval(point(h + 0.06, a, spread + 0.24 * scale), 0.07 * scale, 0.08 * scale, '#f08c00')
+    }
+  } else if (street === 'narraPod') {
+    // A flat circular wing around a raised central seed case. The
+    // disc hangs in the plane of its stalk and never splits open.
+    oval(point(0.24), 0.032, 0.28, '#7a5c33')
+    const angle = rank * tau
+    const across = radial(angle)
+    const face = radial(angle + Math.PI / 2)
+    const wing = leafTint(new Color(tint).multiplyScalar(shade * 1.12), p, rank)
+    const seed = leafTint(new Color(tint).multiplyScalar(shade * 0.68), p, rank)
+    emit(
+      point(1.12),
+      across.clone().multiplyScalar(0.98 * r),
+      face.clone().multiplyScalar(0.075 * r),
+      axis.clone().multiplyScalar(0.98 * r),
+      wing,
+    )
+    emit(
+      point(1.12),
+      across.clone().multiplyScalar(0.46 * r),
+      face.multiplyScalar(0.21 * r),
+      axis.clone().multiplyScalar(0.46 * r),
+      seed,
+    )
+    if (detail) {
+      for (let j = 0; j < 8; j++) {
+        const a = (j * tau) / 8 + angle
+        oval(point(1.12 + 0.74 * Math.sin(a), angle, 0.74 * Math.cos(a)), 0.055, 0.055, tint, 0.88)
+      }
+    }
+  } else if (street === 'pearBloom') {
+    // A central flower opens above four surrounding blossoms on short stems.
+    for (let k = 0; k < 5; k++) {
+      const angle = rank * tau + (k * Math.PI) / 2
+      const d = k === 4 ? 0 : 0.879
+      const h = k === 4 ? 1.48 : 1.11 + 0.122 * Math.sin(angle)
+      const at = ray(angle, h, d, 0.033, 0.033, '#8f904b', 0.91)
+      if (!detail) oval(at, 0.556, 0.178, tint)
+      else {
+        for (let j = 0; j < 5; j++) {
+          const a = angle + (j * tau) / 5
+          emit(
+            at.clone().addScaledVector(radial(a), r * 0.319),
+            radial(a).multiplyScalar(r * 0.341),
+            radial(a + Math.PI / 2).multiplyScalar(r * 0.243),
+            axis.clone().multiplyScalar(r * 0.094),
+            leafTint(new Color(tint).multiplyScalar(shade * (0.94 + 0.09 * (j % 2))), p, rank),
+          )
+          if (detail === 2)
+            oval(
+              at
+                .clone()
+                .addScaledVector(radial(a), r * 0.151)
+                .addScaledVector(axis, r * 0.136),
+              0.036,
+              0.051,
+              '#893753',
+            )
+        }
+      }
+      oval(point(h + 0.086, angle, d), 0.141, 0.099, '#e4af42')
+    }
+  } else if (street === 'almondBloom') {
+    // Overlapping petals with a pink eye and a ring of golden anthers.
+    for (let i = 0; i < 5; i++) {
+      const a = rank * tau + (i * tau) / 5
+      ray(a, 0.288 + 0.06 * Math.sin(a * 3), 1.07, 0.406, 0.124, tint, 0.91 + 0.087 * (i % 3))
+    }
+    oval(point(0.158), 0.314, 0.123, '#cb667d')
+    const count = [3, 6, 12][detail]
+    for (let i = 0; i < count; i++) {
+      const a = tau * (rank + i / count)
+      const tip = ray(a, 0.365, 0.278, 0.029, 0.027, '#fff4ce', 1)
+      oval(tip, 0.068, 0.054, '#e79e23')
+    }
+  } else if (street === 'almondDrupe' || street === 'almondSplit') {
+    const split = street === 'almondSplit'
+    const turn = rank * tau
+    oval(point(0.25), 0.068, 0.29, '#7b6535')
+    if (split) {
+      // The dry hull pulls apart along the seam, showing a tan shell.
+      oval(point(1.375), 0.576, 0.986, '#d3a165')
+      oval(point(2.215), 0.214, 0.241, '#c48d4e')
+    }
+    for (let i = 0; i < 2; i++) {
+      const a = turn + i * Math.PI
+      const radialAxis = radial(a)
+      const at = point(1.29, a, split ? 0.666 : 0.25)
+      const along = axis
+        .clone()
+        .multiplyScalar(1.029 * r)
+        .addScaledVector(radialAxis, (split ? 0.394 : 0.069) * r)
+      const side = radial(a + Math.PI / 2).multiplyScalar(0.653 * r)
+      const face = along
+        .clone()
+        .cross(side)
+        .setLength((split ? 0.194 : 0.483) * r)
+      emit(
+        at,
+        side,
+        face,
+        along,
+        leafTint(new Color(tint).multiplyScalar(shade * (1.07 - 0.21 * i)), p, rank),
+      )
+    }
+  } else if (street === 'coffeeBloom') {
+    // A white five-lobed star at the mouth of a short flower tube.
+    oval(point(0.584), 0.159, 0.639, tint, 0.81)
+    const throat = point(1.08)
+    for (let i = 0; i < 5; i++) {
+      const a = rank * tau + (i * tau) / 5
+      const along = radial(a)
+        .multiplyScalar(r * 0.541)
+        .addScaledVector(axis, 0.116 * r)
+      const side = radial(a + Math.PI / 2).multiplyScalar(r * 0.221)
+      const face = along
+        .clone()
+        .cross(side)
+        .setLength(r * 0.087)
+      emit(
+        throat.clone().add(along),
+        side,
+        face,
+        along,
+        leafTint(new Color(tint).multiplyScalar(shade * (0.96 + 0.12 * (i % 2))), p, rank),
+      )
+      if (detail) oval(point(1.32, a, 0.176), 0.052, 0.16, '#f9c045')
+    }
+    oval(point(1.202), 0.168, 0.235, '#ffdc74')
+  } else if (street === 'coffeeCherry') {
+    // The small dark disc is the dried flower scar on the fruit apex.
+    oval(point(0.296), 0.116, 0.352, '#8a8642')
+    oval(point(1.402), 0.865, 1.069, tint)
+    oval(point(2.451), 0.149, 0.055, '#5a3328')
   } else if (street === 'orangeBloom') {
     // Five waxy petals cup an inner ring of stamens.
     for (let j = 0; j < 5; j++) {
@@ -188,6 +481,21 @@ function cropParts(p, head, detail, emit) {
       }
     }
     oval(point(0.23), 0.186, 0.27, '#f3ac1b')
+  } else if (street === 'avocadoBloom') {
+    const n = [6, 10, 16][detail]
+    oval(point(1.16), 0.047, 1.19, '#9ab84d')
+    for (let i = 0; i < n; i++) {
+      const a = rank * tau + 2.4 * i
+      const t = i / n
+      const h = 0.87 + 1.48 * t
+      const d = 0.8 - 0.66 * t
+      const tip = ray(a, h, d, 0.034, 0.031, '#aac75c', 0.91)
+      oval(tip, 0.166, 0.143, tint, 0.94 + t * 0.24)
+      if (detail) {
+        oval(point(h * 0.87, a, d * 0.79), 0.125, 0.127, tint, 0.88)
+        oval(point(h + 0.105, a, d), 0.084, 0.064, '#ffe783')
+      }
+    }
   } else if (street === 'mangoBud' || street === 'mangoBloom') {
     const bloom = street === 'mangoBloom'
     const n = [6, 11, 17][detail]
@@ -242,6 +550,21 @@ function cropParts(p, head, detail, emit) {
         color,
       )
     }
+  } else if (street === 'mulberry') {
+    // The fleshy units spiral around one short receptacle and detach together.
+    oval(point(0.29), 0.045, 0.31, '#938c44')
+    oval(point(1.22), 0.33, 0.781, tint, 0.69)
+    const n = [11, 22, 34][detail]
+    for (let i = 0; i < n; i++) {
+      const a = rank * tau + 2.4 * i
+      const t = (i + 0.5) / n
+      const w = Math.sqrt(1 - (2 * t - 1) ** 4)
+      const h = 0.49 + 1.477 * t
+      const radius = 0.189 + 0.031 * Math.cos(3 * i)
+      const spread = (0.359 - 0.064 * t) * w
+      oval(point(h, a, spread), radius, radius * 1.07, tint, 0.77 + 0.137 * (i % 5))
+      if (detail === 2) oval(point(h - 0.039, a, spread + radius * 0.94), 0.036, 0.047, tint, 1.81)
+    }
   } else if (street === 'maleCatkin') {
     // Tiers of red stamens alternate with pale hairs along the catkin.
     oval(point(0.91), 0.071, 0.94, '#bda277')
@@ -273,6 +596,63 @@ function cropParts(p, head, detail, emit) {
       )
       if (tuft && i % 2 === 0)
         oval(point(0.2 + t * 1.76, a, width * 0.245), 0.15 * width, 0.185, tint, 1.15)
+    }
+  } else if (street === 'larchBud' || street === 'larchCone' || street === 'larchOpen') {
+    const bud = street === 'larchBud'
+    const open = street === 'larchOpen'
+    const length = bud ? 1.16 : 1.84
+    oval(point(0.491 * length), bud ? 0.401 : 0.486, 0.514 * length, tint, 0.61)
+    // Scales spread away from the upright axis as the cone dries.
+    const count = [12, 22, 32][detail]
+    for (let i = 0; i < count; i++) {
+      const t = (i + 0.5) / count
+      const a = rank * tau + 2.4 * i
+      const radialAxis = radial(a)
+      const width = (bud ? 0.366 : 0.481) * Math.sin(Math.PI * t) ** 0.516
+      const base = point(length * t, a, width * 0.86)
+      const along = axis
+        .clone()
+        .multiplyScalar(r * (open ? 0.127 : 0.193))
+        .addScaledVector(radialAxis, r * (open ? 0.273 : 0.09))
+      const across = radial(a + Math.PI / 2).multiplyScalar(r * (detail === 2 ? 0.166 : 0.206))
+      const face = along
+        .clone()
+        .cross(across)
+        .setLength(0.075 * r)
+      emit(
+        base.add(along),
+        across,
+        face,
+        along,
+        leafTint(new Color(tint).multiplyScalar(shade * (0.89 + 0.128 * (i % 4))), p, rank),
+      )
+    }
+  } else if (street === 'blackSpruceCone' || street === 'blackSpruceBud') {
+    // Rounded scales make a short, egg-shaped cone with a broad base.
+    const bud = street === 'blackSpruceBud'
+    const length = bud ? 1.18 : 1.79
+    const width = bud ? 0.41 : 0.56
+    oval(point(length * 0.49), width * 0.94, length * 0.53, tint, 0.58)
+    const n = [9, 19, 29][detail]
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) / n
+      const a = tau * rank + 2.4 * i
+      const envelope = width * Math.sqrt(4 * t * (1 - t)) * (1.16 - 0.39 * t)
+      const at = point(length * t, a, envelope)
+      const scale = width * (detail === 2 ? 0.337 : 0.418)
+      const edge = radial(a + Math.PI / 2).multiplyScalar(r * scale)
+      const face = radial(a).multiplyScalar(-0.48 * r * scale)
+      const tip = axis
+        .clone()
+        .multiplyScalar(r * scale * 1.19)
+        .addScaledVector(radial(a), 0.48 * r * scale)
+      emit(
+        at,
+        edge,
+        face,
+        tip,
+        leafTint(new Color(tint).multiplyScalar(shade * (0.87 + 0.13 * (i % 4))), p, rank),
+      )
     }
   } else if (street === 'spruceCone' || street === 'spruceBud') {
     const length = street === 'spruceBud' ? 1.48 : 2.94
@@ -319,55 +699,6 @@ function cropParts(p, head, detail, emit) {
         )
       }
     }
-  } else if (street === 'koaBloom') {
-    // A short raceme of pale puffballs: a main head and a smaller side
-    // head, each a sphere of stamen tips around a deeper core.
-    oval(point(0.62), 0.045, 0.68, '#7c7a45')
-    const count = [10, 18, 28][detail]
-    for (const [along, angle, spread, scale] of [
-      [1.58, 0, 0, 1],
-      [1.04, rank * tau, 0.94, 0.58],
-    ]) {
-      const head = point(along, angle, spread)
-      const local = (length, a, out) =>
-        head
-          .clone()
-          .addScaledVector(axis, r * length * scale)
-          .addScaledVector(radial(a), r * out * scale)
-      oval(head, 0.6 * scale, 0.6 * scale, tint, 0.82)
-      for (let i = 0; i < count; i++) {
-        const y = (2 * (i + 0.5)) / count - 1
-        const out = 0.82 * Math.sqrt(1 - y * y)
-        const tip = local(0.82 * y, i * 2.4 + rank * tau, out)
-        oval(tip, 0.17 * scale, 0.17 * scale, tint, i % 2 ? 1.14 : 0.96)
-        if (detail && i % 3 === 0)
-          oval(
-            local(0.97 * y, i * 2.4 + rank * tau, out * 1.16),
-            0.07 * scale,
-            0.07 * scale,
-            '#e8c766',
-          )
-      }
-    }
-  } else if (street === 'koaPod') {
-    // A broad, flat pod hanging from its stalk, with the seed outlines
-    // showing along its face and a short point at the tip.
-    oval(point(0.2), 0.034, 0.22, '#6f6136')
-    const angle = rank * tau
-    const across = radial(angle)
-    const face = radial(angle + Math.PI / 2)
-    const color = leafTint(new Color(tint).multiplyScalar(shade), p, rank)
-    emit(
-      point(1.42),
-      across.clone().multiplyScalar(0.38 * r),
-      face.multiplyScalar(0.085 * r),
-      axis.clone().multiplyScalar(r * 1.18),
-      color,
-    )
-    for (let j = 0; j < 6; j++) {
-      oval(point(0.62 + j * 0.32), 0.15, 0.14, tint, 1.08)
-    }
-    oval(point(2.68), 0.07, 0.16, tint, 0.9)
   } else if (street === 'locustBloom') {
     // A hanging raceme with alternating white flags and yellow throats.
     oval(point(1.19), 0.044, 1.22, '#859841')
@@ -470,6 +801,22 @@ function cropParts(p, head, detail, emit) {
       const h = 0.12 + 0.087 * i
       oval(point(h, a, 0.226), 0.148, 0.253, tint, 0.86 + 0.086 * (i % 4))
     }
+  } else if (street === 'lodgepoleCone' || street === 'lodgepoleBud') {
+    const young = street === 'lodgepoleBud'
+    // Uneven growth thickens the outer shoulder of a retained seed cone.
+    const turn = rank * tau
+    oval(point(0.87, turn, young ? 0 : 0.09), 0.495, 0.91, tint, 0.64)
+    const count = young ? [7, 11, 16][detail] : [10, 18, 28][detail]
+    for (let i = 0; i < count; i++) {
+      const t = (i + 0.5) / count
+      const a = i * 2.4
+      const shoulder = young ? 0 : (1 - t) ** 2 * Math.max(0, Math.cos(a))
+      const w = (0.635 - 0.33 * t + 0.28 * shoulder) * Math.sqrt(4 * t * (1 - t))
+      const size = 0.174 + 0.112 * shoulder
+      const at = point(0.096 + 1.68 * t, a + turn, w)
+      oval(at, size, 1.19 * size, tint, 0.86 + 0.12 * (i % 4))
+      if (!young && detail) oval(point(0.164 + 1.68 * t, a + turn, w + size), 0.049, 0.094, tint, 1.27)
+    }
   } else if (street === 'ponderosaCone') {
     oval(point(1.041), 0.535, 1.061, tint, 0.58)
     const n = [11, 23, 36][detail]
@@ -488,59 +835,6 @@ function cropParts(p, head, detail, emit) {
           axis.clone().multiplyScalar(0.039 * r),
           dir.multiplyScalar(0.109 * r),
           leafTint(new Color(tint).multiplyScalar(shade * 1.49), p, rank),
-        )
-      }
-    }
-  } else if (street === 'narraBloom') {
-    // A branched panicle of bright yellow pea-flowers. Each flower
-    // shows a broad standard petal over a smaller keel, with an
-    // orange throat where the stamens emerge.
-    oval(point(0.95), 0.042, 1, '#7d8f3a')
-    const count = [9, 15, 21][detail]
-    for (let i = 0; i < count; i++) {
-      const t = i / count
-      const a = rank * tau + 2.4 * i
-      const h = 0.34 + 1.9 * t
-      const spread = 0.58 * (1 - 0.62 * t)
-      const scale = 1 - 0.34 * t
-      if (detail) ray(a, h, spread * 0.92, 0.03, 0.03, '#8a9a42', 0.92)
-      oval(point(h, a, spread), 0.25 * scale, 0.29 * scale, tint, 1.02 + 0.13 * (i % 2))
-      oval(point(h + 0.2 * scale, a, spread + 0.13 * scale), 0.16 * scale, 0.17 * scale, tint, 0.84)
-      if (detail)
-        oval(point(h + 0.06, a, spread + 0.24 * scale), 0.07 * scale, 0.08 * scale, '#f08c00')
-    }
-  } else if (street === 'narraPod') {
-    // A flat circular wing around a raised central seed case. The
-    // disc hangs in the plane of its stalk and never splits open.
-    oval(point(0.24), 0.032, 0.28, '#7a5c33')
-    const angle = rank * tau
-    const across = radial(angle)
-    const face = radial(angle + Math.PI / 2)
-    const wing = leafTint(new Color(tint).multiplyScalar(shade * 1.12), p, rank)
-    const seed = leafTint(new Color(tint).multiplyScalar(shade * 0.68), p, rank)
-    emit(
-      point(1.12),
-      across.clone().multiplyScalar(0.98 * r),
-      face.clone().multiplyScalar(0.075 * r),
-      axis.clone().multiplyScalar(0.98 * r),
-      wing,
-    )
-    emit(
-      point(1.12),
-      across.clone().multiplyScalar(0.46 * r),
-      face.multiplyScalar(0.21 * r),
-      axis.clone().multiplyScalar(0.46 * r),
-      seed,
-    )
-    if (detail) {
-      for (let j = 0; j < 8; j++) {
-        const a = (j * tau) / 8 + angle
-        oval(
-          point(1.12 + 0.74 * Math.sin(a), angle, 0.74 * Math.cos(a)),
-          0.055,
-          0.055,
-          tint,
-          0.88,
         )
       }
     }
@@ -590,8 +884,18 @@ function cropParts(p, head, detail, emit) {
 // the opaque middle of the leaf atlas, including on the lobed plane leaf.
 export function streetCropMesh(buf, p, head, poly, detailed) {
   if (head.street === 'mango') return mangoMesh(buf, p, head, poly, detailed)
+  if (head.street === 'avocado' || head.street === 'pear')
+    return hangingFruitMesh(buf, p, head, poly, detailed)
   if (head.street === 'orange') return orangeMesh(buf, p, head, poly, detailed)
   if (head.street === 'cacaoPod') return cacaoPodMesh(buf, p, head, poly, detailed)
+  if (head.street === 'beechNuts') {
+    beechNutFaces(head, (a, b, c, light) => {
+      const color = leafTint(new Color('#74351b').multiplyScalar(light * head.shade), p, head.rank)
+      const first = buf.n
+      for (const pt of [a, b, c]) buf.point(pt, 0.5, 0.5, color, head.center, head.rank)
+      buf.face(first, first + 1, first + 2)
+    })
+  }
   const detail = poly ? 0 : detailed ? 2 : 1
   cropParts(p, head, detail, (center, x, y, z, color) => {
     const small = head.street !== 'palmBunch' && Math.max(x.length(), y.length()) < 0.21 * head.radii.x
@@ -616,9 +920,22 @@ export function streetCropMesh(buf, p, head, poly, detailed) {
 
 export function drawStreetCrop(p, head) {
   if (head.street === 'mango') return drawMango(p, head)
+  if (head.street === 'avocado' || head.street === 'pear') return drawHangingFruit(p, head)
   if (head.street === 'orange') return drawOrange(p, head)
   if (head.street === 'cacaoPod') return drawCacaoPod(p, head)
   const art = []
+  if (head.street === 'beechNuts') {
+    beechNutFaces(head, (a, b, c, light) => {
+      const col = leafTint(new Color('#74351b').multiplyScalar(light * head.shade), p, head.rank)
+      const points = [a, b, c]
+        .map((pt) => Math.round(pt.x * 1000) + ',' + Math.round(-pt.y * 1000))
+        .join(' ')
+      art.push({
+        depth: (a.z + b.z + c.z) / 3,
+        svg: '<polygon points="' + points + '" fill="#' + col.getHexString() + '"/>',
+      })
+    })
+  }
   cropParts(p, head, 1, (center, x, y, z, color) => {
     // Project the ellipsoid onto the XY plane. The eigenvectors of
     // the projected shape give the angle and two radii of the ellipse.

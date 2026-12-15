@@ -620,8 +620,7 @@ export function decoration(sp, season) {
     return { label: 'Flowers', noun: 'Flower', color, seasonText: 'Summer' }
   }
   if (sp.kind === 'waling-waling') {
-    if (season === 'Spring')
-      return { label: 'Buds', noun: 'Bud', color, seasonText: 'Spring' }
+    if (season === 'Spring') return { label: 'Buds', noun: 'Bud', color, seasonText: 'Spring' }
     return {
       label: 'Flowers',
       noun: 'Flower',

@@ -37,7 +37,11 @@ export function growOhiaLehua({
     const a = offset + j * phi + rand(-0.4, 0.4)
     const base = stem[Math.round(72 * rand(0.24, 0.52))]
     const tip = base.clone().add(radial(a, rand(0.035, 0.07), rand(-0.012, 0.03)))
-    limb([base, mix(base, tip, 0.55).add(radial(a + 1.2, 0.008 * kink, 0.006)), tip], trunk * 0.24, 0.0016)
+    limb(
+      [base, mix(base, tip, 0.55).add(radial(a + 1.2, 0.008 * kink, 0.006)), tip],
+      trunk * 0.24,
+      0.0016,
+    )
   }
   for (let i = 0; i < p.branches; i++) {
     const t = i / (p.branches - 1)
@@ -64,9 +68,7 @@ export function growOhiaLehua({
     for (let j = 0; j < 3; j++) {
       const base = arm[8 + j * 4]
       const dir = a + bend + (j - 1) * rand(0.5, 0.95)
-      const end = base
-        .clone()
-        .add(radial(dir, rand(0.05, 0.11) * w, rand(0.045, 0.11) * (1 - 0.45 * t)))
+      const end = base.clone().add(radial(dir, rand(0.05, 0.11) * w, rand(0.045, 0.11) * (1 - 0.45 * t)))
       const shoot = fork(base, end, 0.15 * trunk, 0.0009, 0.012, 5, 0.07)
       const rx = rand(0.082, 0.12) * w
       const ry = rand(0.058, 0.088) * (1 - 0.18 * t)
