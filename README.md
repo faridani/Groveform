@@ -2,7 +2,7 @@
 
 [**Open Groveform in your browser**](https://faridani.github.io/Groveform/)
 
-Groveform is a procedural plant editor with [77 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [78 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -212,6 +212,10 @@ The [dandelion example](Examples/dandelion.json) exports a 30 cm plant with five
 **Sweet Orange** (`sweet-orange`) represents [the most widely grown citrus](https://useful-plants.linnaeus.naturalis.nl/linnaeus_ng/app/views/species/nsr_taxon.php?cat=TAB_DESCRIPTION&id=127836). The preset follows the [Washington navel at UC Riverside](https://citrusvariety.ucr.edu/crc1241A), with a rounded, drooping crown and a winter harvest. Five-petaled blossoms give way to green fruit that ripens to deep orange. The [winter example](Examples/sweet-orange.json) shakes the fruit onto the ground.
 
 ![Sweet Orange with white spring blossoms, small green fruit, a gold autumn crop and ripe winter navels](docs/gallery/sweet-orange-seasons.gif)
+
+**African Oil Palm** (`oil-palm`) features an arching crown and dense bunches of fruit tucked against the trunk. A [2019 global survey](https://essd.copernicus.org/articles/13/1211/2021/) mapped about 21 million hectares of closed-canopy oil palm. The four season settings illustrate stages of a tropical crop cycle, from flowering to harvest. The fruit follows the [green-to-orange virescens form](https://tot.mpob.gov.my/2020/02/18/tt-no-306-markers-to-predict-skin-colour-of-oil-palm-fruit/). Try the [fruiting palm in wind](Examples/oil-palm.json).
+
+![African Oil Palm showing flower spikes, green fruit, ripe orange bunches and fewer bunches after harvest](docs/gallery/oil-palm-seasons.gif)
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 

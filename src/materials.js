@@ -200,6 +200,24 @@ function leafMap(id, relief = false) {
       ctx.fillStyle = relief ? '#866bf844' : '#ffffdd38'
       ctx.fillRect(x, y, radius, radius * 0.6)
     }
+  } else if (id === 'oil-palm') {
+    // Each narrow pinna has a raised central fold and parallel veins.
+    ctx.save()
+    const blade = new Path2D()
+    blade.moveTo(0.405, 1)
+    blade.bezierCurveTo(-0.13, 0.81, 0.027, 0.38, 0.5, 0)
+    blade.bezierCurveTo(0.973, 0.38, 1.13, 0.81, 0.595, 1)
+    blade.closePath()
+    ctx.clip(blade)
+    ctx.fillStyle = relief ? '#8080ff' : '#e1edc4'
+    ctx.fillRect(0, 0, 1, 1)
+    for (let i = -16; i <= 16; i++) {
+      const x = 0.5 + i * 0.028
+      stroke(x, 1, x, 0, 0.007, relief ? '#7789f7' : i % 2 ? '#f9fcc289' : '#66834e64')
+    }
+    stroke(0.5, 1, 0.5, 0, 0.043, relief ? '#7d93ed' : '#eff79b')
+    stroke(0.535, 1, 0.535, 0, 0.028, relief ? '#836be9' : '#8baf60')
+    ctx.restore()
   } else if (id === 'sweet-orange') {
     // A narrow wing on the petiole meets the main oval blade at a joint.
     stroke(0.5, 1, 0.5, 0.74, 0.024, relief ? '#8080ff' : '#aec16e')

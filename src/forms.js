@@ -14,6 +14,7 @@ import { growMontereyPine } from './monterey-pine.js'
 import { growDouglasFir } from './douglas-fir.js'
 import { growAspen } from './aspen.js'
 import { growBlackLocust } from './black-locust.js'
+import { growOilPalm } from './oil-palm.js'
 import { mangoSite } from './mango.js'
 import { growConvallaria } from './convallaria.js'
 import { growLemon } from './lemon.js'
@@ -88,6 +89,7 @@ export function growForm(ctx) {
       if (sp.id === 'douglas-fir') return growDouglasFir(kit)
       return sp.id === 'scots-pine' ? growScotsPine(kit) : conifer(kit)
     case 'palmFan':
+      if (sp.id === 'oil-palm') return growOilPalm(kit)
       return palm(kit)
     case 'mangrove':
       return mangrove(kit)

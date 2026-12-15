@@ -113,6 +113,34 @@ function cropParts(p, head, detail, emit) {
         for (let j = -1; j <= 1; j++) ray(a + 0.628 + j * 0.14, 0.53, 0.78, 0.056, 0.05, tint, 1.08)
     }
     oval(point(cup ? 0.52 : 0.29), 0.22, cup ? 0.46 : 0.21, '#edb338')
+  } else if (street === 'palmBloom' || street === 'palmBunch') {
+    const flower = street === 'palmBloom'
+    const n = flower ? [12, 24, 32][detail] : [25, 53, 89][detail]
+    // Spiral spikelets radiate from a short fleshy axis. The green
+    // interior stays covered when the fruit changes size at harvest.
+    oval(point(0.77), flower ? 0.22 : 0.62, 0.88, flower ? '#a0a44e' : tint, 0.51)
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) / n
+      const a = i * 2.4 + rank * tau
+      const span = Math.sqrt(4 * t * (1 - t)) * (1.09 - 0.29 * t)
+      const h = 1.73 * t
+      const z = radial(a)
+        .multiplyScalar(span)
+        .addScaledVector(axis, flower ? 1.28 : t - 0.33)
+        .normalize()
+      const x = radial(a + Math.PI / 2)
+      const y = z.clone().cross(x)
+      const size = flower ? 0.074 : [0.231, 0.164, 0.129][detail]
+      const pt = point(h, a, span * (flower ? 0.36 : 0.714))
+      const color = leafTint(new Color(tint).multiplyScalar(shade * (0.61 + 0.21 * (i % 5))), p, rank)
+      emit(
+        pt,
+        x.multiplyScalar(size * r),
+        y.multiplyScalar(size * r),
+        z.multiplyScalar(r * (flower ? 0.515 : 0.295)),
+        color,
+      )
+    }
   } else if (street === 'orangeBloom') {
     // Five waxy petals cup an inner ring of stamens.
     for (let j = 0; j < 5; j++) {
@@ -266,7 +294,7 @@ export function streetCropMesh(buf, p, head, poly, detailed) {
   if (head.street === 'orange') return orangeMesh(buf, p, head, poly, detailed)
   const detail = poly ? 0 : detailed ? 2 : 1
   cropParts(p, head, detail, (center, x, y, z, color) => {
-    const small = Math.max(x.length(), y.length()) < 0.21 * head.radii.x
+    const small = head.street !== 'palmBunch' && Math.max(x.length(), y.length()) < 0.21 * head.radii.x
     const sphere = poly || small ? low : detailed ? high : medium
     const start = buf.n
     for (const { x: a, y: b, z: c } of sphere.points) {
