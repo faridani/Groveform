@@ -2,7 +2,7 @@
 
 [**Open Groveform in your browser**](https://faridani.github.io/Groveform/)
 
-Groveform is a procedural plant editor with [86 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [87 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -248,6 +248,10 @@ The [dandelion example](Examples/dandelion.json) exports a 30 cm plant with five
 **Black Spruce** (`black-spruce`) models *Picea mariana*, [abundant across northern North America](https://research.fs.usda.gov/silvics/black-spruce). Short blue-green needles cover drooping boughs with upturned tips. The [dense crown at the top](https://natural-resources.canada.ca/stories/simply-science/part-2-embers-ecosystems) carries upright purple conelets beside [older cones that can persist for years](https://landscapeplants.oregonstate.edu/plants/picea-mariana). Lower Maturity to thin out the older crop. [Generate a spring tree in wind](Examples/black-spruce.json).
 
 ![Black Spruce in four seasons with fresh purple conelets and older brown cones clustered near the top](docs/gallery/black-spruce-seasons.gif)
+
+**Arabica Coffee** (`arabica-coffee`) models a 2.5 m cultivated *Coffea arabica*. [FAO estimates that Arabica accounts for about 60% of coffee production worldwide](https://www.fao.org/coffee). Paired horizontal branches carry [opposite leaves and clusters of five-petalled flowers](https://ask.ifas.ufl.edu/publication/HS306). The season control follows one crop from spring flowers to green cherries, ripe red cherries and a smaller late crop. [Generate the ripe tree in wind](Examples/arabica-coffee.json).
+
+![Arabica Coffee with white flowers and clusters of green, red and dark ripe cherries](docs/gallery/arabica-coffee-seasons.gif)
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 

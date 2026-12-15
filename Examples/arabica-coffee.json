@@ -1,0 +1,12 @@
+{
+  "species": "arabica-coffee",
+  "seed": 4281,
+  "season": "autumn",
+  "style": "natural",
+  "bloomsize": 114,
+  "wind": 31,
+  "animation": "wind",
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}

@@ -82,7 +82,12 @@ function leafMap(id, relief = false) {
                     ? 0.92
                     : 1
         // Offset the saw teeth on the two edges of a rose leaflet.
-        const bite = id === 'rose' ? 0.88 + ((j + (sign > 0 ? 2 : 0)) % 8) * 0.017 : tooth
+        const bite =
+          id === 'arabica'
+            ? 0.939 + 0.053 * Math.sin(17 * t * Math.PI + sign * 0.74)
+            : id === 'rose'
+              ? 0.88 + ((j + (sign > 0 ? 2 : 0)) % 8) * 0.017
+              : tooth
         // American aspen has a finely toothed edge ending in a short point.
         const margin =
           id === 'quaking'
@@ -227,6 +232,11 @@ function leafMap(id, relief = false) {
     stroke(0.5, 1, 0.5, 0, 0.043, relief ? '#7d93ed' : '#eff79b')
     stroke(0.535, 1, 0.535, 0, 0.028, relief ? '#836be9' : '#8baf60')
     ctx.restore()
+  } else if (id === 'arabica') {
+    // Short petiole, glossy wavy margins and a narrow, drawn-out tip.
+    stroke(0.5, 1, 0.5, 0.804, 0.048, relief ? '#8080ff' : '#baca79')
+    finger(0.5, 0.925, 0.5, 0.074, 0.49)
+    finger(0.5, 0.206, 0.49, 0.004, 0.067)
   } else if (id === 'sweet-orange') {
     // A narrow wing on the petiole meets the main oval blade at a joint.
     stroke(0.5, 1, 0.5, 0.74, 0.024, relief ? '#8080ff' : '#aec16e')
@@ -596,6 +606,7 @@ export function plantMaterial(p, leaves, poly = false) {
   if (
     (texture === 'holly' ||
       texture === 'hevea' ||
+      texture === 'arabica' ||
       p.id === 'magnolia' ||
       p.id === 'mango' ||
       p.id === 'cacao') &&

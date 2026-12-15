@@ -26,6 +26,7 @@ import { growOilPalm } from './oil-palm.js'
 import { mangoSite } from './mango.js'
 import { growConvallaria } from './convallaria.js'
 import { growLemon } from './lemon.js'
+import { growArabicaCoffee } from './arabica-coffee.js'
 import { growSweetOrange } from './sweet-orange.js'
 import { growPricklyPear } from './prickly-pear.js'
 
@@ -66,6 +67,8 @@ export function growForm(ctx) {
   switch (sp.kind) {
     case 'opuntia':
       return growPricklyPear(kit)
+    case 'coffee':
+      return growArabicaCoffee(kit)
     case 'lemon':
       return growLemon(kit)
     case 'convallaria':

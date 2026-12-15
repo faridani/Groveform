@@ -564,7 +564,7 @@ export function illustration(p, rig) {
       span = Math.max(span, q(2 * (Math.abs(center.x) + reach * radii.x + 0.025)))
     }
   }
-  if (['holly', 'traveler', 'dandelion', 'convallaria'].includes(sp.kind)) {
+  if (['holly', 'coffee', 'traveler', 'dandelion', 'convallaria'].includes(sp.kind)) {
     for (const { base, tip, side, bow } of blades) {
       const margin = 1.25 * side.length() + 0.035
       top = Math.max(top, q(Math.max(base.y, tip.y) + margin + bow))

@@ -142,6 +142,35 @@ function cropParts(p, head, detail, emit) {
         color,
       )
     }
+  } else if (street === 'coffeeBloom') {
+    // A white five-lobed star at the mouth of a short flower tube.
+    oval(point(0.584), 0.159, 0.639, tint, 0.81)
+    const throat = point(1.08)
+    for (let i = 0; i < 5; i++) {
+      const a = rank * tau + (i * tau) / 5
+      const along = radial(a)
+        .multiplyScalar(r * 0.541)
+        .addScaledVector(axis, 0.116 * r)
+      const side = radial(a + Math.PI / 2).multiplyScalar(r * 0.221)
+      const face = along
+        .clone()
+        .cross(side)
+        .setLength(r * 0.087)
+      emit(
+        throat.clone().add(along),
+        side,
+        face,
+        along,
+        leafTint(new Color(tint).multiplyScalar(shade * (0.96 + 0.12 * (i % 2))), p, rank),
+      )
+      if (detail) oval(point(1.32, a, 0.176), 0.052, 0.16, '#f9c045')
+    }
+    oval(point(1.202), 0.168, 0.235, '#ffdc74')
+  } else if (street === 'coffeeCherry') {
+    // The small dark disc is the dried flower scar on the fruit apex.
+    oval(point(0.296), 0.116, 0.352, '#8a8642')
+    oval(point(1.402), 0.865, 1.069, tint)
+    oval(point(2.451), 0.149, 0.055, '#5a3328')
   } else if (street === 'orangeBloom') {
     // Five waxy petals cup an inner ring of stamens.
     for (let j = 0; j < 5; j++) {

@@ -302,7 +302,7 @@ function foliageMesh(p, model, poly, detailed, craft) {
   const plant =
     (sp.group === 'Plants' && sp.kind !== 'crown') ||
     p.id === 'palm' ||
-    ['palmFan', 'branchFan', 'lemon', 'frangipani'].includes(sp.kind)
+    ['palmFan', 'branchFan', 'lemon', 'coffee', 'frangipani'].includes(sp.kind)
   if (sp.kind === 'opuntia') {
     if (craft) {
       for (const pad of model.blades) {
