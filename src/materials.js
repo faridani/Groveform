@@ -192,6 +192,14 @@ function leafMap(id, relief = false) {
       ctx.fillStyle = relief ? '#866bf844' : '#ffffdd38'
       ctx.fillRect(x, y, radius, radius * 0.6)
     }
+  } else if (id === 'plane') {
+    // Five broad, overlapping lobes share a short petiole.
+    stroke(0.5, 1, 0.5, 0.73, 0.018, relief ? '#8080ff' : '#d7b56a')
+    for (const side of [-1, 1]) {
+      finger(0.5, 0.75, 0.5 + side * 0.435, 0.676, 0.142)
+      finger(0.5, 0.75, 0.5 + side * 0.461, 0.248, 0.173)
+    }
+    finger(0.5, 0.75, 0.5, 0.015, 0.189)
   } else if (id === 'maple' || id === 'ginkgo') {
     stroke(0.5, 1, 0.5, 0.73, 0.013, relief ? '#8080ff' : '#e3c8a8')
     for (let i = -3; i <= 3; i++) {
@@ -256,6 +264,42 @@ function birchMap() {
   return t
 }
 
+// Overlapping plates of exposed bark wrap around both texture seams.
+function planeMap() {
+  if (textures.has('plane')) return textures.get('plane')
+  const canvas = document.createElement('canvas')
+  const size = 512
+  canvas.width = canvas.height = size
+  const ctx = canvas.getContext('2d')
+  const r = rng(5978)
+  ctx.fillStyle = '#e5d8bd'
+  ctx.fillRect(0, 0, size, size)
+  const patches = ['#998b76', '#afa889', '#817b61', '#c5bd95', '#fcf6dd']
+  for (let i = 0; i < 134; i++) {
+    const x = r(0, size),
+      y = r(0, size),
+      radius = r(8, 42)
+    const edge = new Path2D()
+    for (let j = 0; j < 30; j++) {
+      const a = (j * Math.PI) / 15
+      const d = radius * (1 + 0.19 * Math.sin(4 * a + i) + r(-0.14, 0.14))
+      edge.lineTo(Math.cos(a) * d, Math.sin(a) * d * 1.28)
+    }
+    ctx.fillStyle = patches[i % patches.length]
+    for (const dx of [0, x < size / 2 ? size : -size])
+      for (const dy of [0, y < size / 2 ? size : -size]) {
+        ctx.setTransform(1, 0, 0, 1, x + dx, y + dy)
+        ctx.fill(edge)
+      }
+  }
+  const map = new T.CanvasTexture(canvas)
+  map.name = 'London_plane_bark'
+  map.wrapS = map.wrapT = T.RepeatWrapping
+  map.colorSpace = T.SRGBColorSpace
+  textures.set('plane', map)
+  return map
+}
+
 export function plantMaterial(p, leaves, poly = false) {
   const { surface, texture } = byID(p.id)
   const bark = !poly && !leaves && surface !== 'green'
@@ -280,17 +324,21 @@ export function plantMaterial(p, leaves, poly = false) {
       ? null
       : leaves
         ? leafMap(texture)
-        : surface === 'pale'
-          ? birchMap()
-          : bark
-            ? textures.get('diff')
-            : null,
+        : surface === 'plane'
+          ? planeMap()
+          : surface === 'pale'
+            ? birchMap()
+            : bark
+              ? textures.get('diff')
+              : null,
     normalMap: poly ? null : leaves ? leafMap(texture, true) : bark ? textures.get('nor_gl') : null,
     roughnessMap: bark ? textures.get('rough') : null,
-    normalScale: new T.Vector2().setScalar(leaves ? 0.5 : surface === 'pale' ? 0.19 : 0.83),
+    normalScale: new T.Vector2().setScalar(
+      leaves ? 0.5 : surface === 'pale' || surface === 'plane' ? 0.19 : 0.83,
+    ),
     alphaTest: leaves && !poly ? 0.36 : 0,
   })
-  if (texture === 'holly' && leaves && !poly) material.roughness = 0.38
+  if ((texture === 'holly' || p.id === 'magnolia') && leaves && !poly) material.roughness = 0.38
   if (p.style === 'Wirework') material.roughness = 0.28
   if (p.style === 'Origami') material.roughness = 0.96
   if (p.style === 'Beadwork') material.roughness = 0.21

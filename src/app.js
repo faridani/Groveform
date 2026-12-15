@@ -194,7 +194,7 @@ function filter() {
   for (const sp of library) {
     const show =
       (group === 'All' || group === sp.group || (group === 'Favorites' && favorites.has(sp.id))) &&
-      (sp.name + ' ' + sp.latin + ' ' + sp.id).toLowerCase().includes(term)
+      [sp.name, sp.latin, sp.id, sp.form?.aliases].join(' ').toLowerCase().includes(term)
     $('preset-' + sp.id).hidden = !show
     n += Number(show)
   }

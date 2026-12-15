@@ -24,6 +24,7 @@ import { dandelionMesh, toothMesh } from './dandelion.js'
 import { hollyLeafMesh, hollyCropMesh } from './holly.js'
 import { valleyBloomMesh, valleyLeafMesh } from './convallaria.js'
 import { lemonMesh } from './lemon.js'
+import { streetCropMesh } from './street-crops.js'
 import { pearMesh } from './prickly-pear.js'
 
 class Buffer {
@@ -309,6 +310,10 @@ function foliageMesh(p, model, poly, detailed, craft) {
     }
   const hearts = floweringHeart(sp, p)
   for (const ornament of model.ornaments || []) {
+    if (ornament.street) {
+      streetCropMesh(buf, p, ornament, poly, detailed)
+      continue
+    }
     if (ornament.lemon) {
       lemonMesh(buf, p, ornament, poly, detailed)
       continue

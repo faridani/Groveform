@@ -535,6 +535,12 @@ const bloomColors = {
   fescue: '#c9ad73',
 }
 export function decoration(sp, season) {
+  if (sp.form?.stages) {
+    const stage = sp.form.stages[season]
+    if (!stage) return null
+    const { label, noun, color } = stage
+    return { label, noun, color, seasonText: season }
+  }
   const color = sp.form?.petal ?? bloomColors[sp.id]
   if (!color) return null
   if (sp.kind === 'convallaria') {

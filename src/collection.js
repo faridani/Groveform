@@ -39,6 +39,17 @@ function entry(
 const tree = (...args) => entry('Trees', ...args)
 const plant = (...args) => entry('Plants', ...args)
 
+// Size is relative to the tree. A stage can retain a fraction of the
+// same flower sites as its fruit matures or disperses.
+const crop = (kind, label, noun, color, size, density = 1) => ({
+  kind,
+  label,
+  noun,
+  color,
+  size,
+  density,
+})
+
 export const collection = [
   // Branching trees, in library order.
   tree(
@@ -1067,6 +1078,106 @@ export const collection = [
       green: '#9fc637',
       ripe: '#ed4320',
       dry: '#a27a40',
+    },
+  ),
+  tree(
+    'london-plane',
+    'London Plane',
+    'Platanus × acerifolia',
+    'street',
+    18,
+    1.04,
+    16,
+    0.029,
+    0.041,
+    'a5c44c 639136 d89332 948370',
+    'd6cdb5',
+    false,
+    {
+      unit: 'Boughs',
+      aliases: 'London planetree London plane tree Platanus × hispanica Platanus x acerifolia',
+      texture: 'plane',
+      surface: 'plane',
+      leafWidth: 0.54,
+      stages: {
+        Spring: crop('pair', 'Flower heads', 'Head', '#bc4e38', 0.007, 0.76),
+        Summer: crop('pair', 'Seed balls', 'Ball', '#b5ac39', 0.011),
+        Autumn: crop('pair', 'Seed balls', 'Ball', '#a96524', 0.013),
+        Winter: crop('pair', 'Seed balls', 'Ball', '#81502d', 0.012, 0.56),
+      },
+    },
+  ),
+  tree(
+    'pohutukawa',
+    'New Zealand Christmas Tree',
+    'Metrosideros excelsa',
+    'street',
+    9,
+    1.59,
+    15,
+    0.044,
+    0.046,
+    '7ca346 357055 3d7350 3b6550',
+    '73604e',
+    true,
+    {
+      unit: 'Boughs',
+      aliases: 'Pōhutukawa NZ Christmas tree new-zealand-christmas-tree',
+      leafWidth: 0.265,
+      stages: {
+        Spring: crop('bud', 'Buds', 'Bud', '#d7cb94', 0.013, 0.72),
+        Summer: crop('brush', 'Flowers', 'Flower', '#f71527', 0.034),
+        Autumn: crop('capsule', 'Capsules', 'Capsule', '#976031', 0.009, 0.56),
+      },
+    },
+  ),
+  tree(
+    'brisbane-box',
+    'Brisbane Box',
+    'Lophostemon confertus',
+    'street',
+    15,
+    0.59,
+    18,
+    0.021,
+    0.038,
+    '82ae50 3c8047 558049 346446',
+    'aa7652',
+    true,
+    {
+      unit: 'Boughs',
+      aliases: 'Brush box Tristania conferta',
+      leafWidth: 0.255,
+      stages: {
+        Spring: crop('star', 'Flowers', 'Flower', '#fffbe7', 0.017),
+        Summer: crop('star', 'Flowers', 'Flower', '#fffce7', 0.015, 0.76),
+        Autumn: crop('capsule', 'Capsules', 'Capsule', '#ac7648', 0.009),
+        Winter: crop('capsule', 'Capsules', 'Capsule', '#8c6040', 0.008, 0.43),
+      },
+    },
+  ),
+  tree(
+    'magnolia',
+    'Southern Magnolia',
+    'Magnolia grandiflora',
+    'street',
+    8,
+    0.95,
+    17,
+    0.028,
+    0.063,
+    '749743 345f31 526e30 29553b',
+    '766356',
+    true,
+    {
+      unit: 'Boughs',
+      aliases: 'Southern magnolia bull bay southern-magnolia',
+      leafWidth: 0.32,
+      stages: {
+        Spring: crop('cup', 'Flowers', 'Flower', '#fffce9', 0.043),
+        Summer: crop('cup', 'Flowers', 'Flower', '#fff8db', 0.039, 0.72),
+        Autumn: crop('cone', 'Seed cones', 'Cone', '#ca4c32', 0.019, 0.66),
+      },
     },
   ),
 ]

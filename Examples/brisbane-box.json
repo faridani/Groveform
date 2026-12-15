@@ -1,0 +1,10 @@
+{
+  "species": "brisbane-box",
+  "seed": 4281,
+  "style": "natural",
+  "season": "spring",
+  "animation": "static",
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}

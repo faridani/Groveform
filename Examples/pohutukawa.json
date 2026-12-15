@@ -1,0 +1,13 @@
+{
+  "species": "pohutukawa",
+  "seed": 4281,
+  "style": "natural",
+  "season": "summer",
+  "animation": "wind",
+  "wind": 42,
+  "veer": 23,
+  "inertia": 37,
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}

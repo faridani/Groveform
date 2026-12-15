@@ -1,0 +1,14 @@
+{
+  "species": "london-plane",
+  "seed": 4281,
+  "style": "natural",
+  "season": "winter",
+  "bloomsize": 115,
+  "animation": "shake",
+  "shed": 62,
+  "litter": true,
+  "bounce": 38,
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}

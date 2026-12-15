@@ -68,6 +68,18 @@ try {
       if ((i + 1) % 10 === 0) console.log(i + 1, sp.name)
     }
     await snap(library.at(-1).id)
+    for (const [term, id] of [
+      ['Pōhutukawa', 'pohutukawa'],
+      ['New Zealand Christmas Tree', 'pohutukawa'],
+      ['Brush box', 'brisbane-box'],
+      ['London plane tree', 'london-plane'],
+      ['magnolia', 'magnolia'],
+    ]) {
+      await page.fill('#search', term)
+      assert.equal(await count(), 1, term)
+      assert.equal(await page.getAttribute('.plant:visible', 'data-id'), id)
+    }
+    await page.fill('#search', '')
     await page.locator('[data-id="azalea"]').hover()
     await click('[data-fav="azalea"]')
     await click('[data-group="Favorites"]')

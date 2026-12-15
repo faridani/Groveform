@@ -1,0 +1,11 @@
+{
+  "species": "magnolia",
+  "seed": 4281,
+  "style": "natural",
+  "season": "spring",
+  "animation": "static",
+  "bloomsize": 112,
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}

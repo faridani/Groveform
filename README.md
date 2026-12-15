@@ -2,7 +2,7 @@
 
 [**Open Groveform in your browser**](https://faridani.github.io/Groveform/)
 
-Groveform is a procedural plant editor with [66 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [70 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -173,6 +173,17 @@ The [dandelion example](Examples/dandelion.json) exports a 30 cm plant with five
 **Lily of the Valley** (`lily-of-the-valley`) grows paired leaves and an arch of nodding bells on each shoot. Orbit the [spring example](Examples/lily-of-the-valley.json) to see the six curled lobes around each opening, modeled after [NC State Extension’s plant profile](https://plants.ces.ncsu.edu/plants/convallaria-majalis/common-name/lily-of-the-valley/). Summer mixes white bells with green fruit. Autumn brings orange-red berries, and Winter leaves dry stalks and curled leaf sheaths. Try **Shake** at 50% to drop the bells or berries while keeping the leaves.
 
 ![Lily of the Valley turning through white bells and buds in spring, green fruit in summer, ripe autumn berries and dry winter stalks](docs/gallery/lily-of-the-valley-seasons.gif)
+
+**Street trees through the seasons** · Select a tree under **Trees**, then switch seasons to compare the same branches year-round. The links above each preview open ready-to-run [CLI jobs](CLI.md#street-trees).
+
+| [London Plane](Examples/london-plane.json) | [New Zealand Christmas Tree](Examples/pohutukawa.json) | [Brisbane Box](Examples/brisbane-box.json) | [Southern Magnolia](Examples/magnolia.json) |
+| :---: | :---: | :---: | :---: |
+| ![London plane changing from green to amber and retaining seed balls in winter](docs/gallery/london-plane-seasons.gif) | ![Spreading pōhutukawa with scarlet summer flowers](docs/gallery/pohutukawa-seasons.gif) | ![Brisbane box with an upright crown and small white flowers](docs/gallery/brisbane-box-seasons.gif) | ![Southern magnolia with ivory flowers and red autumn seeds](docs/gallery/magnolia-seasons.gif) |
+
+- Try **Shake** in winter to drop the [London plane’s paired seed balls](https://www.widener.edu/sites/default/files/2024-02/Widener-Tree%20Replacements_JALA_Tree%20Fact%20Sheets.pdf#page=11). Zoom in on the trunk to see its mottled bark.
+- Search for **pōhutukawa** or **New Zealand Christmas Tree**. Select **Summer** to see the [scarlet flowers that appear around December in New Zealand](https://teara.govt.nz/en/tall-broadleaf-trees/page-3).
+- Search for **Brisbane Box** or **brush box**. Its [white flowers](https://plantselector.botanicgardens.sa.gov.au/Plants/Details/141) appear in spring and summer. Switch to autumn for woody capsules.
+- Compare the [southern magnolia’s ivory flowers and red seeds](https://facilities.utah.edu/tree-tour/tree-display.php?tree_name=southern-magnolia) by switching from spring to autumn. Its broad, glossy leaves stay green through winter.
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 

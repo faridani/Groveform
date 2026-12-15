@@ -1052,11 +1052,19 @@ try {
   await finish('sunflower-views')
 
   const seasons = ['Spring', 'Summer', 'Autumn', 'Winter']
-  for (const season of seasons) {
-    await plant({ id: 'ginkgo', season, labels: seasons, active: season, zoom: 1.09 })
-    await capture(16)
+  for (const [id, zoom] of [
+    ['ginkgo', 1.09],
+    ['london-plane', 0.93],
+    ['pohutukawa', 1.03],
+    ['brisbane-box', 1.08],
+    ['magnolia', 1.03],
+  ]) {
+    for (const season of seasons) {
+      await plant({ id, season, labels: seasons, active: season, zoom })
+      await capture(16)
+    }
+    await finish(id + '-seasons')
   }
-  await finish('ginkgo-seasons')
 
   await plant({
     id: 'dandelion',

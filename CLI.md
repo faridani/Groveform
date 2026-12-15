@@ -170,6 +170,19 @@ Run `node tools/cli.mjs generate --input Examples/lily-of-the-valley.json` for a
 
 Add `--season autumn --animation shake --shed 50 --litter true --detail high --target unreal --out generated/valley-autumn` to drop the berries and keep the leaves. Winter supports static and wind exports. The SVG marks each flower or fruit group with a `data-stage` value of `bud`, `bell`, `green` or `ripe`.
 
+## Street trees
+
+Generate any of the four trees with `node tools/cli.mjs generate --input Examples/magnolia.json`, substituting the job file from the table. Each example writes a Unity FBX, an Unreal GLB, an SVG illustration and an eight-view isometric sprite sheet.
+
+| Tree | Species ID | Example job |
+| --- | --- | --- |
+| London Plane | `london-plane` | [Winter shake with hanging seed balls](Examples/london-plane.json) |
+| New Zealand Christmas Tree (pōhutukawa) | `pohutukawa` | [Summer wind loop with scarlet flowers](Examples/pohutukawa.json) |
+| Brisbane Box (brush box) | `brisbane-box` | [Spring flowers](Examples/brisbane-box.json) |
+| Southern Magnolia | `magnolia` | [Spring flowers with enlarged petals](Examples/magnolia.json) |
+
+Keep the seed fixed and change `--season` to preserve the trunk and boughs. Use `--bloom`, `--bloomsize` and `--accent` for the active buds, flowers, fruit or seed heads. On a winter London plane, setting `--bloom 0` removes the last seed balls, so choose `--animation static` or `--animation wind`.
+
 ## Unreal Engine
 
 Use [Interchange](https://dev.epicgames.com/documentation/en-us/unreal-engine/interchange-import-reference-in-unreal-engine) to import the self-contained GLB from `Unreal`. Keep Wood and Foliage at the same transform. For static assets, check the materials for masked opacity, two-sided leaves and vertex tint. For motion, enable morph targets and animation import. In the UE 5.8 test project the wind example produced two skeletal meshes. Play their matching sequences in sync. No gameplay bindings are generated.

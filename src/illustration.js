@@ -21,6 +21,7 @@ import { drawDandelion, drawTooth } from './dandelion.js'
 import { drawHollyLeaf, drawHollyCrop } from './holly.js'
 import { drawValleyBloom, drawValleyLeaf, valleyLeafPivot } from './convallaria.js'
 import { drawLemon } from './lemon.js'
+import { drawStreetCrop } from './street-crops.js'
 import { drawPearPad, drawPearCrop } from './prickly-pear.js'
 import { leafTint, foliagePalette, showBloom, growthStage, variegation, creamTint } from './condition.js'
 import {
@@ -415,6 +416,12 @@ export function illustration(p, rig) {
       front += layer(rank, x, y, art, center)
       continue
     }
+    if (ornament.street) {
+      const group = layer(rank, x, y, drawStreetCrop(p, ornament), center)
+      if (center.z < -0.04) back += group
+      else front += group
+      continue
+    }
     if (ornament.lemon) {
       const art = drawLemon(ornament, foliageColor(hex, shade, rank))
       const group = layer(rank, x, y, art, center)
@@ -538,9 +545,15 @@ export function illustration(p, rig) {
   // A full-length paddle extends well beyond the end of its stalk.
   let top = 1180,
     span = 1050
-  if (sp.kind === 'holly' || sp.kind === 'dandelion' || sp.kind === 'convallaria') {
+  if (
+    sp.kind === 'street' ||
+    sp.kind === 'holly' ||
+    sp.kind === 'dandelion' ||
+    sp.kind === 'convallaria'
+  ) {
     // Include the whole ornament, including its stalk or pendant lobes.
-    const reach = sp.kind === 'holly' ? 3.3 : sp.kind === 'convallaria' ? 2.6 : 1.5
+    const reach =
+      sp.kind === 'street' ? 2 : sp.kind === 'holly' ? 3.3 : sp.kind === 'convallaria' ? 2.6 : 1.5
     for (const { center, radii } of ornaments) {
       top = Math.max(top, q(center.y + reach * radii.x + 0.025))
       span = Math.max(span, q(2 * (Math.abs(center.x) + reach * radii.x + 0.025)))

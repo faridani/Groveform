@@ -241,6 +241,7 @@ const clusteredKinds = new Set([
   'shrub',
   'spruce',
   'crown',
+  'street',
   'evergreen',
   'mangrove',
   'wisteria',

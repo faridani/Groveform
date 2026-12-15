@@ -1,0 +1,178 @@
+import { Color, SphereGeometry, Vector3 } from 'three'
+import { leafTint } from './condition.js'
+
+const tau = 2 * Math.PI
+// SphereGeometry duplicates the UV seam and leaves two unused pole
+// vertices. Weld the template once so every exported vertex has a normal.
+function sphereTemplate(sides, rows) {
+  const sphere = new SphereGeometry(1, sides, rows)
+  const indices = new Map()
+  const points = []
+  const faces = sphere.index.array.map((i) => {
+    const pt = new Vector3().fromBufferAttribute(sphere.attributes.position, i)
+    const key = pt.clone().multiplyScalar(1e5).round().toArray().join(',')
+    if (!indices.has(key)) {
+      indices.set(key, points.length)
+      points.push(pt)
+    }
+    return indices.get(key)
+  })
+  return { points, faces }
+}
+const low = sphereTemplate(4, 2)
+const medium = sphereTemplate(7, 4)
+const high = sphereTemplate(10, 6)
+
+// Both renderers use the same ellipsoids. The three semi-axes describe
+// the petal, filament or seed in the local frame of the supporting shoot.
+function cropParts(p, head, detail, emit) {
+  const { street, center, axis, rank, shade, radii, tint } = head
+  const r = radii.x
+  const u = new Vector3(0, 1, 0).cross(axis).normalize()
+  const v = axis.clone().cross(u)
+  const radial = (a) => u.clone().multiplyScalar(Math.cos(a)).addScaledVector(v, Math.sin(a))
+  const point = (length, a = 0, spread = 0) =>
+    center
+      .clone()
+      .addScaledVector(axis, r * length)
+      .addScaledVector(radial(a), r * spread)
+  function oval(at, cross, along, hex, light = 1) {
+    const color = leafTint(new Color(hex).multiplyScalar(shade * light), p, rank)
+    emit(
+      at,
+      u.clone().multiplyScalar(r * cross),
+      v.clone().multiplyScalar(r * cross),
+      axis.clone().multiplyScalar(r * along),
+      color,
+    )
+  }
+  function ray(a, length, spread, width, depth, hex, light) {
+    const tip = point(length, a, spread)
+    const z = tip.clone().sub(center).multiplyScalar(0.5)
+    const x = radial(a + Math.PI / 2).multiplyScalar(width * r)
+    const y = z
+      .clone()
+      .cross(x)
+      .setLength(depth * r)
+    const color = leafTint(new Color(hex).multiplyScalar(shade * light), p, rank)
+    emit(center.clone().add(z), x, y, z, color)
+    return tip
+  }
+
+  if (street === 'pair') {
+    // The paired heads share a pendulous stalk and fall together.
+    oval(point(1.98), 0.068, 2.08, '#86673b')
+    for (const h of [1.89, 3.98]) {
+      oval(point(h), 0.91, 0.95, tint)
+      for (let i = 0; i < detail * 8; i++) {
+        const y = (2 * (i + 0.5)) / (detail * 8) - 1
+        oval(
+          point(h + y * 0.84, i * 2.4, 0.84 * Math.sqrt(1 - y * y)),
+          0.145,
+          0.15,
+          tint,
+          i % 2 ? 1.52 : 0.62,
+        )
+      }
+    }
+  } else if (street === 'brush') {
+    // Fan the red stamens out of one throat, with fine pollen tips.
+    oval(point(0.24), 0.36, 0.35, tint, 0.7)
+    const count = [12, 24, 40][detail]
+    for (let i = 0; i < count; i++) {
+      const t = (i + 0.5) / count
+      const tip = ray(
+        i * 2.4 + rank * tau,
+        1.35 - t * 0.98,
+        Math.sqrt(t),
+        detail ? 0.065 : 0.14,
+        detail ? 0.06 : 0.1,
+        tint,
+        0.74 + 0.52 * t,
+      )
+      if (detail && i % 2 === 0) oval(tip, 0.057, 0.055, '#ffc35c')
+    }
+  } else if (street === 'cup' || street === 'star') {
+    const cup = street === 'cup'
+    const count = cup ? 9 : 5
+    for (let i = 0; i < count; i++) {
+      const ring = cup ? Math.floor(i / 3) : 0
+      const a = rank * tau + (i * tau) / (cup ? 3 : 5) + ring * 1.06
+      ray(
+        a,
+        0.36 + ring * 0.36,
+        1.12 - ring * 0.31,
+        0.39 - ring * 0.048,
+        0.109,
+        tint,
+        0.78 + ring * 0.083 + (i % 2) * 0.18,
+      )
+      if (!cup && detail)
+        for (let j = -1; j <= 1; j++) ray(a + 0.628 + j * 0.14, 0.53, 0.78, 0.056, 0.05, tint, 1.08)
+    }
+    oval(point(cup ? 0.52 : 0.29), 0.22, cup ? 0.46 : 0.21, '#edb338')
+  } else if (street === 'cone') {
+    oval(point(0.99), 0.61, 1.05, '#975035')
+    for (let i = 0; i < 12; i++) {
+      const h = (i + 0.5) / 6
+      oval(point(h, i * 2.4, 0.59 * Math.sqrt(h * (2 - h))), 0.2, 0.25, tint, i % 3 ? 1.16 : 0.64)
+    }
+  } else {
+    const bud = street === 'bud'
+    for (let i = 0; i < 3; i++) {
+      const a = (i * tau) / 3 + rank * tau
+      ray(a, 1.22, 0.63, 0.42, 0.41, tint, 1 - 0.13 * i)
+      if (!bud) oval(point(1.12, a, 0.59), 0.24, 0.12, tint, 0.33)
+    }
+  }
+}
+
+// One attachment and release rank for the entire inflorescence. Sample
+// the opaque middle of the leaf atlas, including on the lobed plane leaf.
+export function streetCropMesh(buf, p, head, poly, detailed) {
+  const detail = poly ? 0 : detailed ? 2 : 1
+  cropParts(p, head, detail, (center, x, y, z, color) => {
+    const small = Math.max(x.length(), y.length()) < 0.21 * head.radii.x
+    const sphere = poly || small ? low : detailed ? high : medium
+    const start = buf.n
+    for (const { x: a, y: b, z: c } of sphere.points) {
+      const pt = center.clone().addScaledVector(x, a).addScaledVector(y, b).addScaledVector(z, c)
+      buf.point(
+        pt,
+        0.5 + 0.04 * a,
+        0.5 + 0.04 * b,
+        color.clone().multiplyScalar(0.93 + 0.16 * b + 0.19 * c),
+        head.center,
+        head.rank,
+      )
+    }
+    const faces = sphere.faces
+    for (let i = 0; i < faces.length; i += 3)
+      buf.face(start + faces[i], start + faces[i + 1], start + faces[i + 2])
+  })
+}
+
+export function drawStreetCrop(p, head) {
+  const art = []
+  cropParts(p, head, 1, (center, x, y, z, color) => {
+    // Project the ellipsoid onto the XY plane. The eigenvectors of
+    // the projected shape give the angle and two radii of the ellipse.
+    const xx = x.x * x.x + y.x * y.x + z.x * z.x
+    const yy = x.y * x.y + y.y * y.y + z.y * z.y
+    const xy = x.x * x.y + y.x * y.y + z.x * z.y
+    const d = Math.hypot(xx - yy, 2 * xy)
+    const angle = Math.round((-90 * Math.atan2(2 * xy, xx - yy)) / Math.PI)
+    const rx = Math.max(0.6, Math.round(Math.sqrt((xx + yy + d) / 2) * 1000))
+    const ry = Math.max(0.6, Math.round(Math.sqrt(Math.max(0, (xx + yy - d) / 2)) * 1000))
+    const cx = Math.round(center.x * 1000),
+      cy = Math.round(-center.y * 1000)
+    art.push({
+      depth: center.z,
+      svg: `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${angle} ${cx} ${cy})" fill="#${color.getHexString()}"/>`,
+    })
+  })
+  return art
+    .sort((a, b) => a.depth - b.depth)
+    .map((part) => part.svg)
+    .join('')
+}
