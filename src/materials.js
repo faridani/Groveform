@@ -323,6 +323,22 @@ function leafMap(id, relief = false) {
         id === 'maple' ? 0.087 : 0.155,
       )
     }
+  } else if (id === 'black-spruce') {
+    // Blunt needles radiate around the short, cinnamon-colored twig.
+    ctx.save()
+    ctx.lineCap = 'round'
+    stroke(0.5, 1, 0.5, 0.064, 0.091, relief ? '#8080ff' : '#cf9061')
+    for (let i = 0; i < 52; i++) {
+      const y = 0.981 - i * 0.018
+      const turn = i * 2.39996
+      const spread = r(0.32, 0.466) * Math.min(1, 0.3 + 3 * y)
+      const x = 0.5 + spread * Math.cos(turn)
+      const tip = Math.max(0.024, y - r(0.084, 0.196))
+      const lit = Math.sin(turn) > 0
+      stroke(0.5, y, x, tip, 0.054, relief ? '#7183f9' : lit ? '#d2e0db' : '#a0b4aa')
+      stroke(0.5, y - 0.011, x, tip - 0.009, 0.013, relief ? '#81a2e4' : lit ? '#fafffb' : '#cadae3')
+    }
+    ctx.restore()
   } else if (id === 'norway-spruce') {
     // Single needles spiral around a russet twig. Foreshortening leaves
     // both short, front-facing needles and a pointed outer silhouette.

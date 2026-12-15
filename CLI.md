@@ -170,6 +170,10 @@ Run `node tools/cli.mjs generate --input Examples/lily-of-the-valley.json` for a
 
 Add `--season autumn --animation shake --shed 50 --litter true --detail high --target unreal --out generated/valley-autumn` to drop the berries and keep the leaves. Winter supports static and wind exports. The SVG marks each flower or fruit group with a `data-stage` value of `bud`, `bell`, `green` or `ripe`.
 
+## Black Spruce
+
+Run `node tools/cli.mjs generate --input Examples/black-spruce.json` for a [Black Spruce with spring conelets in wind](Examples/black-spruce.json). Set `--season winter` for a crown of retained brown cones. `--bloomsize` scales both new and old cones, and `--bloom 0` clears the cones while preserving the needles.
+
 ## River Red Gum
 
 Run `node tools/cli.mjs generate --input Examples/river-red-gum.json` to export the [flowering River Red Gum in wind](Examples/river-red-gum.json). Add `--maturity 20 --season spring` for broader juvenile leaves. Autumn and winter show green and woody gumnuts. Use `river-red-gum` for *Eucalyptus camaldulensis* and `gum` for Blue Gum (*Eucalyptus globulus*).

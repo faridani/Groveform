@@ -2,7 +2,7 @@
 
 [**Open Groveform in your browser**](https://faridani.github.io/Groveform/)
 
-Groveform is a procedural plant editor with [85 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [86 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -244,6 +244,10 @@ The [dandelion example](Examples/dandelion.json) exports a 30 cm plant with five
 **River Red Gum** (`river-red-gum`) models *Eucalyptus camaldulensis*, [widespread along Australian waterways](https://anbg.gov.au/cpbr/WfHC/Eucalyptus-camaldulensis/) and [planted across many tropical and subtropical countries](https://prosea.prota4u.org/view.aspx?id=3010). Raise Maturity to narrow the leaves and bring out the [leaning trunk and twisting limbs](https://hortflora.rbg.vic.gov.au/taxon/ad99bce8-5340-11e7-b82b-005056b0018f). Each cluster has seven sites for [beaked buds, flowers and woody fruit](https://plantnet.rbgsyd.nsw.gov.au/cgi-bin/NSWfl.pl?lvl=sp&name=Eucalyptus~camaldulensis&page=nswfl). [Generate cream summer flowers in wind](Examples/river-red-gum.json).
 
 ![River Red Gum through four seasons with drooping leaves, beaked buds, cream flowers and gumnuts](docs/gallery/river-red-gum-seasons.gif)
+
+**Black Spruce** (`black-spruce`) models *Picea mariana*, [abundant across northern North America](https://research.fs.usda.gov/silvics/black-spruce). Short blue-green needles cover drooping boughs with upturned tips. The [dense crown at the top](https://natural-resources.canada.ca/stories/simply-science/part-2-embers-ecosystems) carries upright purple conelets beside [older cones that can persist for years](https://landscapeplants.oregonstate.edu/plants/picea-mariana). Lower Maturity to thin out the older crop. [Generate a spring tree in wind](Examples/black-spruce.json).
+
+![Black Spruce in four seasons with fresh purple conelets and older brown cones clustered near the top](docs/gallery/black-spruce-seasons.gif)
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 

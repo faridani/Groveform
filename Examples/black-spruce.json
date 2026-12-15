@@ -1,0 +1,13 @@
+{
+  "species": "black-spruce",
+  "seed": 4281,
+  "season": "spring",
+  "style": "natural",
+  "bloomsize": 122,
+  "wind": 42,
+  "animation": "wind",
+  "inertia": 47,
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}
