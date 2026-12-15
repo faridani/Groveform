@@ -170,6 +170,10 @@ Run `node tools/cli.mjs generate --input Examples/lily-of-the-valley.json` for a
 
 Add `--season autumn --animation shake --shed 50 --litter true --detail high --target unreal --out generated/valley-autumn` to drop the berries and keep the leaves. Winter supports static and wind exports. The SVG marks each flower or fruit group with a `data-stage` value of `bud`, `bell`, `green` or `ripe`.
 
+## Black Locust
+
+Run `node tools/cli.mjs generate --input Examples/black-locust.json` to export [spring flowers in the wind](Examples/black-locust.json). Add `--season winter --animation shake` to shed pods from bare branches. Use `--bloom` to thin the flower or pod crop and `--bloomsize` to adjust its size.
+
 ## Monterey Pine
 
 Run `node tools/cli.mjs generate --input Examples/monterey-pine.json` for a [wind-swept autumn pine](Examples/monterey-pine.json). Use `--maturity 30 --twist 0` for a young upright tree or `--twist 80` for a more exposed coastal form. `--bloom` adjusts the number of cone pairs, and `--bloomsize` scales both cones at each site.

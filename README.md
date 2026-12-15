@@ -2,7 +2,7 @@
 
 [**Open Groveform in your browser**](https://faridani.github.io/Groveform/)
 
-Groveform is a procedural plant editor with [75 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [76 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -204,6 +204,10 @@ The [dandelion example](Examples/dandelion.json) exports a 30 cm plant with five
 **Monterey Pine** (`monterey-pine`) grows naturally in a few coastal populations in California and Mexico and is [widely planted in the Southern Hemisphere](https://www.fao.org/4/x4133e/X4133E17.htm). This preset models the [mainland form’s three-needle bundles and asymmetric cones](https://conifers.org/pi/Pinus_radiata.php). Raise Maturity to round the crown and Twist to sweep the branches to one side. The [autumn example](Examples/monterey-pine.json) shows paired cones on older wood.
 
 ![Monterey Pine with bright spring shoots, green summer foliage and brown seed cones into winter](docs/gallery/monterey-pine-seasons.gif)
+
+**Black Locust** (`black-locust`) is native to North America and [widely planted across Europe](https://forest.jrc.ec.europa.eu/media/atlas/Robinia_pseudoacacia.pdf) and [northern China](https://www.sciencedirect.com/science/article/pii/S2666900521000368). The [spring example](Examples/black-locust.json) hangs white flowers below branches lined with paired spines. The [compound leaves and flat pods](https://plants.ces.ncsu.edu/plants/robinia-pseudoacacia/common-name/black-locust/) follow separate seasonal cycles. Use Shake in winter to release the remaining pods.
+
+![Black Locust growing white flower clusters, green pods, yellow autumn leaves and a few brown pods on bare branches](docs/gallery/black-locust-seasons.gif)
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 

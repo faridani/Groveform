@@ -67,7 +67,7 @@ function leafMap(id, relief = false) {
               ? 0.78 + 0.22 * Math.cos(t * 11 * Math.PI)
               : id === 'split' && t > 0.24 && t < 0.87 && (j + (sign === 1 ? 0 : 4)) % 14 < 2
                 ? 0.16
-                : silver || needle || id === 'smooth' || id === 'spoon'
+                : silver || needle || id === 'smooth' || id === 'spoon' || id === 'locust'
                   ? 1
                   : j % 4 === 0
                     ? 0.92
@@ -195,6 +195,20 @@ function leafMap(id, relief = false) {
       ctx.fillStyle = relief ? '#866bf844' : '#ffffdd38'
       ctx.fillRect(x, y, radius, radius * 0.6)
     }
+  } else if (id === 'locust') {
+    // A terminal leaflet and six pairs along a shared rachis. Broaden
+    // the middle node to keep the seed and flower UVs on the stalk.
+    const rib = relief ? '#8080ff' : '#cdd790'
+    stroke(0.5, 1, 0.5, 0.12, 0.028, rib)
+    stroke(0.5, 0.55, 0.5, 0.45, 0.093, rib)
+    for (let i = 0; i < 6; i++) {
+      const y = 0.901 - 0.127 * i
+      const span = 0.35 + 0.12 * Math.sin((i * Math.PI) / 5)
+      for (const side of [-1, 1]) {
+        finger(0.5, y, 0.5 + side * span, y - 0.089 - 0.007 * i, 0.052)
+      }
+    }
+    finger(0.5, 0.217, 0.5, 0.009, 0.106)
   } else if (id === 'aspen') {
     // A long flat petiole suspends a rounded, scalloped leaf blade.
     stroke(0.5, 1, 0.5, 0.63, 0.021, relief ? '#8080ff' : '#bec889')

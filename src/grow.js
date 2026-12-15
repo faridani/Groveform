@@ -13,10 +13,10 @@ const tau = Math.PI * 2,
 const up = v(0, 1, 0)
 const mix = (a, b, t) => a.clone().lerp(b, t)
 
-// Seed balls, dry lanterns and hips can fall after the last leaf is gone. Check actual
+// Seed pods, balls, dry lanterns and hips can fall after the last leaf is gone. Check actual
 // survivors so a thinned or empty winter crop cannot export a shedding clip.
 export function hasShedParts(p) {
-  if (['lantern', 'rose', 'london-plane'].includes(p.id) && p.season === 'Winter')
+  if (['lantern', 'rose', 'london-plane', 'black-locust'].includes(p.id) && p.season === 'Winter')
     return grow(p, 0).ornaments.some((h) => Math.fround(h.rank) >= (p.loss ?? 0))
   return leafAmount(p) > 0
 }

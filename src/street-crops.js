@@ -173,6 +173,36 @@ function cropParts(p, head, detail, emit) {
         )
       }
     }
+  } else if (street === 'locustBloom') {
+    // A hanging raceme with alternating white flags and yellow throats.
+    oval(point(1.19), 0.044, 1.22, '#859841')
+    const count = [7, 11, 15][detail]
+    for (let i = 0; i < count; i++) {
+      const t = i / count
+      const a = rank * tau + 2.4 * i
+      const h = 0.44 + 2.06 * t
+      const scale = 1 - 0.42 * t
+      oval(point(h, a, 0.19 * scale), 0.234 * scale, 0.27 * scale, tint, 0.99 + 0.14 * (i % 2))
+      oval(point(h + 0.18 * scale, a, 0.322 * scale), 0.158 * scale, 0.17 * scale, tint, 0.83)
+      if (detail) oval(point(h + 0.054, a, 0.401 * scale), 0.062 * scale, 0.077 * scale, '#efc53c')
+    }
+  } else if (street === 'locustPod') {
+    // A flattened pod with the outline of the seeds along its face.
+    oval(point(0.186), 0.031, 0.196, '#796534')
+    const angle = rank * tau
+    const across = radial(angle)
+    const face = radial(angle + Math.PI / 2)
+    const color = leafTint(new Color(tint).multiplyScalar(shade), p, rank)
+    emit(
+      point(1.32),
+      across.clone().multiplyScalar(0.251 * r),
+      face.multiplyScalar(0.092 * r),
+      axis.clone().multiplyScalar(r * 1.07),
+      color,
+    )
+    for (let j = 0; j < 5; j++) {
+      oval(point(0.66 + j * 0.323), 0.114, 0.131, tint, 1.2)
+    }
   } else if (street === 'radiataCone') {
     // Oblique cones with a heavier shoulder on the outer side of the base.
     const direction = rank * tau
