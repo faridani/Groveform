@@ -25,6 +25,7 @@ import { hollyLeafMesh, hollyCropMesh } from './holly.js'
 import { valleyBloomMesh, valleyLeafMesh } from './convallaria.js'
 import { lemonMesh } from './lemon.js'
 import { streetCropMesh } from './street-crops.js'
+import { pineBark } from './scots-pine.js'
 import { pearMesh } from './prickly-pear.js'
 
 class Buffer {
@@ -110,6 +111,7 @@ function woodMesh(p, limbs, poly, detailed, craft) {
       const axis = tangent.clone().cross(normal).normalize()
       normal = axis.clone().cross(tangent).normalize()
       if (i > 0) travel += line[sample - step].distanceTo(pos)
+      const ringTint = p.id === 'scots-pine' ? pineBark(pigment.clone(), pos.y) : pigment
       const flare = stem ? 1 + 0.83 * Math.exp(-t * 22) : 1
       const palm = stem && (p.id === 'palm' || sp.kind === 'palmFan')
       const rad =
@@ -146,7 +148,7 @@ function woodMesh(p, limbs, poly, detailed, craft) {
           point,
           u * Math.max(0.28, Math.round(radius * 6.283 * p.height)),
           travel * Math.max(1.5, p.height),
-          pigment.clone().multiplyScalar(scar ? shade * 0.65 : shade),
+          ringTint.clone().multiplyScalar(scar ? shade * 0.65 : shade),
         )
         if (i > 0 && j > 0) {
           buf.face(prev + j - 1, prev + j, start + j - 1)

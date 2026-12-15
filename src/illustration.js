@@ -22,6 +22,7 @@ import { drawHollyLeaf, drawHollyCrop } from './holly.js'
 import { drawValleyBloom, drawValleyLeaf, valleyLeafPivot } from './convallaria.js'
 import { drawLemon } from './lemon.js'
 import { drawStreetCrop } from './street-crops.js'
+import { pineBark } from './scots-pine.js'
 import { drawPearPad, drawPearCrop } from './prickly-pear.js'
 import { leafTint, foliagePalette, showBloom, growthStage, variegation, creamTint } from './condition.js'
 import {
@@ -118,7 +119,8 @@ export function illustration(p, rig) {
   for (const limb of limbs) {
     const [bark, glint, ...bands] = stemPaths(limb, null, fluting)
     const stalk = !p.dead && sp.form?.stalk && (limb.role === 'branch' || limb.role === 'spike')
-    const pigment = limb.role === 'stubble' ? sp.form.dry : stalk ? sp.form.stalk : trunk
+    let pigment = limb.role === 'stubble' ? sp.form.dry : stalk ? sp.form.stalk : trunk
+    if (sp.id === 'scots-pine' && !p.dead) pigment = pineBark(new Color(pigment), limb.points[0].y)
     const wood = tint(pigment, 0.74 + limb.points[0].y * 0.6)
     twigs += path(bark, sewn ? sewn.fill(wood, 60) : wood)
     if (glint) {

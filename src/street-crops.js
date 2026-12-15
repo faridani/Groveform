@@ -111,6 +111,18 @@ function cropParts(p, head, detail, emit) {
         for (let j = -1; j <= 1; j++) ray(a + 0.628 + j * 0.14, 0.53, 0.78, 0.056, 0.05, tint, 1.08)
     }
     oval(point(cup ? 0.52 : 0.29), 0.22, cup ? 0.46 : 0.21, '#edb338')
+  } else if (street === 'pinecone' || street === 'opencone') {
+    const open = street === 'opencone'
+    oval(point(0.96), 0.51, 1, tint, 0.59)
+    // Scales follow two interleaved spirals. Open cones flare away from
+    // the core in spring and expose darker gaps at the bases of the scales.
+    const n = [10, 21, 34][detail]
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) / n
+      const radius = Math.sqrt(4 * t * (1 - t)) * (0.59 - 0.24 * t)
+      const at = point(0.09 + 1.8 * t, i * 2.4 + rank * tau, radius * (open ? 1.32 : 1))
+      oval(at, open ? 0.214 : 0.19, open ? 0.18 : 0.235, tint, 0.87 + (0.48 * (i % 3)) / 2)
+    }
   } else if (street === 'cone') {
     oval(point(0.99), 0.61, 1.05, '#975035')
     for (let i = 0; i < 12; i++) {

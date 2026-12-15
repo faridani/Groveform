@@ -170,6 +170,10 @@ Run `node tools/cli.mjs generate --input Examples/lily-of-the-valley.json` for a
 
 Add `--season autumn --animation shake --shed 50 --litter true --detail high --target unreal --out generated/valley-autumn` to drop the berries and keep the leaves. Winter supports static and wind exports. The SVG marks each flower or fruit group with a `data-stage` value of `bud`, `bell`, `green` or `ripe`.
 
+## Scots pine
+
+Run `node tools/cli.mjs generate --input Examples/scots-pine.json` for a [Scots pine](Examples/scots-pine.json) with a wind loop, SVG and isometric sprite sheet. Use `--season spring --bloomsize 140` to open and enlarge the cones or `--bloom 0` to remove them. The trunk keeps its copper upper bark when you change the season.
+
 ## Street trees
 
 Generate any of the four trees with `node tools/cli.mjs generate --input Examples/magnolia.json`, substituting the job file from the table. Each example writes a Unity FBX, an Unreal GLB, an SVG illustration and an eight-view isometric sprite sheet.

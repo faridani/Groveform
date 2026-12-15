@@ -9,6 +9,7 @@ import { growTraveler } from './traveler.js'
 import { growDandelion } from './dandelion.js'
 import { growHolly } from './holly.js'
 import { growStreetTree } from './street-trees.js'
+import { growScotsPine } from './scots-pine.js'
 import { growConvallaria } from './convallaria.js'
 import { growLemon } from './lemon.js'
 import { growPricklyPear } from './prickly-pear.js'
@@ -75,7 +76,7 @@ export function growForm(ctx) {
     case 'crown':
       return canopy(kit)
     case 'evergreen':
-      return conifer(kit)
+      return sp.id === 'scots-pine' ? growScotsPine(kit) : conifer(kit)
     case 'palmFan':
       return palm(kit)
     case 'mangrove':

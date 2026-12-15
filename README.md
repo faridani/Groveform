@@ -2,7 +2,7 @@
 
 [**Open Groveform in your browser**](https://faridani.github.io/Groveform/)
 
-Groveform is a procedural plant editor with [70 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [71 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -184,6 +184,10 @@ The [dandelion example](Examples/dandelion.json) exports a 30 cm plant with five
 - Search for **pōhutukawa** or **New Zealand Christmas Tree**. Select **Summer** to see the [scarlet flowers that appear around December in New Zealand](https://teara.govt.nz/en/tall-broadleaf-trees/page-3).
 - Search for **Brisbane Box** or **brush box**. Its [white flowers](https://plantselector.botanicgardens.sa.gov.au/Plants/Details/141) appear in spring and summer. Switch to autumn for woody capsules.
 - Compare the [southern magnolia’s ivory flowers and red seeds](https://facilities.utah.edu/tree-tour/tree-display.php?tree_name=southern-magnolia) by switching from spring to autumn. Its broad, glossy leaves stay green through winter.
+
+**Scots Pine** (`scots-pine`) grows paired needles on spreading branches, with [copper bark higher on the trunk](https://forest.jrc.ec.europa.eu/en/european-atlas/qr-trees/scots-pine/). In the [autumn wind example](Examples/scots-pine.json), reduce **Maturity** to bring the crown closer to the ground. Switch to **Spring** to see the cones open. The seasonal controls show representative stages of a [cone cycle that takes more than one year](https://www.conifers.org/~conifers/pi/Pinus_sylvestris.php).
+
+![Scots pine retaining blue-green needles as its cones change through four seasons](docs/gallery/scots-pine-seasons.gif)
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 
