@@ -170,6 +170,10 @@ Run `node tools/cli.mjs generate --input Examples/lily-of-the-valley.json` for a
 
 Add `--season autumn --animation shake --shed 50 --litter true --detail high --target unreal --out generated/valley-autumn` to drop the berries and keep the leaves. Winter supports static and wind exports. The SVG marks each flower or fruit group with a `data-stage` value of `bud`, `bell`, `green` or `ripe`.
 
+## European Pear
+
+Run `node tools/cli.mjs generate --input Examples/european-pear.json` to [shake pears from an autumn tree](Examples/european-pear.json). Use `--season spring --animation wind` for white flower clusters, `--season summer` for green fruit or `--bloom 0` to remove the crop.
+
 ## Neem Tree
 
 Run `node tools/cli.mjs generate --input Examples/neem.json` for a [flowering Neem Tree in wind](Examples/neem.json). Change to `--season summer --animation shake` to drop the fruit clusters or `--season winter` for a thinner canopy. Use `--bloomsize 130` to enlarge the flowers or fruit.

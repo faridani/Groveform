@@ -52,7 +52,7 @@ function leafMap(id, relief = false) {
     ctx.save()
     ctx.translate(x, y)
     ctx.rotate(a)
-    const broad = ['birch', 'shrub', 'flower', 'fern', 'rose', 'aspen', 'quaking'].includes(id)
+    const broad = ['birch', 'shrub', 'flower', 'fern', 'rose', 'aspen', 'quaking', 'pear'].includes(id)
     const path = new Path2D()
     for (const sign of [-1, 1])
       for (let j = 0; j <= 120; j++) {
@@ -341,6 +341,9 @@ function leafMap(id, relief = false) {
       finger(0.5, 0.782, 0.5, 0.069, 0.467)
       finger(0.5, 0.341, 0.521, 0.012, 0.095)
     }
+  } else if (id === 'pear') {
+    stroke(0.5, 1, 0.5, 0.693, 0.024, relief ? '#8080ff' : '#b9ac6d')
+    finger(0.5, 0.795, 0.5, 0.025, 0.474)
   } else if (id === 'quaking') {
     stroke(0.5, 1, 0.5, 0.57, 0.019, relief ? '#8080ff' : '#c1c785')
     finger(0.5, 0.69, 0.5, 0.005, 0.487)
@@ -695,6 +698,7 @@ export function plantMaterial(p, leaves, poly = false) {
     (texture === 'holly' ||
       texture === 'hevea' ||
       texture === 'avocado' ||
+      texture === 'pear' ||
       adultTexture === 'mulberry' ||
       texture === 'arabica' ||
       p.id === 'magnolia' ||

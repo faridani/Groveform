@@ -33,6 +33,7 @@ import { growAlmond } from './almond.js'
 import { growAvocado } from './avocado.js'
 import { growWhiteMulberry } from './white-mulberry.js'
 import { growNeem } from './neem.js'
+import { growEuropeanPear } from './european-pear.js'
 import { growEuropeanBeech } from './european-beech.js'
 import { growSweetOrange } from './sweet-orange.js'
 import { growPricklyPear } from './prickly-pear.js'
@@ -104,6 +105,7 @@ export function growForm(ctx) {
       if (sp.id === 'avocado') return growAvocado(kit)
       if (sp.id === 'white-mulberry') return growWhiteMulberry(kit)
       if (sp.id === 'neem') return growNeem(kit)
+      if (sp.id === 'european-pear') return growEuropeanPear(kit)
       if (sp.id === 'river-red-gum') return growRiverRedGum(kit)
       if (sp.id === 'rubber-tree') return growRubberTree(kit)
       if (sp.id === 'cacao') return growCacao(kit)

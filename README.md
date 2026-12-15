@@ -2,7 +2,7 @@
 
 [**Open Groveform in your browser**](https://faridani.github.io/Groveform/)
 
-Groveform is a procedural plant editor with [94 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [95 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -280,6 +280,10 @@ The [dandelion example](Examples/dandelion.json) exports a 30 cm plant with five
 **Neem Tree** (`neem`) models *Azadirachta indica*, [widely grown in the tropics and subtropics](https://flora.rajagiri.edu/plants/azadirachta-indica-a-juss-neem-tree). Zoom in on the [spring example](Examples/neem.json) for [toothed, asymmetric leaflets and white flower clusters](https://landscapeplants.oregonstate.edu/plants/azadirachta-indica). Green and yellow fruit hang from the same shoots in summer. The winter setting represents a dry season with thinner foliage.
 
 ![Neem Tree with pale spring flower sprays, yellow summer fruit, a smaller autumn crop and a thinner winter canopy](docs/gallery/neem-seasons.gif)
+
+**European Pear** (`european-pear`) models *Pyrus communis*, [grown in temperate regions around the world](https://www.rosaceae.org/organism/24590) and [the leading commercial pear in California](https://fruitsandnuts.ucdavis.edu/pear-california). Short fruiting spurs carry [clusters of white flowers, then green or yellow fruit](https://gardeningsolutions.ifas.ufl.edu/mastergardener/resources/plantid/fruits-and-nuts/pear/). Shake the [autumn example](Examples/european-pear.json) to drop golden pears from the amber crown, or switch to winter to see the bare spurs.
+
+![European Pear with white spring blossom clusters, green summer pears, a golden autumn harvest and bare winter spurs](docs/gallery/european-pear-seasons.gif)
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 

@@ -1,7 +1,7 @@
 import { Color, SphereGeometry, Vector3 } from 'three'
 import { leafTint } from './condition.js'
 import { drawMango, mangoMesh } from './mango.js'
-import { avocadoMesh, drawAvocado } from './avocado.js'
+import { drawHangingFruit, hangingFruitMesh } from './hanging-fruit.js'
 import { drawOrange, orangeMesh } from './sweet-orange.js'
 import { drawCacaoPod, cacaoPodMesh } from './cacao.js'
 import { beechNutFaces } from './european-beech.js'
@@ -239,6 +239,38 @@ function cropParts(p, head, detail, emit) {
           leafTint(new Color(tint).multiplyScalar(shade * 1.21), p, rank),
         )
       }
+    }
+  } else if (street === 'pearBloom') {
+    // A central flower opens above four surrounding blossoms on short stems.
+    for (let k = 0; k < 5; k++) {
+      const angle = rank * tau + (k * Math.PI) / 2
+      const d = k === 4 ? 0 : 0.879
+      const h = k === 4 ? 1.48 : 1.11 + 0.122 * Math.sin(angle)
+      const at = ray(angle, h, d, 0.033, 0.033, '#8f904b', 0.91)
+      if (!detail) oval(at, 0.556, 0.178, tint)
+      else {
+        for (let j = 0; j < 5; j++) {
+          const a = angle + (j * tau) / 5
+          emit(
+            at.clone().addScaledVector(radial(a), r * 0.319),
+            radial(a).multiplyScalar(r * 0.341),
+            radial(a + Math.PI / 2).multiplyScalar(r * 0.243),
+            axis.clone().multiplyScalar(r * 0.094),
+            leafTint(new Color(tint).multiplyScalar(shade * (0.94 + 0.09 * (j % 2))), p, rank),
+          )
+          if (detail === 2)
+            oval(
+              at
+                .clone()
+                .addScaledVector(radial(a), r * 0.151)
+                .addScaledVector(axis, r * 0.136),
+              0.036,
+              0.051,
+              '#893753',
+            )
+        }
+      }
+      oval(point(h + 0.086, angle, d), 0.141, 0.099, '#e4af42')
     }
   } else if (street === 'almondBloom') {
     // Overlapping petals with a pink eye and a ring of golden anthers.
@@ -728,7 +760,8 @@ function cropParts(p, head, detail, emit) {
 // the opaque middle of the leaf atlas, including on the lobed plane leaf.
 export function streetCropMesh(buf, p, head, poly, detailed) {
   if (head.street === 'mango') return mangoMesh(buf, p, head, poly, detailed)
-  if (head.street === 'avocado') return avocadoMesh(buf, p, head, poly, detailed)
+  if (head.street === 'avocado' || head.street === 'pear')
+    return hangingFruitMesh(buf, p, head, poly, detailed)
   if (head.street === 'orange') return orangeMesh(buf, p, head, poly, detailed)
   if (head.street === 'cacaoPod') return cacaoPodMesh(buf, p, head, poly, detailed)
   if (head.street === 'beechNuts') {
@@ -763,7 +796,7 @@ export function streetCropMesh(buf, p, head, poly, detailed) {
 
 export function drawStreetCrop(p, head) {
   if (head.street === 'mango') return drawMango(p, head)
-  if (head.street === 'avocado') return drawAvocado(p, head)
+  if (head.street === 'avocado' || head.street === 'pear') return drawHangingFruit(p, head)
   if (head.street === 'orange') return drawOrange(p, head)
   if (head.street === 'cacaoPod') return drawCacaoPod(p, head)
   const art = []
