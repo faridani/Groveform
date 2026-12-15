@@ -1,6 +1,7 @@
 import { Color, SphereGeometry, Vector3 } from 'three'
 import { leafTint } from './condition.js'
 import { drawMango, mangoMesh } from './mango.js'
+import { avocadoMesh, drawAvocado } from './avocado.js'
 import { drawOrange, orangeMesh } from './sweet-orange.js'
 import { drawCacaoPod, cacaoPodMesh } from './cacao.js'
 import { beechNutFaces } from './european-beech.js'
@@ -294,6 +295,21 @@ function cropParts(p, head, detail, emit) {
       }
     }
     oval(point(0.23), 0.186, 0.27, '#f3ac1b')
+  } else if (street === 'avocadoBloom') {
+    const n = [6, 10, 16][detail]
+    oval(point(1.16), 0.047, 1.19, '#9ab84d')
+    for (let i = 0; i < n; i++) {
+      const a = rank * tau + 2.4 * i
+      const t = i / n
+      const h = 0.87 + 1.48 * t
+      const d = 0.8 - 0.66 * t
+      const tip = ray(a, h, d, 0.034, 0.031, '#aac75c', 0.91)
+      oval(tip, 0.166, 0.143, tint, 0.94 + t * 0.24)
+      if (detail) {
+        oval(point(h * 0.87, a, d * 0.79), 0.125, 0.127, tint, 0.88)
+        oval(point(h + 0.105, a, d), 0.084, 0.064, '#ffe783')
+      }
+    }
   } else if (street === 'mangoBud' || street === 'mangoBloom') {
     const bloom = street === 'mangoBloom'
     const n = [6, 11, 17][detail]
@@ -651,6 +667,7 @@ function cropParts(p, head, detail, emit) {
 // the opaque middle of the leaf atlas, including on the lobed plane leaf.
 export function streetCropMesh(buf, p, head, poly, detailed) {
   if (head.street === 'mango') return mangoMesh(buf, p, head, poly, detailed)
+  if (head.street === 'avocado') return avocadoMesh(buf, p, head, poly, detailed)
   if (head.street === 'orange') return orangeMesh(buf, p, head, poly, detailed)
   if (head.street === 'cacaoPod') return cacaoPodMesh(buf, p, head, poly, detailed)
   if (head.street === 'beechNuts') {
@@ -685,6 +702,7 @@ export function streetCropMesh(buf, p, head, poly, detailed) {
 
 export function drawStreetCrop(p, head) {
   if (head.street === 'mango') return drawMango(p, head)
+  if (head.street === 'avocado') return drawAvocado(p, head)
   if (head.street === 'orange') return drawOrange(p, head)
   if (head.street === 'cacaoPod') return drawCacaoPod(p, head)
   const art = []

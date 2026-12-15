@@ -75,6 +75,7 @@ function leafMap(id, relief = false) {
                     id === 'spoon' ||
                     id === 'locust' ||
                     id === 'hevea' ||
+                    id === 'avocado' ||
                     id === 'cacao' ||
                     id === 'sweet-orange'
                   ? 1
@@ -636,6 +637,7 @@ export function plantMaterial(p, leaves, poly = false) {
   if (
     (texture === 'holly' ||
       texture === 'hevea' ||
+      texture === 'avocado' ||
       texture === 'arabica' ||
       p.id === 'magnolia' ||
       p.id === 'mango' ||

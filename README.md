@@ -2,7 +2,7 @@
 
 [**Open Groveform in your browser**](https://faridani.github.io/Groveform/)
 
-Groveform is a procedural plant editor with [90 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [91 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -264,6 +264,10 @@ The [dandelion example](Examples/dandelion.json) exports a 30 cm plant with five
 **Dahurian Larch** (`dahurian-larch`) models *Larix gmelinii*, [a dominant tree across central and eastern Siberia](https://www.nature.com/articles/s42003-022-03455-0). Short shoots on the spreading boughs support [tufts of soft needles](https://www.treesandshrubsonline.org/articles/larix/larix-gmelinii/). Increase Cluster spread to open each tuft. [Purple conelets develop into upright brown cones](https://www.rhs.org.uk/plants/9838/larix-gmelinii/details) that remain after the golden needles drop. [Shake the autumn tree](Examples/dahurian-larch.json).
 
 ![Dahurian Larch with spring and summer needle tufts, a golden autumn crown and winter seed cones](docs/gallery/dahurian-larch-seasons.gif)
+
+**Avocado Tree** (`avocado`) models *Persea americana*, [grown across the tropics and subtropics](https://www.fao.org/4/X5043E/x5043E04.htm) and [commercially in Southern California](https://selectree.calpoly.edu/tree-detail/persea-americana). The low crown carries [glossy evergreen leaves, yellow-green flower sprays and hanging pear-shaped fruit](https://ask.ifas.ufl.edu/publication/ST435). In the [autumn example](Examples/avocado.json), the fruit hangs from the same twig tips that carried spring flowers. Switch to winter to leave a smaller crop on the tree.
+
+![Avocado Tree through spring bloom, young green fruit, autumn harvest and a smaller winter crop](docs/gallery/avocado-seasons.gif)
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 
