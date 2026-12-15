@@ -336,6 +336,7 @@ export function leafAmount(p) {
     const juvenile = Math.max(0, 1 - (p.maturity ?? 100) / 80)
     return canopy * (sp.form?.juvenileRetention ?? 0) * juvenile
   }
+  if (p.season === 'Winter') return canopy * (sp.form?.winterDensity ?? 1)
   if (p.season === 'Autumn' && !sp.evergreen) return canopy * 0.81
   if (p.season === 'Spring') return canopy * (sp.form?.springDensity ?? 0.87)
   return canopy

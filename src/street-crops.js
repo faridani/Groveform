@@ -144,6 +144,36 @@ function cropParts(p, head, detail, emit) {
         color,
       )
     }
+  } else if (street === 'neemFlower' || street === 'neemFruit') {
+    const flower = street === 'neemFlower'
+    const n = flower ? [5, 8, 12][detail] : 5
+    oval(point(0.84), 0.041, 0.89, '#899946')
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) / n
+      const angle = rank * tau + 2.4 * i
+      const h = 0.68 + 1.36 * t
+      const d = 0.829 - 0.511 * t
+      const tip = ray(angle, h, d, 0.034, 0.031, '#708638', 1.03)
+      if (!flower) {
+        const young = !p.accent && p.season === 'Summer' && (i + Math.round(rank * 31)) % 4 === 0
+        oval(point(h + 0.27, angle, d), 0.239, 0.36, young ? '#90aa39' : tint, 0.94 + 0.11 * (i % 3))
+      } else if (!detail) {
+        oval(tip, 0.213, 0.12, tint)
+      } else {
+        const shadeColor = leafTint(new Color(tint).multiplyScalar(shade), p, rank)
+        for (let j = 0; j < 5; j++) {
+          const a = angle + (j * tau) / 5
+          emit(
+            tip.clone().addScaledVector(radial(a), 0.129 * r),
+            radial(a).multiplyScalar(0.152 * r),
+            radial(a + Math.PI / 2).multiplyScalar(0.074 * r),
+            axis.clone().multiplyScalar(0.049 * r),
+            shadeColor,
+          )
+        }
+        oval(point(h + 0.042, angle, d), 0.078, 0.091, '#e8af32')
+      }
+    }
   } else if (street === 'beechFlower') {
     // Pollen heads hang below the shorter reddish female flowers.
     const a = tau * rank

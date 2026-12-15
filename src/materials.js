@@ -283,6 +283,36 @@ function leafMap(id, relief = false) {
       finger(0.5 + 0.05 * sign, 0.581, 0.5 + 0.465 * sign, 0.234, 0.109)
     }
     finger(0.5, 0.602, 0.5, 0.012, 0.124)
+  } else if (id === 'neem') {
+    // A bent midrib gives each asymmetric leaflet its hooked tip. The
+    // teeth on the wider edge are offset from those on the narrow edge.
+    const rib = relief ? '#8186fa' : '#d3db91'
+    stroke(0.5, 1, 0.5, 0.171, 0.019, rib)
+    stroke(0.5, 0.55, 0.5, 0.45, 0.096, rib)
+    for (let i = 0; i < 6; i++) {
+      const reach = 0.31 + 0.157 * Math.sin((Math.PI * (i + 0.37)) / 6)
+      for (const side of [-1, 1]) {
+        const base = 0.916 - 0.122 * i + (side === 1 ? 0.026 : 0)
+        const x = (t) => 0.5 + side * t * reach
+        const y = (t) => base - (0.042 + (0.038 * i) / 5) * t - 0.101 * t * t
+        const path = new Path2D()
+        path.moveTo(0.5, base)
+        for (const sign of [-1, 1]) {
+          for (let j = 0; j <= 80; j++) {
+            const t = sign === 1 ? j / 80 : 1 - j / 80
+            const tooth = 0.85 + 0.15 * ((t * 8 + 0.25 * sign + 1) % 1)
+            const width = (sign === 1 ? 0.059 : 0.041) * Math.pow(Math.sin(Math.PI * t ** 0.76), 0.86)
+            path.lineTo(x(t), y(t) + sign * tooth * width)
+          }
+        }
+        path.closePath()
+        ctx.fillStyle = relief ? '#8080ff' : i % 2 ? '#e5f2da' : '#f0f7d6'
+        ctx.fill(path)
+        for (let j = 0; j < 10; j++)
+          stroke(x(j / 10), y(j / 10), x((j + 1) / 10), y((j + 1) / 10), 0.005, rib)
+      }
+    }
+    finger(0.5, 0.271, 0.488, 0.009, 0.079)
   } else if (id === 'locust') {
     // A terminal leaflet and six pairs along a shared rachis. Broaden
     // the middle node to keep the seed and flower UVs on the stalk.

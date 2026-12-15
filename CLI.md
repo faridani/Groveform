@@ -170,6 +170,10 @@ Run `node tools/cli.mjs generate --input Examples/lily-of-the-valley.json` for a
 
 Add `--season autumn --animation shake --shed 50 --litter true --detail high --target unreal --out generated/valley-autumn` to drop the berries and keep the leaves. Winter supports static and wind exports. The SVG marks each flower or fruit group with a `data-stage` value of `bud`, `bell`, `green` or `ripe`.
 
+## Neem Tree
+
+Run `node tools/cli.mjs generate --input Examples/neem.json` for a [flowering Neem Tree in wind](Examples/neem.json). Change to `--season summer --animation shake` to drop the fruit clusters or `--season winter` for a thinner canopy. Use `--bloomsize 130` to enlarge the flowers or fruit.
+
 ## White Mulberry
 
 Run `node tools/cli.mjs generate --input Examples/white-mulberry.json` for a [White Mulberry shedding fruit](Examples/white-mulberry.json). Use `--maturity 30 --season spring` to see deeply lobed young leaves and hanging catkins, or `--bloom 0 --animation wind` for a fruitless tree in the breeze.
