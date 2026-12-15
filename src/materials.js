@@ -338,6 +338,18 @@ function leafMap(id, relief = false) {
         id === 'maple' ? 0.087 : 0.155,
       )
     }
+  } else if (id === 'lodgepole') {
+    // Each blade of a two-needle fascicle carries its own pale stomatal lines.
+    ctx.fillStyle = relief ? '#8080ff' : '#e0edc7'
+    ctx.fillRect(0.086, 0, 0.828, 1)
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 3; i++) {
+        const x = 0.5 + side * (0.09 + 0.084 * i)
+        stroke(x, 0.94, x + side * 0.051, 0.017, 0.028, relief ? '#7a91fa' : '#fbffe6')
+      }
+      stroke(0.5 + 0.39 * side, 1, 0.5 + 0.39 * side, 0, 0.046, relief ? '#6885fa' : '#abc086')
+    }
+    stroke(0.5, 0.99, 0.5, 0.89, 0.77, relief ? '#8695fa' : '#bd9a62')
   } else if (id === 'larch-tuft') {
     // Seven soft needles to a fan. Several fans meet at a short shoot.
     ctx.save()

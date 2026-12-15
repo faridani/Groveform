@@ -170,6 +170,10 @@ Run `node tools/cli.mjs generate --input Examples/lily-of-the-valley.json` for a
 
 Add `--season autumn --animation shake --shed 50 --litter true --detail high --target unreal --out generated/valley-autumn` to drop the berries and keep the leaves. Winter supports static and wind exports. The SVG marks each flower or fruit group with a `data-stage` value of `bud`, `bell`, `green` or `ripe`.
 
+## Lodgepole Pine
+
+Run `node tools/cli.mjs generate --input Examples/lodgepole-pine.json` for [Lodgepole Pine in summer wind](Examples/lodgepole-pine.json). Set `--maturity 25` to bring the lowest whorls closer to the ground. Use `--season spring` for yellow pollen clusters or `--season winter --animation shake` to shake the older cones loose.
+
 ## Avocado Tree
 
 Run `node tools/cli.mjs generate --input Examples/avocado.json` for an [Avocado Tree in autumn wind](Examples/avocado.json). Add `--season spring` for flower sprays, `--season summer` for young fruit or `--season winter --animation shake` to drop the remaining crop. Use `--bloom 0` for foliage alone.

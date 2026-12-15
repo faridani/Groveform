@@ -600,6 +600,22 @@ function cropParts(p, head, detail, emit) {
       const h = 0.12 + 0.087 * i
       oval(point(h, a, 0.226), 0.148, 0.253, tint, 0.86 + 0.086 * (i % 4))
     }
+  } else if (street === 'lodgepoleCone' || street === 'lodgepoleBud') {
+    const young = street === 'lodgepoleBud'
+    // Uneven growth thickens the outer shoulder of a retained seed cone.
+    const turn = rank * tau
+    oval(point(0.87, turn, young ? 0 : 0.09), 0.495, 0.91, tint, 0.64)
+    const count = young ? [7, 11, 16][detail] : [10, 18, 28][detail]
+    for (let i = 0; i < count; i++) {
+      const t = (i + 0.5) / count
+      const a = i * 2.4
+      const shoulder = young ? 0 : (1 - t) ** 2 * Math.max(0, Math.cos(a))
+      const w = (0.635 - 0.33 * t + 0.28 * shoulder) * Math.sqrt(4 * t * (1 - t))
+      const size = 0.174 + 0.112 * shoulder
+      const at = point(0.096 + 1.68 * t, a + turn, w)
+      oval(at, size, 1.19 * size, tint, 0.86 + 0.12 * (i % 4))
+      if (!young && detail) oval(point(0.164 + 1.68 * t, a + turn, w + size), 0.049, 0.094, tint, 1.27)
+    }
   } else if (street === 'ponderosaCone') {
     oval(point(1.041), 0.535, 1.061, tint, 0.58)
     const n = [11, 23, 36][detail]

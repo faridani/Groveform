@@ -11,6 +11,7 @@ import { growHolly } from './holly.js'
 import { growStreetTree } from './street-trees.js'
 import { growScotsPine } from './scots-pine.js'
 import { growPonderosaPine } from './ponderosa-pine.js'
+import { growLodgepolePine } from './lodgepole-pine.js'
 import { growMontereyPine } from './monterey-pine.js'
 import { growDouglasFir } from './douglas-fir.js'
 import { growNorwaySpruce } from './norway-spruce.js'
@@ -111,6 +112,7 @@ export function growForm(ctx) {
       if (sp.id === 'dahurian-larch') return growDahurianLarch(kit)
       if (sp.id === 'black-spruce') return growBlackSpruce(kit)
       if (sp.id === 'ponderosa-pine') return growPonderosaPine(kit)
+      if (sp.id === 'lodgepole-pine') return growLodgepolePine(kit)
       if (sp.id === 'norway-spruce') return growNorwaySpruce(kit)
       if (sp.id === 'monterey-pine') return growMontereyPine(kit)
       if (sp.id === 'douglas-fir') return growDouglasFir(kit)
