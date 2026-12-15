@@ -173,6 +173,20 @@ function cropParts(p, head, detail, emit) {
         )
       }
     }
+  } else if (street === 'radiataCone') {
+    // Oblique cones with a heavier shoulder on the outer side of the base.
+    const direction = rank * tau
+    oval(point(0.84, direction, 0.076), 0.55, 0.87, tint, 0.59)
+    oval(point(1.38), 0.397, 0.58, tint, 0.75)
+    const n = [13, 26, 39][detail]
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) / n
+      const a = i * 2.4
+      const bulge = Math.max(0, Math.cos(a)) * (1 - t) ** 2
+      const size = 0.18 + 0.16 * bulge
+      const spread = Math.sqrt(4 * t * (1 - t)) * (0.68 - 0.36 * t + 0.31 * bulge)
+      oval(point(0.09 + 1.78 * t, direction + a, spread), size, size * 1.23, tint, 0.91 + (i % 4) * 0.14)
+    }
   } else if (street === 'pinecone' || street === 'opencone') {
     const open = street === 'opencone'
     oval(point(0.96), 0.51, 1, tint, 0.59)

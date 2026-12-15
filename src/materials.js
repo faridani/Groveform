@@ -31,7 +31,7 @@ function leafMap(id, relief = false) {
   const r = rng(903)
   ctx.scale(size, size)
   const silver = id === 'agave',
-    needle = ['pine', 'spruce', 'paired-needles', 'douglas'].includes(id)
+    needle = ['pine', 'spruce', 'paired-needles', 'douglas', 'triple-needles'].includes(id)
   if (relief) {
     ctx.fillStyle = '#8080ff'
     ctx.fillRect(0, 0, 1, 1)
@@ -228,6 +228,24 @@ function leafMap(id, relief = false) {
       const side = j % 2 ? -1 : 1
       const len = r(0.33, 0.46) * Math.min(1, 0.12 + y * 2.3)
       finger(0.5, y, 0.5 + side * len, Math.max(0.018, y - len * r(0.31, 0.65)), 0.023)
+    }
+  } else if (id === 'triple-needles') {
+    // The mainland form bears long needles in threes from each sheath.
+    stroke(0.5, 1, 0.5, 0.36, 0.074, relief ? '#8080ff' : '#b9aa83')
+    for (let j = 0; j < 11; j++) {
+      const y = 0.97 - j * 0.057
+      const side = j % 2 ? 1 : -1
+      const span = side * r(0.33, 0.47) * Math.sqrt(y)
+      const rise = r(0.39, 0.52) * Math.sqrt(y)
+      for (let k = 0; k < 3; k++) {
+        finger(
+          0.5,
+          y,
+          0.5 + span * (1 - k * 0.32),
+          Math.max(0.016, y - rise * (0.84 + k * 0.19)),
+          0.0145,
+        )
+      }
     }
   } else if (id === 'paired-needles') {
     // Two blue-green needles emerge from each sheath along the shoot.

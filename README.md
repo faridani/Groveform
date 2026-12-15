@@ -2,7 +2,7 @@
 
 [**Open Groveform in your browser**](https://faridani.github.io/Groveform/)
 
-Groveform is a procedural plant editor with [74 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [75 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -200,6 +200,10 @@ The [dandelion example](Examples/dandelion.json) exports a 30 cm plant with five
 **Mango Tree** (`mango`) has a broad crown and long, glossy leaves. Mangoes grow [throughout the tropics and subtropics](https://ask.ifas.ufl.edu/publication/mg216). This preset follows a [Florida flowering season](https://ask.ifas.ufl.edu/publication/ST404) with winter buds, spring flowers and summer fruit. Open the [summer example](Examples/mango.json) and use **Shake** at 28% to drop the ripe mangoes while most leaves stay attached.
 
 ![Winter buds, spring flower clusters and hanging red-gold summer mangoes on an evergreen tree](docs/gallery/mango-seasons.gif)
+
+**Monterey Pine** (`monterey-pine`) grows naturally in a few coastal populations in California and Mexico and is [widely planted in the Southern Hemisphere](https://www.fao.org/4/x4133e/X4133E17.htm). This preset models the [mainland form’s three-needle bundles and asymmetric cones](https://conifers.org/pi/Pinus_radiata.php). Raise Maturity to round the crown and Twist to sweep the branches to one side. The [autumn example](Examples/monterey-pine.json) shows paired cones on older wood.
+
+![Monterey Pine with bright spring shoots, green summer foliage and brown seed cones into winter](docs/gallery/monterey-pine-seasons.gif)
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 
