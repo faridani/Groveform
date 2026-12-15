@@ -337,6 +337,20 @@ function leafMap(id, relief = false) {
         id === 'maple' ? 0.087 : 0.155,
       )
     }
+  } else if (id === 'larch-tuft') {
+    // Seven soft needles to a fan. Several fans meet at a short shoot.
+    ctx.save()
+    ctx.lineCap = 'round'
+    stroke(0.5, 0.99, 0.5, 0.096, 0.086, relief ? '#8080ff' : '#ced486')
+    for (let j = -3; j <= 3; j++) {
+      const spread = j / 3
+      const x = 0.5 + spread * 0.458
+      const y = 0.029 + Math.abs(spread) * 0.21
+      const pigment = j % 2 ? '#edf4c8' : '#d3e4b8'
+      stroke(0.5, 0.964, x, y, 0.049, relief ? '#7483f5' : pigment)
+      stroke(0.5, 0.947, x - 0.012, y, 0.013, relief ? '#86a0f3' : '#fcffda')
+    }
+    ctx.restore()
   } else if (id === 'black-spruce') {
     // Blunt needles radiate around the short, cinnamon-colored twig.
     ctx.save()

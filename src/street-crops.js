@@ -380,6 +380,36 @@ function cropParts(p, head, detail, emit) {
       if (tuft && i % 2 === 0)
         oval(point(0.2 + t * 1.76, a, width * 0.245), 0.15 * width, 0.185, tint, 1.15)
     }
+  } else if (street === 'larchBud' || street === 'larchCone' || street === 'larchOpen') {
+    const bud = street === 'larchBud'
+    const open = street === 'larchOpen'
+    const length = bud ? 1.16 : 1.84
+    oval(point(0.491 * length), bud ? 0.401 : 0.486, 0.514 * length, tint, 0.61)
+    // Scales spread away from the upright axis as the cone dries.
+    const count = [12, 22, 32][detail]
+    for (let i = 0; i < count; i++) {
+      const t = (i + 0.5) / count
+      const a = rank * tau + 2.4 * i
+      const radialAxis = radial(a)
+      const width = (bud ? 0.366 : 0.481) * Math.sin(Math.PI * t) ** 0.516
+      const base = point(length * t, a, width * 0.86)
+      const along = axis
+        .clone()
+        .multiplyScalar(r * (open ? 0.127 : 0.193))
+        .addScaledVector(radialAxis, r * (open ? 0.273 : 0.09))
+      const across = radial(a + Math.PI / 2).multiplyScalar(r * (detail === 2 ? 0.166 : 0.206))
+      const face = along
+        .clone()
+        .cross(across)
+        .setLength(0.075 * r)
+      emit(
+        base.add(along),
+        across,
+        face,
+        along,
+        leafTint(new Color(tint).multiplyScalar(shade * (0.89 + 0.128 * (i % 4))), p, rank),
+      )
+    }
   } else if (street === 'blackSpruceCone' || street === 'blackSpruceBud') {
     // Rounded scales make a short, egg-shaped cone with a broad base.
     const bud = street === 'blackSpruceBud'

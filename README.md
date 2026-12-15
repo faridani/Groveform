@@ -2,7 +2,7 @@
 
 [**Open Groveform in your browser**](https://faridani.github.io/Groveform/)
 
-Groveform is a procedural plant editor with [89 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [90 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -260,6 +260,10 @@ The [dandelion example](Examples/dandelion.json) exports a 30 cm plant with five
 **European Beech** (`european-beech`) models *Fagus sylvatica*, [widespread from southern Scandinavia to the Mediterranean](https://www.euforgen.org/species/fagus-sylvatica/). A smooth gray trunk supports low, spreading boughs with [wavy oval leaves and bristled husks](https://trees.stanford.edu/ENCYC/FAGsyl.htm). In autumn the husks open to show two three-sided nuts. Set Maturity to 20% in winter to see how [young trees retain dry tan leaves](https://www.saps.org.uk/trees/beech.htm). [Generate the copper autumn canopy in wind](Examples/european-beech.json).
 
 ![European Beech through lime-green spring, dark summer, copper autumn and a bare mature winter crown](docs/gallery/european-beech-seasons.gif)
+
+**Dahurian Larch** (`dahurian-larch`) models *Larix gmelinii*, [a dominant tree across central and eastern Siberia](https://www.nature.com/articles/s42003-022-03455-0). Short shoots on the spreading boughs support [tufts of soft needles](https://www.treesandshrubsonline.org/articles/larix/larix-gmelinii/). Increase Cluster spread to open each tuft. [Purple conelets develop into upright brown cones](https://www.rhs.org.uk/plants/9838/larix-gmelinii/details) that remain after the golden needles drop. [Shake the autumn tree](Examples/dahurian-larch.json).
+
+![Dahurian Larch with spring and summer needle tufts, a golden autumn crown and winter seed cones](docs/gallery/dahurian-larch-seasons.gif)
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 

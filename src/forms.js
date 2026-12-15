@@ -15,6 +15,7 @@ import { growMontereyPine } from './monterey-pine.js'
 import { growDouglasFir } from './douglas-fir.js'
 import { growNorwaySpruce } from './norway-spruce.js'
 import { growBlackSpruce } from './black-spruce.js'
+import { growDahurianLarch } from './dahurian-larch.js'
 import { growAspen } from './aspen.js'
 import { growQuakingAspen } from './quaking-aspen.js'
 import { growRedMaple } from './red-maple.js'
@@ -105,6 +106,7 @@ export function growForm(ctx) {
       if (sp.id === 'black-locust') return growBlackLocust(kit)
       return sp.id === 'eurasian-aspen' ? growAspen(kit) : canopy(kit)
     case 'evergreen':
+      if (sp.id === 'dahurian-larch') return growDahurianLarch(kit)
       if (sp.id === 'black-spruce') return growBlackSpruce(kit)
       if (sp.id === 'ponderosa-pine') return growPonderosaPine(kit)
       if (sp.id === 'norway-spruce') return growNorwaySpruce(kit)

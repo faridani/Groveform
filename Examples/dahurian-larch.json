@@ -1,0 +1,13 @@
+{
+  "species": "dahurian-larch",
+  "seed": 4281,
+  "season": "autumn",
+  "style": "natural",
+  "bloomsize": 117,
+  "wind": 33,
+  "animation": "shake",
+  "shed": 73,
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}

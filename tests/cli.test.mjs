@@ -10,7 +10,7 @@ import { disposePlant } from '../src/mesh.js'
 const parse = (...args) => plan({}, parseFlags(args))
 test('library, CLI, artwork and parameter defaults agree on all cards', () => {
   const ids = catalog().map((s) => s.species)
-  assert.ok(ids.length >= 89)
+  assert.ok(ids.length >= 90)
   assert.equal(ids.length, library.length)
   assert.equal(new Set(ids).size, library.length)
   assert.deepEqual(ids, schema.properties.species.enum)

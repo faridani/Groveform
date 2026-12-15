@@ -170,6 +170,10 @@ Run `node tools/cli.mjs generate --input Examples/lily-of-the-valley.json` for a
 
 Add `--season autumn --animation shake --shed 50 --litter true --detail high --target unreal --out generated/valley-autumn` to drop the berries and keep the leaves. Winter supports static and wind exports. The SVG marks each flower or fruit group with a `data-stage` value of `bud`, `bell`, `green` or `ripe`.
 
+## Dahurian Larch
+
+Run `node tools/cli.mjs generate --input Examples/dahurian-larch.json` for [Dahurian Larch in autumn](Examples/dahurian-larch.json). Set `--clusterspread 55` for narrower needle tufts or `--season winter` to shake cones from the bare branches. The ID `larch` selects European Larch (*Larix decidua*).
+
 ## European Beech
 
 Run `node tools/cli.mjs generate --input Examples/european-beech.json` for [European Beech in autumn](Examples/european-beech.json). Add `--season winter --maturity 20 --animation shake` to shake retained leaves from a young beech. Use `--season spring` for flower heads and `--season summer` for closed green husks.
