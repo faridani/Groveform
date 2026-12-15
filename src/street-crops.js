@@ -364,6 +364,21 @@ function cropParts(p, head, detail, emit) {
         color,
       )
     }
+  } else if (street === 'mulberry') {
+    // The fleshy units spiral around one short receptacle and detach together.
+    oval(point(0.29), 0.045, 0.31, '#938c44')
+    oval(point(1.22), 0.33, 0.781, tint, 0.69)
+    const n = [11, 22, 34][detail]
+    for (let i = 0; i < n; i++) {
+      const a = rank * tau + 2.4 * i
+      const t = (i + 0.5) / n
+      const w = Math.sqrt(1 - (2 * t - 1) ** 4)
+      const h = 0.49 + 1.477 * t
+      const radius = 0.189 + 0.031 * Math.cos(3 * i)
+      const spread = (0.359 - 0.064 * t) * w
+      oval(point(h, a, spread), radius, radius * 1.07, tint, 0.77 + 0.137 * (i % 5))
+      if (detail === 2) oval(point(h - 0.039, a, spread + radius * 0.94), 0.036, 0.047, tint, 1.81)
+    }
   } else if (street === 'maleCatkin') {
     // Tiers of red stamens alternate with pale hairs along the catkin.
     oval(point(0.91), 0.071, 0.94, '#bda277')

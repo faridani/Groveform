@@ -297,6 +297,20 @@ function leafMap(id, relief = false) {
       }
     }
     finger(0.5, 0.217, 0.5, 0.009, 0.106)
+  } else if (id === 'mulberry' || id === 'mulberry-lobed') {
+    // Fast-growing young shoots carry more deeply lobed leaves.
+    stroke(0.5, 1, 0.5, 0.68, 0.029, relief ? '#8080ff' : '#b3bd68')
+    if (id === 'mulberry-lobed') {
+      for (const sign of [-1, 1]) {
+        finger(0.5, 0.741, 0.5 + sign * 0.416, 0.61, 0.159)
+        finger(0.5, 0.691, 0.5 + sign * 0.478, sign < 0 ? 0.269 : 0.356, 0.141)
+      }
+      finger(0.5, 0.766, 0.508, 0.008, 0.191)
+    } else {
+      for (const sign of [-1, 1]) finger(0.5, 0.68, 0.5 + sign * 0.39, 0.642, 0.152)
+      finger(0.5, 0.782, 0.5, 0.069, 0.467)
+      finger(0.5, 0.341, 0.521, 0.012, 0.095)
+    }
   } else if (id === 'quaking') {
     stroke(0.5, 1, 0.5, 0.57, 0.019, relief ? '#8080ff' : '#c1c785')
     finger(0.5, 0.69, 0.5, 0.005, 0.487)
@@ -607,7 +621,8 @@ function ponderosaMap() {
 }
 
 export function plantMaterial(p, leaves, poly = false) {
-  const { surface, texture } = byID(p.id)
+  const { surface, texture: adultTexture, form } = byID(p.id)
+  const texture = p.maturity < 50 && form?.juvenileTexture ? form.juvenileTexture : adultTexture
   const bark = !poly && !leaves && surface !== 'green'
   const material = new T.MeshStandardMaterial({
     side: T.DoubleSide,
@@ -650,6 +665,7 @@ export function plantMaterial(p, leaves, poly = false) {
     (texture === 'holly' ||
       texture === 'hevea' ||
       texture === 'avocado' ||
+      adultTexture === 'mulberry' ||
       texture === 'arabica' ||
       p.id === 'magnolia' ||
       p.id === 'mango' ||

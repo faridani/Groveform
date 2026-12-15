@@ -2,7 +2,7 @@
 
 [**Open Groveform in your browser**](https://faridani.github.io/Groveform/)
 
-Groveform is a procedural plant editor with [92 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [93 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -272,6 +272,10 @@ The [dandelion example](Examples/dandelion.json) exports a 30 cm plant with five
 **Lodgepole Pine** (`lodgepole-pine`) models the tall inland form of *Pinus contorta*. The species [ranges from Yukon to Baja California and dominates millions of hectares of forest](https://research.fs.usda.gov/silvics/lodgepole-pine). As the tree matures, its lower branches thin out, leaving a long bare trunk. Zoom in on the [summer example](Examples/lodgepole-pine.json) to see [paired needles and ruby conelets near the tips](https://www.nps.gov/yell/learn/nature/forests.htm). Older cones stay on the inner branches through winter.
 
 ![Lodgepole Pine changes from bright spring shoots to summer conelets and winter foliage with retained cones](docs/gallery/lodgepole-pine-seasons.gif)
+
+**White Mulberry** (`white-mulberry`) models *Morus alba*, [cultivated worldwide to feed silkworms](https://plants.usda.gov/DocumentLibrary/plantguide/pdf/pg_moal.pdf#page=2). Lower Maturity to see the [more deeply lobed leaves of young trees](https://www.arboretum.purdue.edu/explorer/plants/452/). Spring catkins give way to [elongated fruit in cream, pink and deep purple](https://extension.umn.edu/natural-resources/forestry-and-wildlife/invasive-species/white-mulberry). The [summer example](Examples/white-mulberry.json) shakes whole mulberries off the drooping tips. The crown turns yellow in autumn and sheds its leaves for winter.
+
+![White Mulberry with spring catkins, summer fruit, a yellow autumn crown and bare branches in winter](docs/gallery/white-mulberry-seasons.gif)
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 

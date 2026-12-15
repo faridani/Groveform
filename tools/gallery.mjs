@@ -1080,6 +1080,7 @@ try {
     ['dahurian-larch', 1.04],
     ['avocado', 0.974],
     ['lodgepole-pine', 1.08],
+    ['white-mulberry', 0.944],
   ]) {
     for (const season of seasons) {
       await plant({ id, season, labels: seasons, active: season, zoom })
