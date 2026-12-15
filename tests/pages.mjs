@@ -1,0 +1,92 @@
+// Serve only the packaged files at a project subpath. The live check uses
+// the deployed website unchanged and a fresh, disposable browser profile.
+import assert from 'node:assert/strict'
+import { mkdir, readFile } from 'node:fs/promises'
+import { chromium } from 'playwright-core'
+import validator from 'gltf-validator'
+import { library } from '../src/catalog.js'
+
+const live = process.argv.includes('--live')
+const site = live ? 'https://faridani.github.io/Groveform/' : 'https://editor.invalid/Groveform/'
+const dir = live ? '.checks/pages-live' : '.checks/pages'
+await mkdir(dir, { recursive: true })
+const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] })
+try {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, acceptDownloads: true })
+  const errors = []
+  page.on('pageerror', (err) => errors.push(err.message))
+  page.on('console', (entry) => {
+    if (entry.type() === 'error') errors.push(entry.text().slice(-350))
+  })
+  page.on('response', (res) => {
+    if (res.status() >= 400) errors.push(res.status() + ' ' + res.url())
+  })
+  page.on('request', (req) => {
+    if (!['https:', 'http:'].includes(new URL(req.url()).protocol)) return
+    if (req.method() !== 'GET' || !req.url().startsWith(site))
+      errors.push(req.method() + ' ' + req.url())
+  })
+  if (!live)
+    await page.route('**/*', async (route) => {
+      const url = route.request().url()
+      if (!url.startsWith(site)) return route.abort()
+      const asset = new URL(url).pathname.slice('/Groveform/'.length) || 'index.html'
+      if (!/^[a-z0-9_./-]+$/i.test(asset) || asset.includes('..')) return route.abort()
+      return route.fulfill({ path: 'dist/' + asset })
+    })
+  const response = await page.goto(site)
+  assert.equal(response.status(), 200)
+  await page.locator('#loading').waitFor({ state: 'hidden' })
+  await page.evaluate(() => document.fonts.ready)
+  const cards = page.locator('.plant img')
+  assert.equal(await cards.count(), library.length)
+  await cards.evaluateAll((images) => Promise.all(images.map((img) => img.decode())))
+  const file = async (button, name) => {
+    const pending = page.waitForEvent('download')
+    await page.click(button)
+    const download = await pending
+    const path = dir + '/' + name
+    await download.saveAs(path)
+    return readFile(path)
+  }
+  await page.click('[data-id="maple"]')
+  await page.click('[data-season="Autumn"]')
+  const project = JSON.parse(await file('#save', 'maple.grove.json'))
+  assert.equal(project.plant.season, 'Autumn')
+  await page.click('[data-id="ginkgo"]')
+  await page.setInputFiles('#inputFile', dir + '/maple.grove.json')
+  await page.waitForFunction(() => document.querySelector('#species').textContent === 'Japanese Maple')
+  for (const [mode, formats] of [
+    ['2D', ['svg', 'png']],
+    ['2.5D', ['sheet', 'png', 'glb']],
+    ['3D', ['glb', 'png', 'sheet']],
+  ]) {
+    await page.click('[data-mode="' + mode + '"]')
+    await page.click('#export')
+    assert.deepEqual(
+      await page.locator('#format option').evaluateAll((opts) => opts.map((o) => o.value)),
+      formats,
+    )
+    assert.equal(await page.isVisible('#localExports'), mode !== '2D')
+    if (mode === '2D') {
+      assert.match((await file('#download', 'maple.svg')).toString(), /<path /)
+    } else if (mode === '2.5D') {
+      await page.selectOption('#resolution', '128')
+      const png = await file('#download', 'maple-sheet.png')
+      assert.equal(png.readUInt32BE(16), 512)
+      assert.equal(png.readUInt32BE(20), 256)
+    } else {
+      await page.selectOption('#clip', 'wind')
+      const buffer = await file('#download', 'maple.glb')
+      const glb = JSON.parse(buffer.toString('utf8', 20, 20 + buffer.readUInt32LE(12)))
+      assert.equal(glb.animations[0].name, 'wind')
+      const report = await validator.validateBytes(new Uint8Array(buffer), { maxIssues: 3 })
+      assert.equal(report.issues.numErrors, 0)
+      await page.screenshot({ path: dir + '/editor.png' })
+    }
+  }
+  assert.deepEqual(errors, [])
+  console.log(site, library.length, 'cards, project save and open, SVG, sprites and animated GLB passed')
+} finally {
+  await browser.close()
+}

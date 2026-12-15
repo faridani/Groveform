@@ -10,6 +10,7 @@
     "cli": "node tools/cli.mjs",
     "cards": "node tools/cards.mjs",
     "test:library": "node tests/browser.mjs library",
+    "test:pages": "node tests/pages.mjs",
     "test:controls": "node tests/controls.mjs",
     "test:cli": "node tests/cli-e2e.mjs",
     "test": "node --test tests/*.test.mjs",

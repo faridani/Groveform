@@ -1,5 +1,7 @@
 # Groveform
 
+[**Open Groveform in your browser**](https://faridani.github.io/Groveform/)
+
 Groveform is a procedural plant editor with [66 tree and plant presets](Examples/Plant%20library.png) and 25 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
@@ -17,6 +19,10 @@ Groveform is a procedural plant editor with [66 tree and plant presets](Examples
 The first corn poppy GIF comes from the original 11.7-second screen recording. The other eight animations use Groveform's renderer.
 
 ## Start
+
+[Launch the hosted editor](https://faridani.github.io/Groveform/) in a WebGL 2 browser. Try a plant, switch views and download PNG, SVG, sprite sheets or animated GLB files. The editor remembers your latest plant in that browser. Use **Save** to download a `.grove.json` project and **Open project** to pick it up on another device or in the local editor.
+
+### Local editor and Blender
 
 Use Node.js 22 or newer and a WebGL 2 browser. In a fresh checkout, run `npm ci` once and then `npm run dev`. Open [127.0.0.1:4692](http://127.0.0.1:4692/). On Windows, you can also double-click **Start Groveform.cmd** after setup. Leave the terminal open while working. The editor runs offline after setup and listens on the loopback address. Press Ctrl+C in the terminal to stop it.
 
@@ -366,6 +372,7 @@ Use Node 22 or newer. After cloning, run `npm ci`, then `npm run dev`. This buil
 
 - `npm test` checks growth, deterministic seeds, seasons, input limits, physical scale and motion data.
 - `npm run test:browser` exercises the interface and validates a wind GLB with the Khronos validator. Run it with the local server running on port 4692 and Chrome installed.
+- `npm run test:pages` checks the built editor under the `/Groveform/` path in Chrome. Add `-- --live` to check the published site. The [Pages workflow](.github/workflows/pages.yml) builds and deploys only `dist/` on each push to `main`.
 - `node tests/browser.mjs exports` checks both shedding clips, the Cycles output and low-poly packages. `node tests/browser.mjs studio high` produces and checks the detailed studio ZIP.
 - `npm run test:library` selects every card in the editor, checks filters, search and favorites, and saves the spring cherry.
 - `npm run test:controls` exercises the style selector, growth controls, wind and fall settings, health, undo, save, reopening and mobile layout.

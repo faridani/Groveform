@@ -890,6 +890,10 @@ function setup() {
   setExport()
 }
 function setExport() {
+  // The Blender endpoints belong to the loopback studio. Hosted copies
+  // generate every available download entirely in the visitor's browser.
+  const local = location.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(location.hostname)
+  const studioFormats = local ? ['studio', 'portrait'] : []
   const formats = {
     glb: 'GLB · 3D model',
     studio: 'Studio pack · Blender, Unreal & Houdini',
@@ -931,8 +935,9 @@ function setExport() {
       p.mode === '2D'
         ? ['svg', 'png']
         : p.mode === '2.5D'
-          ? ['sheet', 'png', 'glb', 'studio', 'portrait']
-          : ['glb', 'studio', 'portrait', 'png', 'sheet']
+          ? ['sheet', 'png', 'glb', ...studioFormats]
+          : ['glb', ...studioFormats, 'png', 'sheet']
+    $('localExports').hidden = local || p.mode === '2D'
     $('format').replaceChildren(...choices.map((k) => new Option(formats[k], k)))
     for (const [id, label] of [
       ['wind', 'Wind loop'],
