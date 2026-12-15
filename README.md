@@ -2,7 +2,7 @@
 
 [**Open Groveform in your browser**](https://faridani.github.io/Groveform/)
 
-Groveform is a procedural plant editor with [71 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [72 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -188,6 +188,10 @@ The [dandelion example](Examples/dandelion.json) exports a 30 cm plant with five
 **Scots Pine** (`scots-pine`) grows paired needles on spreading branches, with [copper bark higher on the trunk](https://forest.jrc.ec.europa.eu/en/european-atlas/qr-trees/scots-pine/). In the [autumn wind example](Examples/scots-pine.json), reduce **Maturity** to bring the crown closer to the ground. Switch to **Spring** to see the cones open. The seasonal controls show representative stages of a [cone cycle that takes more than one year](https://www.conifers.org/~conifers/pi/Pinus_sylvestris.php).
 
 ![Scots pine retaining blue-green needles as its cones change through four seasons](docs/gallery/scots-pine-seasons.gif)
+
+**Eurasian Aspen** (`eurasian-aspen`) is [one of the world's most widely distributed trees](https://forest.jrc.ec.europa.eu/media/atlas/Populus_tremula.pdf#page=1). Its [flattened leaf stalks](https://treesforlife.org.uk/into-the-forest/trees-plants-animals/trees/aspen/aspen-facts/) let the leaves flutter in a light breeze. The [summer wind example](Examples/eurasian-aspen.json) uses **Leaf flutter** at 165%. This female tree carries green catkins in spring and downy seeds in early summer. Switch to **Autumn** for a golden crown or **Winter** to see the slender trunk and spreading arms.
+
+![Eurasian aspen with copper-colored new leaves and catkins, summer seed tufts, golden autumn leaves and bare winter branches](docs/gallery/eurasian-aspen-seasons.gif)
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 

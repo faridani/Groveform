@@ -1059,6 +1059,7 @@ try {
     ['brisbane-box', 1.08],
     ['magnolia', 1.03],
     ['scots-pine', 1.05],
+    ['eurasian-aspen', 1.04],
   ]) {
     for (const season of seasons) {
       await plant({ id, season, labels: seasons, active: season, zoom })

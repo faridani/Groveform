@@ -68,6 +68,10 @@ try {
       if ((i + 1) % 10 === 0) console.log(i + 1, sp.name)
     }
     await snap(library.at(-1).id)
+    await click('[data-id="eurasian-aspen"]')
+    assert.equal(await page.inputValue('#n-flutter'), '165')
+    await click('[data-id="maple"]')
+    assert.equal(await page.inputValue('#n-flutter'), '100')
     for (const [term, id] of [
       ['Pōhutukawa', 'pohutukawa'],
       ['New Zealand Christmas Tree', 'pohutukawa'],

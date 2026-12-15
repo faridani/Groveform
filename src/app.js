@@ -261,6 +261,8 @@ function setLibrary() {
             mode: p.mode,
             health: p.health,
             ...weatherOf(p),
+            // Follow species-specific leaf flutter until the user tunes it.
+            flutter: p.flutter === defaults(p.id).flutter ? next.flutter : p.flutter,
           })
         }
         if (innerWidth <= 960) document.body.classList.add('leftClosed')

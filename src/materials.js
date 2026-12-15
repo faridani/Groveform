@@ -50,7 +50,7 @@ function leafMap(id, relief = false) {
     ctx.save()
     ctx.translate(x, y)
     ctx.rotate(a)
-    const broad = ['birch', 'shrub', 'flower', 'fern', 'rose'].includes(id)
+    const broad = ['birch', 'shrub', 'flower', 'fern', 'rose', 'aspen'].includes(id)
     const path = new Path2D()
     for (const sign of [-1, 1])
       for (let j = 0; j <= 120; j++) {
@@ -60,15 +60,18 @@ function leafMap(id, relief = false) {
             Math.PI *
               Math.pow(t, id === 'spoon' ? 1.64 : id === 'split' ? 0.72 : oak ? 1.39 : broad ? 0.75 : 1),
           ) ** (id === 'spoon' ? 0.46 : silver ? 1.14 : 0.68)
-        const tooth = oak
-          ? 0.78 + 0.22 * Math.cos(t * 11 * Math.PI)
-          : id === 'split' && t > 0.24 && t < 0.87 && (j + (sign === 1 ? 0 : 4)) % 14 < 2
-            ? 0.16
-            : silver || needle || id === 'smooth' || id === 'spoon'
-              ? 1
-              : j % 4 === 0
-                ? 0.92
-                : 1
+        const tooth =
+          id === 'aspen'
+            ? 0.955 + 0.042 * Math.sin(17 * t * Math.PI + 0.44 * sign)
+            : oak
+              ? 0.78 + 0.22 * Math.cos(t * 11 * Math.PI)
+              : id === 'split' && t > 0.24 && t < 0.87 && (j + (sign === 1 ? 0 : 4)) % 14 < 2
+                ? 0.16
+                : silver || needle || id === 'smooth' || id === 'spoon'
+                  ? 1
+                  : j % 4 === 0
+                    ? 0.92
+                    : 1
         // Offset the saw teeth on the two edges of a rose leaflet.
         const bite = id === 'rose' ? 0.88 + ((j + (sign > 0 ? 2 : 0)) % 8) * 0.017 : tooth
         path.lineTo(length * t, sign * edge * width * bite)
@@ -192,6 +195,10 @@ function leafMap(id, relief = false) {
       ctx.fillStyle = relief ? '#866bf844' : '#ffffdd38'
       ctx.fillRect(x, y, radius, radius * 0.6)
     }
+  } else if (id === 'aspen') {
+    // A long flat petiole suspends a rounded, scalloped leaf blade.
+    stroke(0.5, 1, 0.5, 0.63, 0.021, relief ? '#8080ff' : '#bec889')
+    finger(0.5, 0.73, 0.5, 0.01, 0.49)
   } else if (id === 'plane') {
     // Five broad, overlapping lobes share a short petiole.
     stroke(0.5, 1, 0.5, 0.73, 0.018, relief ? '#8080ff' : '#d7b56a')
@@ -250,28 +257,44 @@ function leafMap(id, relief = false) {
   return map
 }
 
-function birchMap() {
-  if (textures.has('birch')) return textures.get('birch')
+function paleBarkMap(aspen) {
+  const key = aspen ? 'aspen' : 'birch'
+  if (textures.has(key)) return textures.get(key)
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 1024
   const ctx = canvas.getContext('2d'),
     r = rng(4692)
-  ctx.fillStyle = '#f5efe3'
+  ctx.fillStyle = aspen ? '#eceddb' : '#f5efe3'
   ctx.fillRect(0, 0, 1024, 1024)
   for (let k = 0; k < 3600; k++) {
     const x = r(0, 1024),
       y = r(0, 1024),
       length = r(0.006, 0.12) * 1024
+    if (aspen && k % 17 === 0) {
+      // Raised, diamond-shaped lenticels with a pale lower lip.
+      const w = length * 0.24,
+        h = w * r(0.29, 0.68)
+      for (const dy of [1.9, 0]) {
+        ctx.fillStyle = dy ? '#fffde8' : '#4d4f42'
+        ctx.beginPath()
+        ctx.moveTo(x - w, y + dy)
+        ctx.lineTo(x, y - h + dy)
+        ctx.lineTo(x + w, y + dy)
+        ctx.lineTo(x, y + h + dy)
+        ctx.fill()
+      }
+      continue
+    }
     ctx.fillStyle = k % 17 ? '#a8977c19' : '#5b5248d9'
     ctx.beginPath()
     ctx.ellipse(x, y, length * 0.5, r(0.3, k % 17 ? 2 : 4), r(-0.03, 0.03), 0, Math.PI * 2)
     ctx.fill()
   }
   const t = new T.CanvasTexture(canvas)
-  t.name = 'Birch_bark'
+  t.name = aspen ? 'Aspen_bark' : 'Birch_bark'
   t.wrapS = t.wrapT = T.RepeatWrapping
   t.colorSpace = T.SRGBColorSpace
-  textures.set('birch', t)
+  textures.set(key, t)
   return t
 }
 
@@ -338,7 +361,7 @@ export function plantMaterial(p, leaves, poly = false) {
         : surface === 'plane'
           ? planeMap()
           : surface === 'pale'
-            ? birchMap()
+            ? paleBarkMap(texture === 'aspen')
             : bark
               ? textures.get('diff')
               : null,

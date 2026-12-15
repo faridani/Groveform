@@ -1,0 +1,13 @@
+{
+  "species": "eurasian-aspen",
+  "season": "summer",
+  "seed": 4281,
+  "style": "natural",
+  "wind": 33,
+  "windon": true,
+  "animation": "wind",
+  "veer": 16,
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}

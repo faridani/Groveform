@@ -281,6 +281,7 @@ export function defaults(id, season = 'Summer') {
     windOn: false,
     shed: 28,
     ...extraDefaults,
+    flutter: sp.form?.flutter ?? extraDefaults.flutter,
     health: 'Healthy',
     accent: null,
     litter: false,
@@ -332,7 +333,11 @@ export const leafAmount = (p) =>
     ? 0
     : (p.fullness / 100) *
       (1 - stress(p) * 0.48) *
-      (p.season === 'Autumn' && !byID(p.id).evergreen ? 0.81 : p.season === 'Spring' ? 0.87 : 1)
+      (p.season === 'Autumn' && !byID(p.id).evergreen
+        ? 0.81
+        : p.season === 'Spring'
+          ? (byID(p.id).form?.springDensity ?? 0.87)
+          : 1)
 export function rng(seed) {
   let x = seed | 0
   return (lo = 0, hi = 1) => {

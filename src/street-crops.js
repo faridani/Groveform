@@ -111,6 +111,26 @@ function cropParts(p, head, detail, emit) {
         for (let j = -1; j <= 1; j++) ray(a + 0.628 + j * 0.14, 0.53, 0.78, 0.056, 0.05, tint, 1.08)
     }
     oval(point(cup ? 0.52 : 0.29), 0.22, cup ? 0.46 : 0.21, '#edb338')
+  } else if (street === 'catkin' || street === 'down') {
+    // A flexible, hanging stalk carries overlapping flowers and later
+    // the opening capsules. Each whole catkin has a single release rank.
+    const tuft = street === 'down'
+    oval(point(0.93), 0.047, 0.94, '#9b9a4d')
+    const count = [8, 15, 23][detail]
+    for (let i = 0; i < count; i++) {
+      const t = (i + 0.5) / count
+      const a = rank * tau + i * 2.4
+      const width = 0.65 + 0.35 * Math.sin(Math.PI * t)
+      oval(
+        point(0.19 + t * 1.76, a, width * 0.11),
+        0.144 * width,
+        0.16,
+        tuft ? '#899651' : tint,
+        0.82 + 0.39 * t,
+      )
+      if (tuft && i % 2 === 0)
+        oval(point(0.2 + t * 1.76, a, width * 0.245), 0.15 * width, 0.185, tint, 1.15)
+    }
   } else if (street === 'pinecone' || street === 'opencone') {
     const open = street === 'opencone'
     oval(point(0.96), 0.51, 1, tint, 0.59)
