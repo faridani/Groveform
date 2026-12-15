@@ -1,0 +1,11 @@
+{
+  "species": "koa",
+  "seed": 4281,
+  "season": "winter",
+  "style": "natural",
+  "animation": "wind",
+  "wind": 36,
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}

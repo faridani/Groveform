@@ -13,7 +13,9 @@ import { spatheRims, lotusPads } from './herbs.js'
 import { floweringHeart, drawHeart } from './hearts.js'
 import { drawBrush } from './bottlebrush.js'
 import { drawFuchsia } from './fuchsia.js'
+import { drawJadeVine } from './jade-vine.js'
 import { drawFrangipani } from './frangipani.js'
+import { drawWaling } from './waling-waling.js'
 import { drawLantern } from './lantern.js'
 import { drawRose } from './rose.js'
 import { drawPaddle, drawTraveler } from './traveler.js'
@@ -476,8 +478,22 @@ export function illustration(p, rig) {
       else front += group
       continue
     }
+    if (sp.kind === 'waling-waling') {
+      const { pivot, art } = drawWaling(p, ornament)
+      const group = layer(rank, q(pivot.x), -q(pivot.y), art, center)
+      if (center.z < -0.12) back += group
+      else front += group
+      continue
+    }
     if (sp.kind === 'fuchsia') {
       const { pivot, art } = drawFuchsia(p, ornament)
+      const group = layer(rank, q(pivot.x), -q(pivot.y), art, center)
+      if (center.z < -0.1) back += group
+      else front += group
+      continue
+    }
+    if (sp.kind === 'jade-vine') {
+      const { pivot, art } = drawJadeVine(p, ornament)
       const group = layer(rank, q(pivot.x), -q(pivot.y), art, center)
       if (center.z < -0.1) back += group
       else front += group
@@ -564,7 +580,7 @@ export function illustration(p, rig) {
       span = Math.max(span, q(2 * (Math.abs(center.x) + reach * radii.x + 0.025)))
     }
   }
-  if (['holly', 'coffee', 'traveler', 'dandelion', 'convallaria'].includes(sp.kind)) {
+  if (['holly', 'traveler', 'dandelion', 'convallaria'].includes(sp.kind)) {
     for (const { base, tip, side, bow } of blades) {
       const margin = 1.25 * side.length() + 0.035
       top = Math.max(top, q(Math.max(base.y, tip.y) + margin + bow))

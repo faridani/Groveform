@@ -170,18 +170,6 @@ Run `node tools/cli.mjs generate --input Examples/lily-of-the-valley.json` for a
 
 Add `--season autumn --animation shake --shed 50 --litter true --detail high --target unreal --out generated/valley-autumn` to drop the berries and keep the leaves. Winter supports static and wind exports. The SVG marks each flower or fruit group with a `data-stage` value of `bud`, `bell`, `green` or `ripe`.
 
-## Almond Tree
-
-Run `node tools/cli.mjs generate --input Examples/almond.json` for an [Almond Tree shedding spring blossoms](Examples/almond.json). Choose `--season summer --animation wind` for green fruit or `--season autumn` to shake split hulls. In spring `--bloom 0` leaves only the bare branches, so choose a static export or wind when disabling the flowers.
-
-## Arabica Coffee
-
-Run `node tools/cli.mjs generate --input Examples/arabica-coffee.json` for [Arabica Coffee with ripe cherries](Examples/arabica-coffee.json). Add `--season spring` for white flowers or `--season summer` for green fruit. Use `--branches 10` to grow ten tiers of opposite branches and `--bloom 0` to clear the crop without thinning the leaves.
-
-## Black Spruce
-
-Run `node tools/cli.mjs generate --input Examples/black-spruce.json` for a [Black Spruce with spring conelets in wind](Examples/black-spruce.json). Set `--season winter` for a crown of retained brown cones. `--bloomsize` scales both new and old cones, and `--bloom 0` clears the cones while preserving the needles.
-
 ## River Red Gum
 
 Run `node tools/cli.mjs generate --input Examples/river-red-gum.json` to export the [flowering River Red Gum in wind](Examples/river-red-gum.json). Add `--maturity 20 --season spring` for broader juvenile leaves. Autumn and winter show green and woody gumnuts. Use `river-red-gum` for *Eucalyptus camaldulensis* and `gum` for Blue Gum (*Eucalyptus globulus*).
@@ -222,25 +210,49 @@ Run `node tools/cli.mjs generate --input Examples/sweet-orange.json` for a [wint
 
 Run `node tools/cli.mjs generate --input Examples/black-locust.json` to export [spring flowers in the wind](Examples/black-locust.json). Add `--season winter --animation shake` to shed pods from bare branches. Use `--bloom` to thin the flower or pod crop and `--bloomsize` to adjust its size.
 
+## Waling-Waling
+
+Run `node tools/cli.mjs generate --input Examples/waling-waling.json` for an [autumn peak bloom](Examples/waling-waling.json) on its trunk mount. Use `--branches` for the number of stems, `--season spring` for buds or `--season winter` for the few lingering flowers. Adjust `--bloom` and `--bloomsize` to thin or scale the orchid blooms, or `--accent` to recolor the magenta sepals.
+
 ## Monterey Pine
 
 Run `node tools/cli.mjs generate --input Examples/monterey-pine.json` for a [wind-swept autumn pine](Examples/monterey-pine.json). Use `--maturity 30 --twist 0` for a young upright tree or `--twist 80` for a more exposed coastal form. `--bloom` adjusts the number of cone pairs, and `--bloomsize` scales both cones at each site.
+
+## Jade Vine
+
+Run `node tools/cli.mjs generate --input Examples/jade-vine.json` for [spring turquoise claw chains](Examples/jade-vine.json) in the wind. Use `--season summer` for a shorter flush with fleshy pods, or `--season winter` for mint bud chains under evergreen trifoliate leaves. Adjust `--bloom` to thin whole hanging chains and `--bloomsize` to scale them from their shoots.
 
 ## Mango Tree
 
 Run `node tools/cli.mjs generate --input Examples/mango.json` to export a [summer mango harvest](Examples/mango.json) with a Shake clip and ground litter. Switch to `--season spring --animation wind` for flowering branches or set `--bloom 0` to keep only the foliage. Use `--accent` to replace the red and gold fruit coloring.
 
+## Narra
+
+Run `node tools/cli.mjs generate --input Examples/narra.json` to export [spring panicles in the wind](Examples/narra.json). Add `--season winter --animation shake` to shed winged disc pods from bare branches. Use `--bloom` to thin the flower or pod crop and `--bloomsize` to adjust its size.
+
 ## Douglas-fir
 
 Run `node tools/cli.mjs generate --input Examples/douglas-fir.json` for the [autumn Douglas-fir wind loop](Examples/douglas-fir.json). Use `--season spring` for upright conelets, `--branches 10` for fewer whorls, or `--bloomsize 155` for a closer look at the cone bracts.
+
+## Hapuu
+
+Run `node tools/cli.mjs generate --input Examples/hapuu.json` for a [spring hāpuʻu with golden fiddleheads](Examples/hapuu.json). Add `--season winter --animation wind` for the evergreen crown with fewer crosiers. Use `--bloom` to thin the fiddleheads and `--bloomsize` to scale their pulu knobs.
 
 ## Eurasian aspen
 
 Run `node tools/cli.mjs generate --input Examples/eurasian-aspen.json` for a [wind loop on a female Eurasian aspen](Examples/eurasian-aspen.json). Use `--flutter 0` to isolate branch sway. Add `--season spring` to see catkins on the same branches that carry summer seed tufts. Set `--bloom 0` to hide both stages. The winter tree has bare branches and supports static or wind exports.
 
+## Koa
+
+Run `node tools/cli.mjs generate --input Examples/koa.json` for a [winter koa in flower](Examples/koa.json), with cream puffball heads among the sickle-shaped phyllodes. Add `--season autumn --animation wind` for flat brown seed pods, or `--season spring` for the last of the flowers. Use `--bloom` to thin the flower or pod crop and `--bloomsize` to adjust its size.
+
 ## Scots pine
 
 Run `node tools/cli.mjs generate --input Examples/scots-pine.json` for a [Scots pine](Examples/scots-pine.json) with a wind loop, SVG and isometric sprite sheet. Use `--season spring --bloomsize 140` to open and enlarge the cones or `--bloom 0` to remove them. The trunk keeps its copper upper bark when you change the season.
+
+## Ohia Lehua
+
+Run `node tools/cli.mjs generate --input Examples/ohia-lehua.json` to export [spring lehua blossoms in the wind](Examples/ohia-lehua.json). Add `--season autumn --animation static` for the woody capsules, or `--season winter` for a sparse out-of-season bloom on the evergreen crown. Use `--bloom` to thin the flower or capsule crop, `--bloomsize` to adjust its size and `--accent "#f2b705"` for the yellow flower form.
 
 ## Street trees
 

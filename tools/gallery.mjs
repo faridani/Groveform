@@ -1054,14 +1054,20 @@ try {
   const seasons = ['Spring', 'Summer', 'Autumn', 'Winter']
   for (const [id, zoom] of [
     ['ginkgo', 1.09],
+    ['koa', 0.98],
     ['london-plane', 0.93],
+    ['hapuu', 1.02],
     ['pohutukawa', 1.03],
+    ['ohia-lehua', 1.02],
     ['brisbane-box', 1.08],
+    ['jade-vine', 1.02],
     ['magnolia', 1.03],
+    ['waling-waling', 1.12],
     ['scots-pine', 1.05],
     ['eurasian-aspen', 1.04],
     ['douglas-fir', 1.05],
     ['mango', 1.02],
+    ['narra', 0.98],
     ['monterey-pine', 0.91],
     ['black-locust', 0.98],
     ['sweet-orange', 1.08],
@@ -1073,9 +1079,6 @@ try {
     ['ponderosa-pine', 1.04],
     ['rubber-tree', 1.04],
     ['river-red-gum', 1.01],
-    ['black-spruce', 1.04],
-    ['arabica-coffee', 1.04],
-    ['almond', 1.04],
   ]) {
     for (const season of seasons) {
       await plant({ id, season, labels: seasons, active: season, zoom })

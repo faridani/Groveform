@@ -601,6 +601,15 @@ export function decoration(sp, season) {
       seasonText: season,
     }
   }
+  if (sp.kind === 'jade-vine') {
+    if (season === 'Spring')
+      return { label: 'Claw flowers', noun: 'Cluster', color, seasonText: 'Spring' }
+    if (season === 'Summer')
+      return { label: 'Flowers & pods', noun: 'Cluster', color, seasonText: 'Summer' }
+    if (season === 'Autumn')
+      return { label: 'Pods & buds', noun: 'Cluster', color: sp.form.pod, seasonText: 'Autumn' }
+    return { label: 'Buds', noun: 'Cluster', color: '#9fe8c9', seasonText: 'Winter' }
+  }
   if (sp.kind === 'frangipani' || sp.kind === 'fuchsia') {
     if (season === 'Winter') return null
     if (season === 'Autumn' && sp.kind === 'frangipani')
@@ -609,6 +618,16 @@ export function decoration(sp, season) {
       return { label: 'Berries', noun: 'Berry', color: sp.form.berry, seasonText: 'Autumn' }
     if (season === 'Spring') return { label: 'Buds', noun: 'Bud', color, seasonText: 'Spring' }
     return { label: 'Flowers', noun: 'Flower', color, seasonText: 'Summer' }
+  }
+  if (sp.kind === 'waling-waling') {
+    if (season === 'Spring')
+      return { label: 'Buds', noun: 'Bud', color, seasonText: 'Spring' }
+    return {
+      label: 'Flowers',
+      noun: 'Flower',
+      color,
+      seasonText: season === 'Winter' ? 'Summer through winter' : 'Summer and autumn',
+    }
   }
   if (sp.kind === 'opuntia') {
     if (season === 'Winter') return null

@@ -3,6 +3,7 @@ import { growHerb } from './herbs.js'
 import { growBottlebrush } from './bottlebrush.js'
 import { growFuchsia } from './fuchsia.js'
 import { growFrangipani } from './frangipani.js'
+import { growWalingWaling } from './waling-waling.js'
 import { growLantern } from './lantern.js'
 import { growRose } from './rose.js'
 import { growTraveler } from './traveler.js'
@@ -14,7 +15,6 @@ import { growPonderosaPine } from './ponderosa-pine.js'
 import { growMontereyPine } from './monterey-pine.js'
 import { growDouglasFir } from './douglas-fir.js'
 import { growNorwaySpruce } from './norway-spruce.js'
-import { growBlackSpruce } from './black-spruce.js'
 import { growAspen } from './aspen.js'
 import { growQuakingAspen } from './quaking-aspen.js'
 import { growRedMaple } from './red-maple.js'
@@ -23,13 +23,16 @@ import { growRubberTree } from './rubber-tree.js'
 import { growRiverRedGum } from './river-red-gum.js'
 import { growBlackLocust } from './black-locust.js'
 import { growOilPalm } from './oil-palm.js'
+import { growNarra } from './narra.js'
 import { mangoSite } from './mango.js'
 import { growConvallaria } from './convallaria.js'
 import { growLemon } from './lemon.js'
-import { growArabicaCoffee } from './arabica-coffee.js'
-import { growAlmond } from './almond.js'
 import { growSweetOrange } from './sweet-orange.js'
+import { growOhiaLehua } from './ohia-lehua.js'
+import { growKoa } from './koa.js'
 import { growPricklyPear } from './prickly-pear.js'
+import { growHapuu } from './hapuu.js'
+import { growJadeVine } from './jade-vine.js'
 
 // Attachments sharing a cluster fall together. Independent RNG streams mean
 // a blossom color/season change cannot rearrange its supporting branches.
@@ -66,10 +69,10 @@ export function growForm(ctx) {
   }
   const kit = { ...ctx, form: sp.form, decoration, cluster, bud, leaf, rosette }
   switch (sp.kind) {
+    case 'hapuu':
+      return growHapuu(kit)
     case 'opuntia':
       return growPricklyPear(kit)
-    case 'coffee':
-      return growArabicaCoffee(kit)
     case 'lemon':
       return growLemon(kit)
     case 'convallaria':
@@ -86,6 +89,8 @@ export function growForm(ctx) {
       return growLantern(kit)
     case 'frangipani':
       return growFrangipani(kit)
+    case 'waling-waling':
+      return growWalingWaling(kit)
     case 'fuchsia':
       return growFuchsia(kit)
     case 'bottlebrush':
@@ -93,17 +98,18 @@ export function growForm(ctx) {
     case 'street':
       return growStreetTree(kit)
     case 'crown':
-      if (sp.id === 'almond') return growAlmond(kit)
       if (sp.id === 'river-red-gum') return growRiverRedGum(kit)
       if (sp.id === 'rubber-tree') return growRubberTree(kit)
       if (sp.id === 'cacao') return growCacao(kit)
       if (sp.id === 'red-maple') return growRedMaple(kit)
       if (sp.id === 'quaking-aspen') return growQuakingAspen(kit)
+      if (sp.id === 'ohia-lehua') return growOhiaLehua(kit)
+      if (sp.id === 'koa') return growKoa(kit)
       if (sp.id === 'sweet-orange') return growSweetOrange(kit)
       if (sp.id === 'black-locust') return growBlackLocust(kit)
+      if (sp.id === 'narra') return growNarra(kit)
       return sp.id === 'eurasian-aspen' ? growAspen(kit) : canopy(kit)
     case 'evergreen':
-      if (sp.id === 'black-spruce') return growBlackSpruce(kit)
       if (sp.id === 'ponderosa-pine') return growPonderosaPine(kit)
       if (sp.id === 'norway-spruce') return growNorwaySpruce(kit)
       if (sp.id === 'monterey-pine') return growMontereyPine(kit)
@@ -116,6 +122,8 @@ export function growForm(ctx) {
       return mangrove(kit)
     case 'wisteria':
       return wisteria(kit)
+    case 'jade-vine':
+      return growJadeVine(kit)
     case 'branchFan':
       return dryTree(kit)
     default:

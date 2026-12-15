@@ -245,6 +245,7 @@ const clusteredKinds = new Set([
   'evergreen',
   'mangrove',
   'wisteria',
+  'jade-vine',
 ])
 export const hasClusters = (sp) => clusteredKinds.has(sp.kind)
 export const limits = {

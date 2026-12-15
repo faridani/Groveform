@@ -76,18 +76,17 @@ function leafMap(id, relief = false) {
                     id === 'locust' ||
                     id === 'hevea' ||
                     id === 'cacao' ||
+                    id === 'ohia' ||
+                    id === 'hapuu' ||
+                    id === 'narra' ||
+                    id === 'jade-vine' ||
                     id === 'sweet-orange'
                   ? 1
                   : j % 4 === 0
                     ? 0.92
                     : 1
         // Offset the saw teeth on the two edges of a rose leaflet.
-        const bite =
-          id === 'arabica'
-            ? 0.939 + 0.053 * Math.sin(17 * t * Math.PI + sign * 0.74)
-            : id === 'rose'
-              ? 0.88 + ((j + (sign > 0 ? 2 : 0)) % 8) * 0.017
-              : tooth
+        const bite = id === 'rose' ? 0.88 + ((j + (sign > 0 ? 2 : 0)) % 8) * 0.017 : tooth
         // American aspen has a finely toothed edge ending in a short point.
         const margin =
           id === 'quaking'
@@ -232,11 +231,65 @@ function leafMap(id, relief = false) {
     stroke(0.5, 1, 0.5, 0, 0.043, relief ? '#7d93ed' : '#eff79b')
     stroke(0.535, 1, 0.535, 0, 0.028, relief ? '#836be9' : '#8baf60')
     ctx.restore()
-  } else if (id === 'arabica') {
-    // Short petiole, glossy wavy margins and a narrow, drawn-out tip.
-    stroke(0.5, 1, 0.5, 0.804, 0.048, relief ? '#8080ff' : '#baca79')
-    finger(0.5, 0.925, 0.5, 0.074, 0.49)
-    finger(0.5, 0.206, 0.49, 0.004, 0.067)
+  } else if (id === 'ohia') {
+    // A short stalk carries a small, rounded, leathery blade with an
+    // entire margin, crowded in opposite pairs on the living shoots.
+    stroke(0.5, 1, 0.5, 0.88, 0.026, relief ? '#8080ff' : '#a8a06a')
+    finger(0.5, 0.92, 0.5, 0.03, 0.47)
+  } else if (id === 'koa') {
+    // A sickle-shaped phyllode: a flattened leaf stalk curving to a
+    // pointed tip, with fine veins running along its length. The middle
+    // stays opaque so flower and pod UVs sample solid texture.
+    const center = (t) => 0.3 + 0.42 * t * t
+    const half = (t) => 0.16 * Math.sin(Math.PI * t ** 0.82) ** 0.65
+    const path = new Path2D()
+    for (const sign of [1, -1])
+      for (let j = 0; j <= 90; j++) {
+        const t = sign === 1 ? j / 90 : 1 - j / 90
+        path.lineTo(center(t) + sign * half(t), 0.99 - 0.97 * t)
+      }
+    path.closePath()
+    const grd = ctx.createLinearGradient(0.16, 0, 0.72, 0)
+    grd.addColorStop(0, relief ? '#8080fa' : '#e6eec9')
+    grd.addColorStop(0.52, relief ? '#7f94f9' : '#c3d2ae')
+    grd.addColorStop(1, relief ? '#8080fa' : '#dfe8c2')
+    ctx.fillStyle = grd
+    ctx.fill(path)
+    ctx.clip(path)
+    for (const f of [-0.68, -0.34, 0, 0.34, 0.68]) {
+      ctx.lineWidth = f === 0 ? 0.007 : 0.0032
+      ctx.strokeStyle = relief ? '#7593ed' : f === 0 ? '#fffbdab3' : '#fffbd879'
+      ctx.beginPath()
+      for (let j = 0; j <= 45; j++) {
+        const t = j / 45
+        const x = center(t) + f * half(t)
+        const y = 0.99 - 0.97 * t
+        if (j === 0) ctx.moveTo(x, y)
+        else ctx.lineTo(x, y)
+      }
+      ctx.stroke()
+    }
+  } else if (id === 'waling-waling') {
+    // A leathery strap with parallel veins and an unequally bilobed tip.
+    // The opaque middle also carries the flower UVs.
+    const strap = new Path2D()
+    strap.moveTo(0.08, 1)
+    strap.lineTo(0.08, 0.07)
+    strap.quadraticCurveTo(0.08, 0.005, 0.3, 0.012)
+    strap.quadraticCurveTo(0.44, 0.018, 0.5, 0.075)
+    strap.quadraticCurveTo(0.58, 0.01, 0.74, 0.004)
+    strap.quadraticCurveTo(0.92, 0.002, 0.92, 0.07)
+    strap.lineTo(0.92, 1)
+    strap.closePath()
+    ctx.fillStyle = relief ? '#8080ff' : '#eef6df'
+    ctx.fill(strap)
+    ctx.clip(strap)
+    for (let j = -9; j <= 9; j++) {
+      const x = 0.5 + j * 0.045
+      const w = j === 0 ? 0.02 : j % 3 === 0 ? 0.007 : 0.003
+      stroke(x - w * 0.5, 1, x - w * 0.5, 0, w, relief ? '#7381f9' : '#93a96b7d')
+      stroke(x + w * 0.5, 1, x + w * 0.5, 0, w, relief ? '#907ff6' : '#fffed8bf')
+    }
   } else if (id === 'sweet-orange') {
     // A narrow wing on the petiole meets the main oval blade at a joint.
     stroke(0.5, 1, 0.5, 0.74, 0.024, relief ? '#8080ff' : '#aec16e')
@@ -278,6 +331,25 @@ function leafMap(id, relief = false) {
       finger(0.5 + 0.05 * sign, 0.581, 0.5 + 0.465 * sign, 0.234, 0.109)
     }
     finger(0.5, 0.602, 0.5, 0.012, 0.124)
+  } else if (id === 'hapuu') {
+    // One pinna of the bipinnate frond: many small pinnules angled
+    // toward the tip along a golden-brown midrib.
+    const rib = relief ? '#8080ff' : '#c9a35e'
+    stroke(0.5, 1, 0.5, 0.04, 0.03, rib)
+    for (let i = 0; i < 15; i++) {
+      const y = 0.94 - 0.058 * i
+      const span = 0.13 + 0.33 * Math.sin((Math.PI * (i + 1.5)) / 17)
+      for (const side of [-1, 1]) {
+        finger(0.5, y, 0.5 + side * span, y - 0.1 - 0.004 * i, 0.034)
+      }
+    }
+    finger(0.5, 0.12, 0.5, 0.008, 0.07)
+  } else if (id === 'jade-vine') {
+    // Three glossy oblong leaflets share one petiole, the middle largest.
+    stroke(0.5, 1, 0.5, 0.6, 0.026, relief ? '#8080ff' : '#a9bd76')
+    finger(0.5, 0.64, 0.07, 0.3, 0.125)
+    finger(0.5, 0.64, 0.93, 0.3, 0.125)
+    finger(0.5, 0.68, 0.5, 0.012, 0.155)
   } else if (id === 'locust') {
     // A terminal leaflet and six pairs along a shared rachis. Broaden
     // the middle node to keep the seed and flower UVs on the stalk.
@@ -295,6 +367,21 @@ function leafMap(id, relief = false) {
   } else if (id === 'quaking') {
     stroke(0.5, 1, 0.5, 0.57, 0.019, relief ? '#8080ff' : '#c1c785')
     finger(0.5, 0.69, 0.5, 0.005, 0.487)
+  } else if (id === 'narra') {
+    // Four pairs of large, glossy ovate leaflets alternate along the
+    // rachis below a terminal leaflet, each drawn out to a point.
+    const rib = relief ? '#8080ff' : '#cdd790'
+    stroke(0.5, 1, 0.5, 0.14, 0.026, rib)
+    stroke(0.5, 0.58, 0.5, 0.42, 0.085, rib)
+    for (let i = 0; i < 4; i++) {
+      const y = 0.88 - 0.165 * i
+      const span = 0.34 + 0.1 * Math.sin((i * Math.PI) / 3)
+      for (const side of [-1, 1]) {
+        const at = y + (side === 1 ? 0.028 : -0.028)
+        finger(0.5, at, 0.5 + side * span, at - 0.13 - 0.012 * i, 0.088)
+      }
+    }
+    finger(0.5, 0.26, 0.5, 0.008, 0.13)
   } else if (id === 'aspen') {
     // A long flat petiole suspends a rounded, scalloped leaf blade.
     stroke(0.5, 1, 0.5, 0.63, 0.021, relief ? '#8080ff' : '#bec889')
@@ -333,22 +420,6 @@ function leafMap(id, relief = false) {
         id === 'maple' ? 0.087 : 0.155,
       )
     }
-  } else if (id === 'black-spruce') {
-    // Blunt needles radiate around the short, cinnamon-colored twig.
-    ctx.save()
-    ctx.lineCap = 'round'
-    stroke(0.5, 1, 0.5, 0.064, 0.091, relief ? '#8080ff' : '#cf9061')
-    for (let i = 0; i < 52; i++) {
-      const y = 0.981 - i * 0.018
-      const turn = i * 2.39996
-      const spread = r(0.32, 0.466) * Math.min(1, 0.3 + 3 * y)
-      const x = 0.5 + spread * Math.cos(turn)
-      const tip = Math.max(0.024, y - r(0.084, 0.196))
-      const lit = Math.sin(turn) > 0
-      stroke(0.5, y, x, tip, 0.054, relief ? '#7183f9' : lit ? '#d2e0db' : '#a0b4aa')
-      stroke(0.5, y - 0.011, x, tip - 0.009, 0.013, relief ? '#81a2e4' : lit ? '#fafffb' : '#cadae3')
-    }
-    ctx.restore()
   } else if (id === 'norway-spruce') {
     // Single needles spiral around a russet twig. Foreshortening leaves
     // both short, front-facing needles and a pointed outer silhouette.
@@ -606,13 +677,15 @@ export function plantMaterial(p, leaves, poly = false) {
   if (
     (texture === 'holly' ||
       texture === 'hevea' ||
-      texture === 'arabica' ||
       p.id === 'magnolia' ||
       p.id === 'mango' ||
       p.id === 'cacao') &&
+    (texture === 'holly' || p.id === 'magnolia' || p.id === 'mango' || p.id === 'cacao') &&
+    (texture === 'holly' || p.id === 'magnolia' || p.id === 'mango' || p.id === 'narra') &&
     leaves &&
     !poly
   )
+  if ((texture === 'holly' || texture === 'waling-waling' || p.id === 'magnolia' || p.id === 'mango') && leaves && !poly)
     material.roughness = 0.38
   if (p.style === 'Wirework') material.roughness = 0.28
   if (p.style === 'Origami') material.roughness = 0.96
