@@ -170,6 +170,10 @@ Run `node tools/cli.mjs generate --input Examples/lily-of-the-valley.json` for a
 
 Add `--season autumn --animation shake --shed 50 --litter true --detail high --target unreal --out generated/valley-autumn` to drop the berries and keep the leaves. Winter supports static and wind exports. The SVG marks each flower or fruit group with a `data-stage` value of `bud`, `bell`, `green` or `ripe`.
 
+## Quaking Aspen
+
+Run `node tools/cli.mjs generate --input Examples/quaking-aspen.json` for a [three-stem aspen clone in autumn wind](Examples/quaking-aspen.json). Use `--maturity 30` for a single young tree or `--maturity 55` for two connected stems. `--flutter 0` isolates branch movement. The male clone bears catkins in spring and has no seed tufts.
+
 ## African Oil Palm
 
 Run `node tools/cli.mjs generate --input Examples/oil-palm.json` to export an [African Oil Palm with ripe fruit and wind](Examples/oil-palm.json). Use `--branches` to set the number of fronds and `--size` to vary leaflet length. `--season spring` shows flower spikes and `--season summer` shows green bunches. Use `--bloom 0` to clear the bunches while preserving the fronds.

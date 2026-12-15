@@ -50,7 +50,7 @@ function leafMap(id, relief = false) {
     ctx.save()
     ctx.translate(x, y)
     ctx.rotate(a)
-    const broad = ['birch', 'shrub', 'flower', 'fern', 'rose', 'aspen'].includes(id)
+    const broad = ['birch', 'shrub', 'flower', 'fern', 'rose', 'aspen', 'quaking'].includes(id)
     const path = new Path2D()
     for (const sign of [-1, 1])
       for (let j = 0; j <= 120; j++) {
@@ -79,7 +79,12 @@ function leafMap(id, relief = false) {
                     : 1
         // Offset the saw teeth on the two edges of a rose leaflet.
         const bite = id === 'rose' ? 0.88 + ((j + (sign > 0 ? 2 : 0)) % 8) * 0.017 : tooth
-        path.lineTo(length * t, sign * edge * width * bite)
+        // American aspen has a finely toothed edge ending in a short point.
+        const margin =
+          id === 'quaking'
+            ? (0.974 + 0.025 * Math.cos(33 * Math.PI * t)) * (1 - 0.55 * Math.max(0, (t - 0.77) / 0.23))
+            : bite
+        path.lineTo(length * t, sign * edge * width * margin)
       }
     path.closePath()
     const grd = ctx.createLinearGradient(0, -width, 0, width)
@@ -237,6 +242,9 @@ function leafMap(id, relief = false) {
       }
     }
     finger(0.5, 0.217, 0.5, 0.009, 0.106)
+  } else if (id === 'quaking') {
+    stroke(0.5, 1, 0.5, 0.57, 0.019, relief ? '#8080ff' : '#c1c785')
+    finger(0.5, 0.69, 0.5, 0.005, 0.487)
   } else if (id === 'aspen') {
     // A long flat petiole suspends a rounded, scalloped leaf blade.
     stroke(0.5, 1, 0.5, 0.63, 0.021, relief ? '#8080ff' : '#bec889')
@@ -430,7 +438,7 @@ export function plantMaterial(p, leaves, poly = false) {
         : surface === 'plane'
           ? planeMap()
           : surface === 'pale'
-            ? paleBarkMap(texture === 'aspen')
+            ? paleBarkMap(texture === 'aspen' || texture === 'quaking')
             : bark
               ? textures.get('diff')
               : null,

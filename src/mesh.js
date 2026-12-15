@@ -144,6 +144,12 @@ function woodMesh(p, limbs, poly, detailed, craft) {
         let shade = (0.94 + furrow * 0.8) * Math.min(1, 0.49 + Math.max(0, pos.y) * 6)
         if (relief) shade *= 1 + relief * (0.87 * crest - 0.49)
         if (p.id === 'birch' && !stem) shade *= role === 'twig' ? 0.12 : 0.37
+        if (p.id === 'quaking-aspen') {
+          // Older trunks roughen from the base up. Keep younger shoots pale.
+          const base = (p.maturity / 100) * Math.min(1, radius / sp.radius) * (0.136 + 0.31 * furrow)
+          if (stem) shade *= 0.28 + 0.72 * Math.min(1, Math.max(0, (pos.y - base + 0.025) / 0.058))
+          else shade *= root || role === 'twig' ? 0.17 : 0.52
+        }
         buf.point(
           point,
           u * Math.max(0.28, Math.round(radius * 6.283 * p.height)),

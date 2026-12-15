@@ -13,6 +13,7 @@ import { growScotsPine } from './scots-pine.js'
 import { growMontereyPine } from './monterey-pine.js'
 import { growDouglasFir } from './douglas-fir.js'
 import { growAspen } from './aspen.js'
+import { growQuakingAspen } from './quaking-aspen.js'
 import { growBlackLocust } from './black-locust.js'
 import { growOilPalm } from './oil-palm.js'
 import { mangoSite } from './mango.js'
@@ -81,6 +82,7 @@ export function growForm(ctx) {
     case 'street':
       return growStreetTree(kit)
     case 'crown':
+      if (sp.id === 'quaking-aspen') return growQuakingAspen(kit)
       if (sp.id === 'sweet-orange') return growSweetOrange(kit)
       if (sp.id === 'black-locust') return growBlackLocust(kit)
       return sp.id === 'eurasian-aspen' ? growAspen(kit) : canopy(kit)

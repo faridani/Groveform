@@ -2,7 +2,7 @@
 
 [**Open Groveform in your browser**](https://faridani.github.io/Groveform/)
 
-Groveform is a procedural plant editor with [78 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [79 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -216,6 +216,10 @@ The [dandelion example](Examples/dandelion.json) exports a 30 cm plant with five
 **African Oil Palm** (`oil-palm`) features an arching crown and dense bunches of fruit tucked against the trunk. A [2019 global survey](https://essd.copernicus.org/articles/13/1211/2021/) mapped about 21 million hectares of closed-canopy oil palm. The four season settings illustrate stages of a tropical crop cycle, from flowering to harvest. The fruit follows the [green-to-orange virescens form](https://tot.mpob.gov.my/2020/02/18/tt-no-306-markers-to-predict-skin-colour-of-oil-palm-fruit/). Try the [fruiting palm in wind](Examples/oil-palm.json).
 
 ![African Oil Palm showing flower spikes, green fruit, ripe orange bunches and fewer bunches after harvest](docs/gallery/oil-palm-seasons.gif)
+
+**Quaking Aspen** (`quaking-aspen`) has the [widest distribution of any tree in North America](https://research.fs.usda.gov/silvics/quaking-aspen). Around [California’s Sierra Nevada meadows](https://selectree.calpoly.edu/tree-detail/populus-tremuloides), shoots from a common root can form whole stands. This male clone grows from one stem to three as Maturity rises. Look for [red spring catkins](https://landscapeplants.oregonstate.edu/plants/populus-tremuloides) and try the [golden autumn wind example](Examples/quaking-aspen.json).
+
+![Quaking Aspen with three stems, red spring catkins, green summer leaves, golden fall foliage and bare winter branches](docs/gallery/quaking-aspen-seasons.gif)
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 

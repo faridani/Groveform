@@ -170,6 +170,18 @@ function cropParts(p, head, detail, emit) {
           oval(point(height - 0.15, a + sign * 0.24, spread), 0.103, 0.105, tint, sign > 0 ? 1.13 : 0.78)
       }
     }
+  } else if (street === 'maleCatkin') {
+    // Tiers of red stamens alternate with pale hairs along the catkin.
+    oval(point(0.91), 0.071, 0.94, '#bda277')
+    const n = [6, 11, 17][detail]
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) / n
+      const a = rank * tau + 2.4 * i
+      const width = 0.65 + 0.35 * Math.sin(t * Math.PI)
+      const h = 0.14 + 1.8 * t
+      oval(point(h, a, 0.084 * width), 0.158 * width, 0.15, tint, 0.79 + 0.42 * t)
+      if (detail) oval(point(h + 0.085, a + 0.48, 0.2 * width), 0.047, 0.151, '#ebdcc3')
+    }
   } else if (street === 'catkin' || street === 'down') {
     // A flexible, hanging stalk carries overlapping flowers and later
     // the opening capsules. Each whole catkin has a single release rank.
