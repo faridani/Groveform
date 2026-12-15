@@ -202,6 +202,26 @@ function cropParts(p, head, detail, emit) {
       if (tuft && i % 2 === 0)
         oval(point(0.2 + t * 1.76, a, width * 0.245), 0.15 * width, 0.185, tint, 1.15)
     }
+  } else if (street === 'spruceCone' || street === 'spruceBud') {
+    const length = street === 'spruceBud' ? 1.48 : 2.94
+    const width = street === 'spruceBud' ? 0.49 : 0.394
+    oval(point(length * 0.5), width, length * 0.51, tint, 0.67)
+    const n = [12, 27, 48][detail]
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) / n
+      const a = rank * tau + i * 2.4
+      const envelope = Math.sin(t * Math.PI) ** 0.39
+      const pos = point(length * t, a, width * envelope)
+      const r0 = r * (detail === 2 ? 0.128 : 0.18)
+      const x = radial(a + Math.PI / 2).multiplyScalar(r0)
+      const y = radial(a).multiplyScalar(-0.57 * r0)
+      const z = axis
+        .clone()
+        .multiplyScalar(r0 * 1.48)
+        .addScaledVector(radial(a), r0 * 0.33)
+      const color = leafTint(new Color(tint).multiplyScalar(shade * (0.85 + 0.16 * (i % 4))), p, rank)
+      emit(pos, x, y, z, color)
+    }
   } else if (street === 'firCone' || street === 'firBud') {
     // Douglas-fir has a long central tongue and two short lateral tips
     // on each bract. Project the same three-pronged shape into SVG.

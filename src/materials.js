@@ -31,7 +31,9 @@ function leafMap(id, relief = false) {
   const r = rng(903)
   ctx.scale(size, size)
   const silver = id === 'agave',
-    needle = ['pine', 'spruce', 'paired-needles', 'douglas', 'triple-needles'].includes(id)
+    needle = ['pine', 'spruce', 'paired-needles', 'douglas', 'triple-needles', 'norway-spruce'].includes(
+      id,
+    )
   if (relief) {
     ctx.fillStyle = '#8080ff'
     ctx.fillRect(0, 0, 1, 1)
@@ -269,6 +271,16 @@ function leafMap(id, relief = false) {
         0.76 - Math.cos(a) * l,
         id === 'maple' ? 0.087 : 0.155,
       )
+    }
+  } else if (id === 'norway-spruce') {
+    // Single needles spiral around a russet twig. Foreshortening leaves
+    // both short, front-facing needles and a pointed outer silhouette.
+    stroke(0.5, 1, 0.5, 0.059, 0.09, relief ? '#8080ff' : '#c48b51')
+    for (let i = 0; i < 42; i++) {
+      const y = 0.98 - 0.021 * i
+      const reach = r(0.389, 0.476) * Math.min(1, 2.93 * y)
+      const roll = Math.cos(i * 2.4)
+      finger(0.5, y, 0.5 + reach * roll, Math.max(0.01, y - reach * r(0.31, 0.71)), 0.022)
     }
   } else if (id === 'douglas') {
     // Short, single needles flatten into sprays on either side of the twig.

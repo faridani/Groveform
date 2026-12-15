@@ -2,7 +2,7 @@
 
 [**Open Groveform in your browser**](https://faridani.github.io/Groveform/)
 
-Groveform is a procedural plant editor with [79 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [80 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -220,6 +220,10 @@ The [dandelion example](Examples/dandelion.json) exports a 30 cm plant with five
 **Quaking Aspen** (`quaking-aspen`) has the [widest distribution of any tree in North America](https://research.fs.usda.gov/silvics/quaking-aspen). Around [California’s Sierra Nevada meadows](https://selectree.calpoly.edu/tree-detail/populus-tremuloides), shoots from a common root can form whole stands. This male clone grows from one stem to three as Maturity rises. Look for [red spring catkins](https://landscapeplants.oregonstate.edu/plants/populus-tremuloides) and try the [golden autumn wind example](Examples/quaking-aspen.json).
 
 ![Quaking Aspen with three stems, red spring catkins, green summer leaves, golden fall foliage and bare winter branches](docs/gallery/quaking-aspen-seasons.gif)
+
+**Norway Spruce** (`norway-spruce`) is [widely planted across Europe](https://www.euforgen.org/species/picea-abies/). As the tree matures, curtains of needles hang below the lower branches while the tips point up. The [red spring conelets](https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/norway-spruce) turn green and then brown. The [autumn example](Examples/norway-spruce.json) shows the long cones hanging from the upper branches.
+
+![Norway Spruce with bright spring needles and red conelets, long green summer cones, brown autumn cones and dark winter foliage](docs/gallery/norway-spruce-seasons.gif)
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 

@@ -355,7 +355,7 @@ export function grow(p, detail = 1) {
   // Each shoot carries its own connected whorl of leaves. Use more, smaller
   // leaves on the high-detail mesh, with the same crown and main branches.
   const willow = type === 'willow'
-  for (const { c, rx, ry, rz, angle, shade, anchor, index } of sprays) {
+  for (const { c, rx, ry, rz, angle, shade, anchor, index, pendant } of sprays) {
     const r = rng(p.seed + index * 173)
     const n = sp.botanical
       ? conifer
@@ -431,7 +431,11 @@ export function grow(p, detail = 1) {
         const length = leafSize * (detail === 2 ? 0.715 : 1) * r(0.7, 1.35)
         const ang = phi * k + a + r(-0.34, 0.34)
         const pitch =
-          willow || sp.form?.pendant ? r(-1.41, -0.88) : conifer ? r(0.28, 1.2) : r(-0.94, 0.77)
+          willow || pendant || sp.form?.pendant
+            ? r(-1.41, -0.88)
+            : conifer
+              ? r(0.28, 1.2)
+              : r(-0.94, 0.77)
         const dir = radial(ang, Math.cos(pitch), Math.sin(pitch))
         const side = dir.clone().cross(up).normalize().applyAxisAngle(dir, r(-1.28, 1.28))
         side.multiplyScalar(
