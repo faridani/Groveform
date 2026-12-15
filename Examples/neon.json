@@ -1,0 +1,18 @@
+{
+  "species": "lotus",
+  "seed": 7319,
+  "width": 1.02,
+  "season": "summer",
+  "style": "porcelain",
+  "vector": "neon",
+  "tubewidth": 105,
+  "neonglow": 72,
+  "neonpanel": 100,
+  "sprites": "isometric",
+  "animation": "wind",
+  "windon": true,
+  "wind": 68,
+  "windtravel": 540,
+  "crowntilt": 40,
+  "target": "both"
+}

@@ -29,6 +29,7 @@ export const vectorStyles = [
   'Mosaic',
   'Quilling',
   'Art Deco',
+  'Neon',
 ]
 export const isVector = (style) => vectorStyles.includes(style)
 export const isSolid = (style) => modelStyles.includes(style) && style !== 'Natural'
@@ -386,6 +387,33 @@ export const groundParameters = {
 }
 export const dynamics = { ...windParameters, ...fallParameters, ...groundParameters }
 const styleParameters = {
+  tubewidth: [
+    50,
+    180,
+    5,
+    100,
+    'Tube width',
+    '%',
+    'Neon only. Set the thickness of the luminous glass around foliage, stems and flowers.',
+  ],
+  neonglow: [
+    0,
+    100,
+    1,
+    65,
+    'Glow',
+    '%',
+    'Neon only. Adjust the halo around the tubes. Set to zero to remove the SVG glow filter.',
+  ],
+  neonpanel: [
+    0,
+    100,
+    1,
+    100,
+    'Night panel',
+    '%',
+    'Neon only. Set the opacity of the background. Zero leaves a transparent PNG or SVG.',
+  ],
   fanrays: [
     3,
     13,

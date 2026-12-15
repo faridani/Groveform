@@ -72,10 +72,13 @@ For a single job with all three dimensions, run `node tools/cli.mjs generate --i
 | `--beadsize` | Beadwork size from 60 to 180 percent, default 100. Smaller values add rows to leaves and more beads to each crown. Try `--species traveler --style beadwork --beadsize 135 --sprites isometric`. |
 | `--crystalsides` | Crystal cross section, from 4 to 10 sides. Defaults to 6. Higher values add faces to foliage prisms and stems. |
 | `--crystaltip` | Point length from 10 to 70 whole percent, default 32. Higher values lengthen the taper while keeping the tip and base fixed. Try `--species traveler --style crystal --crystalsides 8 --crystaltip 62`. |
-| `--vector` | Add an SVG with illustration, ink, cut-paper, watercolor, screen-print, embroidery, cyanotype, mosaic, quilling or art-deco. Watercolor uses embedded filters. Screen print uses reusable halftone patterns. Embroidery uses directional thread patterns and stitched borders. Default none. |
+| `--vector` | Add an SVG with illustration, ink, cut-paper, watercolor, screen-print, embroidery, cyanotype, mosaic, quilling, art-deco or neon. Watercolor uses embedded filters. Screen print uses reusable halftone patterns. Embroidery uses directional thread patterns and stitched borders. Default none. |
 | `--tilesize` | Set tile size for `--vector mosaic` from 50 to 200 in whole percentages. Defaults to 100. Smaller tiles add more cuts along the leaf veins and around tree crowns. |
 | `--coilspacing` | Set Quilling coil spacing from 50 to 200 in whole percentages. Defaults to 100. Use `--vector quilling --coilspacing 65` for tight paper curls. Wider spacing gives larger openings. |
 | `--fanrays` | Art Deco rays per fan, an integer from 3 to 13. Defaults to 7. Try `--species maple --vector art-deco --fanrays 5`. The same setting controls the density of chevrons on leaves and diamond patterns on stems. Short leaves use fewer chevrons. Narrow blades have gold ticks along the edge. |
+| `--tubewidth` | Neon tube thickness, 50 to 180 percent in steps of 5. Defaults to 100. |
+| `--neonglow` | Neon halo strength, 0 to 100 percent. Defaults to 65. Use 0 to omit the SVG filter. |
+| `--neonpanel` | Night panel opacity, 0 to 100 percent. Defaults to 100. Use 0 for a transparent background. |
 | `--sprites`, `--framesize` | Use isometric or pixel-art for an eight-angle PNG. Default none. Frames are 256 px by default. Use multiples of 64 up to 1024. |
 | `--animation` | static (default), wind, shake or die. Each animated asset carries one baked morph clip. Read `durationSeconds` in the manifest for its exact duration. |
 | `--wind`, `--shed` | Wind strength and fraction of canopy shed in a shake, both in percent. Use a nonzero wind setting for wind and live foliage for shedding clips. |
@@ -140,6 +143,8 @@ Run `node tools/cli.mjs generate --input Examples/mosaic.json` for an [autumn ma
 Run `node tools/cli.mjs generate --input Examples/quilling.json` to pair a [quilled willow](Examples/quilling.json) with an Origami wind loop and isometric sprites. The SVG stores the rolls as paths inside the `quilling` group. The shaded paper and bark scrolls use local SVG definitions. Add `--coilspacing 65 --out generated/tight-curls` to halve the spacing while keeping the same 3D model.
 
 Run `node tools/cli.mjs generate --input Examples/art-deco.json` for an [Echeveria](Examples/art-deco.json) with an Art Deco SVG, a Stained glass wind loop and eight isometric views. The SVG groups the plant under `art-deco`. Edit the `deco-gold` gradient to recolor the trim. Add `--fanrays 4 --out generated/bold-deco` to simplify the illustration while keeping the same model and animation.
+
+Run `node tools/cli.mjs generate --input Examples/neon.json` for a [sacred lotus](Examples/neon.json) with a Neon SVG, Porcelain 3D wind loop and isometric sprites. The SVG keeps the lit plant in the `neon` group and the background in a separate `neon-panel` rectangle. Add `--neonpanel 0 --neonglow 0 --out generated/lotus-lines` for transparent line art without a glow filter.
 
 Run `node tools/cli.mjs generate --input Examples/seasonal-tint.json` for a [ginkgo turning gold](Examples/seasonal-tint.json) with a four-second wind loop, an illustration and eight isometric views. Add `--seasontint -65 --out generated/spring-tint` to get the same tree with spring greens. The seed fixes the pattern of changing leaves. Groveform applies the tint before the leaf gradient, lighting and health effects. A bare winter tree has no leaves to tint.
 

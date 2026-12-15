@@ -127,6 +127,7 @@ try {
     'Mosaic',
     'Quilling',
     'Art Deco',
+    'Neon',
     'Illustration',
   ]
   for (const style of surfaces) {
@@ -136,7 +137,7 @@ try {
       mode: flat ? '2D' : '3D',
       style,
       options: { width: 0.96 },
-      zoom: style === 'Cyanotype' ? 1 : flat ? 1.18 : 0.96,
+      zoom: style === 'Cyanotype' || style === 'Neon' ? 1 : flat ? 1.18 : 0.96,
       labels: [style],
       active: style,
     })
@@ -359,6 +360,39 @@ try {
     }
   }
   finishWindStudy('art-deco', 600)
+
+  // The backing stays fixed while the lit paths follow the plant.
+  for (const [id, label, tubewidth] of [
+    ['spruce', 'Blue spruce', 75],
+    ['lotus', 'Sacred lotus', 105],
+    ['willow', 'Weeping willow', 130],
+  ]) {
+    const title = label + ' · ' + tubewidth + '%'
+    await plant({
+      id,
+      mode: '2D',
+      style: 'Neon',
+      options: {
+        tubewidth,
+        neonglow: 72,
+        neonpanel: 100,
+        width: 1.02,
+        seed: id === 'lotus' ? 7319 : 4281,
+        windOn: true,
+        wind: 68,
+        windtravel: 540,
+        crowntilt: 40,
+      },
+      labels: [title],
+      active: title,
+      zoom: 1.04,
+    })
+    for (let i = 0; i < 50; i++) {
+      await advance()
+      await capture()
+    }
+  }
+  finishWindStudy('neon', 610)
 
   for (const balance of [-95, 0, 95]) {
     const title = 'Crown balance ' + (balance > 0 ? '+' : '') + balance + '%'

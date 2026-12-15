@@ -255,6 +255,9 @@ function setLibrary() {
             tilesize: p.tilesize,
             coilspacing: p.coilspacing,
             fanrays: p.fanrays,
+            tubewidth: p.tubewidth,
+            neonglow: p.neonglow,
+            neonpanel: p.neonpanel,
             mode: p.mode,
             health: p.health,
             ...weatherOf(p),
@@ -544,6 +547,7 @@ function fieldValues() {
   $('mosaicSettings').hidden = p.style !== 'Mosaic'
   $('quillingSettings').hidden = p.style !== 'Quilling'
   $('decoSettings').hidden = p.style !== 'Art Deco'
+  $('neonSettings').hidden = p.style !== 'Neon'
   syncPhysics()
 }
 function listenFields() {
@@ -604,7 +608,12 @@ function sync() {
     plant = sp.group === 'Plants'
   $('name').textContent = title
   $('species').textContent = sp.name
-  $('snapshot').title = p.style === 'Cyanotype' ? 'Save sun print as PNG' : 'Transparent PNG'
+  $('snapshot').title =
+    p.style === 'Cyanotype'
+      ? 'Save sun print as PNG'
+      : p.style === 'Neon' && p.neonpanel
+        ? 'Save neon sign as PNG'
+        : 'Transparent PNG'
   $('latin').textContent = sp.latin
   $('label-girth').textContent = plant ? 'Stem thickness' : 'Trunk thickness'
   $('fluting').parentElement.hidden = plant
@@ -695,6 +704,10 @@ function setup() {
     $(id).setAttribute('aria-describedby', 'quillingInfo')
   writeFields(['fanrays'], 'decoFields')
   for (const id of ['fanrays', 'n-fanrays']) $(id).setAttribute('aria-describedby', 'decoInfo')
+  const neonFields = ['tubewidth', 'neonglow', 'neonpanel']
+  writeFields(neonFields, 'neonFields')
+  for (const field of neonFields)
+    for (const id of [field, 'n-' + field]) $(id).setAttribute('aria-describedby', 'neonInfo')
   writeFields(['seasontint'], 'tintField')
   all('[data-tint]').forEach((b) => (b.onclick = () => apply({ seasontint: Number(b.dataset.tint) })))
   writeFields(['bloom', 'bloomsize'], 'blooms')
@@ -929,6 +942,7 @@ function setExport() {
     studio: 'Studio pack · Blender, Unreal & Houdini',
     portrait: 'PNG · Blender Cycles render',
     get png() {
+      if (p.style === 'Neon' && p.neonpanel) return 'PNG · neon sign'
       return p.style === 'Cyanotype' ? 'PNG · sun print' : 'PNG · transparent image'
     },
     sheet: 'PNG · 8-direction sprite sheet',
@@ -956,7 +970,11 @@ function setExport() {
         ? format === 'svg'
           ? 'An editable sun print. The blue paper is a separate group in the SVG.'
           : 'A square sun print with blue paper and transparent margins.'
-        : info[format]
+        : p.style === 'Neon' && p.neonpanel
+          ? format === 'svg'
+            ? 'An editable neon sign. The night panel is a separate rectangle in the SVG.'
+            : 'A neon sign with a night panel. Set Night panel to 0% for a transparent background.'
+          : info[format]
     $('exportError').textContent = ''
   }
   $('format').onchange = update

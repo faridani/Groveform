@@ -120,16 +120,25 @@ export function expandedCrownFrame(tree, iso) {
 }
 
 function fitVector(svg, copy = false) {
-  const box = svg.getBBox()
+  const neon = svg.querySelector('#neon-frame')
+  const box = (neon || svg).getBBox()
+  const pad = neon ? 62 : 10
   const frame = svg.viewBox.baseVal
-  const x = Math.min(frame.x, Math.floor(box.x - 10))
-  const y = Math.min(frame.y, Math.floor(box.y - 10))
-  const w = Math.max(frame.x + frame.width, Math.ceil(box.x + box.width + 10)) - x
-  const h = Math.max(frame.y + frame.height, Math.ceil(box.y + box.height + 10)) - y
+  const x = Math.min(frame.x, Math.floor(box.x - pad))
+  const y = Math.min(frame.y, Math.floor(box.y - pad))
+  const w = Math.max(frame.x + frame.width, Math.ceil(box.x + box.width + pad)) - x
+  const h = Math.max(frame.y + frame.height, Math.ceil(box.y + box.height + pad)) - y
   if (copy) svg = svg.cloneNode(true)
   svg.setAttribute('viewBox', [x, y, w, h].join(' '))
   svg.setAttribute('width', w)
   svg.setAttribute('height', h)
+  const panel = neon && svg.querySelector('#neon-panel')
+  if (panel) {
+    panel.setAttribute('x', x)
+    panel.setAttribute('y', y)
+    panel.setAttribute('width', w)
+    panel.setAttribute('height', h)
+  }
   return svg
 }
 
@@ -332,7 +341,7 @@ export class Viewport {
       m.decay.value = p.dead ? 1 : 0
       m.impact.value = 0
       const flat = p.mode === '2D'
-      this.expanded = p.clusterspread > 100 && hasClusters(byID(p.id))
+      this.expanded = p.style === 'Neon' || (p.clusterspread > 100 && hasClusters(byID(p.id)))
       this.crownFrame = null
       this.flat.hidden = !flat
       this.pixel.hidden = p.style !== 'Pixel art'

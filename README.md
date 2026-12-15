@@ -2,7 +2,7 @@
 
 [**Open Groveform in your browser**](https://faridani.github.io/Groveform/)
 
-Groveform is a procedural plant editor with [66 tree and plant presets](Examples/Plant%20library.png) and 25 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [66 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -14,7 +14,7 @@ Groveform is a procedural plant editor with [66 tree and plant presets](Examples
 | **Lavender · Wind** | **Apple tree · Shake** | **Jacaranda · Die** |
 | ![Lavender stems swaying in the wind](docs/gallery/lavender-wind.gif) | ![A shake dislodges part of an apple tree canopy](docs/gallery/apple-shake.gif) | ![Jacaranda foliage turns brown and falls away to reveal bare branches](docs/gallery/jacaranda-die.gif) |
 | **Japanese maple · Render styles** | **Silver birch · Plant health** | **Corn poppy · Bloom controls** |
-| ![Maple in Natural, Cartoon, Cubism, Voxel, Snowcap, Layered wood, Clay, Porcelain, Stained glass, Wirework, Origami, Beadwork, Crystal, Low poly, Pixel art, Ink, Cut paper, Watercolor, Screen print, Embroidery, Cyanotype, Mosaic, Quilling, Art Deco and Illustration styles](docs/gallery/maple-styles.gif) | ![A birch progressing through healthy, semi-healthy and sick states](docs/gallery/birch-health.gif) | ![Corn poppy with changing flower density, petal sizes and colors](docs/gallery/poppy-blooms.gif) |
+| ![Maple in Natural, Cartoon, Cubism, Voxel, Snowcap, Layered wood, Clay, Porcelain, Stained glass, Wirework, Origami, Beadwork, Crystal, Low poly, Pixel art, Ink, Cut paper, Watercolor, Screen print, Embroidery, Cyanotype, Mosaic, Quilling, Art Deco, Neon and Illustration styles](docs/gallery/maple-styles.gif) | ![A birch progressing through healthy, semi-healthy and sick states](docs/gallery/birch-health.gif) | ![Corn poppy with changing flower density, petal sizes and colors](docs/gallery/poppy-blooms.gif) |
 
 The first corn poppy GIF comes from the original 11.7-second screen recording. The other eight animations use Groveform's renderer.
 
@@ -200,6 +200,7 @@ The [dandelion example](Examples/dandelion.json) exports a 30 cm plant with five
 | Mosaic | Glazed tiles form rings in tree crowns and follow the veins of leaves and petals. Bark and fruit use a broken stone pattern. Adjust **Tile size** from 50% to 200%. |
 | Quilling | Rolled paper forms the canopy. Narrow strips curl along leaves and petals, with smaller scrolls in bark and fruit. Export a transparent PNG or an editable SVG. |
 | Art Deco | Gold rays divide scalloped fans. Chevrons follow broad leaves and petals, and diamond patterns decorate bark and fruit. Export a transparent PNG or editable SVG. |
+| Neon | Glowing tubes trace leaves, petals and branches against an optional dark background. Choose SVG for editable paths or PNG to keep the glow in apps without SVG filters. |
 
 ![Sword fern, sunflower and lemon tree rendered as Cyanotype sun prints](docs/gallery/cyanotype.png)
 
@@ -218,6 +219,12 @@ Choose **Art Deco** in 2D and adjust **Fan rays** from 3 to 13. Try 5 for bold s
 ![Art Deco plants swaying in the wind. A Japanese maple with five rays, an Echeveria with eight and an autumn ginkgo with eleven.](docs/gallery/art-deco.gif)
 
 Run `node tools/cli.mjs generate --input Examples/art-deco.json` for the [Echeveria in the center](Examples/art-deco.json). The job makes an Art Deco SVG and a separate Stained glass model with eight isometric views and a four-second wind loop for Unity and Unreal.
+
+In **2D**, choose **Neon** and adjust **Tube width** and **Glow**. The tubes follow the foliage in the wind while the night panel stays in place. Set **Night panel** to 0% for a transparent PNG or SVG. Set **Glow** to 0% for an SVG without filters.
+
+![Blue spruce, sacred lotus and weeping willow swaying in Neon with tube widths of 75%, 105% and 130%](docs/gallery/neon.gif)
+
+Run `node tools/cli.mjs generate --input Examples/neon.json` for the [lotus in the center](Examples/neon.json). The job pairs a still Neon SVG with a Porcelain 3D model, a four-second wind loop for Unity and Unreal, and eight isometric views.
 
 Choose **Voxel** to reveal **Block size**. Try **50%** for fine petals or **200%** for larger blocks and fewer triangles. **100%** restores the original grid. The readout shows the number of blocks in the plant’s height and the fitted edge length in centimeters. Changing block size keeps your seed and target height.
 
@@ -348,7 +355,7 @@ The readout estimates the final skid of a sample leaf falling from the top. It e
 | Output | Use |
 | --- | --- |
 | 2D SVG | Editable vector paths, with foliage grouped separately for illustration. |
-| PNG | Transparent square image, automatically framed at the current viewing angle. Cyanotype includes the blue paper with transparent margins. |
+| PNG | Transparent square image, automatically framed at the current viewing angle. Cyanotype includes blue paper. Neon includes a night panel unless its opacity is zero. |
 | 2.5D sprite sheet | Eight transparent views, four columns by two rows. Start at the top left and advance in 45-degree turns. Each frame has the selected pixel size and a shared root pivot. Select Pixel art for an outlined low-resolution render. |
 | GLB | A self-contained, Y-up 3D model in metres. Choose static, looping wind, shake, or death. Each motion export includes a single baked morph-target clip. Export the desired behavior before applying it in the viewport. |
 | Studio pack | A static ZIP with a textured GLB, a packed Cycles scene, FBX, a binary USD stage, textures, an editable project, and import notes. Preserve the directory structure when extracting. |

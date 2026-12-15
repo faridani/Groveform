@@ -58,6 +58,33 @@ try {
     assert.equal(await page.locator('#mosaicSettings').isVisible(), style === 'Mosaic')
     assert.equal(await page.locator('#quillingSettings').isVisible(), style === 'Quilling')
     assert.equal(await page.locator('#decoSettings').isVisible(), style === 'Art Deco')
+    assert.equal(await page.locator('#neonSettings').isVisible(), style === 'Neon')
+    if (style === 'Neon') {
+      assert.equal((await state()).mode, '2D')
+      const sign = page.locator('#viewport #neon')
+      const panel = page.locator('#viewport #neon-panel')
+      assert.equal(await sign.getAttribute('filter'), 'url(#neon-glow)')
+      assert.equal(await panel.getAttribute('opacity'), '1')
+      await num('tubewidth', 65)
+      const fine = await snap('neon-fine')
+      await num('tubewidth', 135)
+      const bold = await snap('neon-bold')
+      assert.notEqual(fine, bold)
+      await num('neonglow', 0)
+      assert.equal(await sign.getAttribute('filter'), null)
+      assert.notEqual(await snap('neon-lines'), bold)
+      await num('neonglow', 78)
+      await num('neonpanel', 0)
+      assert.equal(await panel.count(), 0)
+      assert.equal(await page.locator('#snapshot').getAttribute('title'), 'Transparent PNG')
+      await click('#undo')
+      assert.equal(await panel.getAttribute('opacity'), '1')
+      await click('#redo')
+      assert.equal(await panel.count(), 0)
+      await num('neonpanel', 92)
+      assert.equal(await panel.getAttribute('opacity'), '0.92')
+      await snap('neon-settings', true)
+    }
     if (style === 'Art Deco') {
       assert.equal((await state()).mode, '2D')
       const fan = page.locator('#viewport #art-deco')
@@ -237,6 +264,7 @@ try {
         'Mosaic',
         'Quilling',
         'Art Deco',
+        'Neon',
       ].includes(style)
     ) {
       for (const format of ['svg', 'png']) {
@@ -256,7 +284,10 @@ try {
           else if (style === 'Quilling') assert.match(bytes.toString(), /<g id="quilling"/)
           else if (style === 'Art Deco')
             assert.match(bytes.toString(), /<g id="art-deco" data-rays="11"/)
-          else assert.match(bytes.toString(), /filter="url\(#watercolor\)"/)
+          else if (style === 'Neon') {
+            assert.match(bytes.toString(), /<g id="neon"[^>]+filter="url\(#neon-glow\)"/)
+            assert.match(bytes.toString(), /<rect id="neon-panel"[^>]+opacity="0.92"/)
+          } else assert.match(bytes.toString(), /filter="url\(#watercolor\)"/)
         } else {
           assert.equal(bytes.readUInt32BE(16), 512)
           assert(bytes.length > 5000, 'Expected a painted PNG')
@@ -797,6 +828,9 @@ try {
   assert.equal(before.tilesize, 165)
   assert.equal(before.coilspacing, 160)
   assert.equal(before.fanrays, 11)
+  assert.equal(before.tubewidth, 135)
+  assert.equal(before.neonglow, 78)
+  assert.equal(before.neonpanel, 92)
   assert.equal(before.seasontint, 42)
   assert.equal(before.droop, 44)
   assert.equal(before.leafwidth, 168)
@@ -860,6 +894,9 @@ try {
   assert.equal(await page.locator('#n-tilesize').inputValue(), '165')
   assert.equal(await page.locator('#n-coilspacing').inputValue(), '160')
   assert.equal(await page.locator('#n-fanrays').inputValue(), '11')
+  assert.equal(await page.locator('#n-tubewidth').inputValue(), '135')
+  assert.equal(await page.locator('#n-neonglow').inputValue(), '78')
+  assert.equal(await page.locator('#n-neonpanel').inputValue(), '92')
   assert.equal(await page.locator('#n-seasontint').inputValue(), '42')
   assert.equal(await page.locator('#n-glide').inputValue(), '85')
   await click('#physicsWind')

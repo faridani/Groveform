@@ -8,6 +8,7 @@ import { cyanotype, cyanSpray, cyanVeins } from './cyanotype.js'
 import { mosaic } from './mosaic.js'
 import { quilling } from './quilling.js'
 import { artDeco } from './art-deco.js'
+import { neon } from './neon.js'
 import { spatheRims, lotusPads } from './herbs.js'
 import { floweringHeart, drawHeart } from './hearts.js'
 import { drawBrush } from './bottlebrush.js'
@@ -41,6 +42,7 @@ const fittedStyles = new Map([
   ['Mosaic', mosaic],
   ['Quilling', quilling],
   ['Art Deco', artDeco],
+  ['Neon', neon],
 ])
 const q = (n) => Math.round(n * 1000)
 const pair = (p) => q(p.x) + ',' + q(-p.y)
@@ -573,7 +575,7 @@ export function illustration(p, rig) {
     art = plate.art
   }
   if (fitted) {
-    const finished = fitted.finish(art)
+    const finished = fitted.finish(art, width, top)
     defs = finished.defs
     art = finished.art
   }
@@ -608,7 +610,10 @@ export function illustration(p, rig) {
     : paper
       ? 'stroke="#fffcf5" stroke-width="1.25"'
       : ''
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-width / 2} ${-top} ${width} ${top + 130}" width="${width}" height="${top + 130}">${defs}<g id="crown" ${line}>${art}</g></svg>`
+  const crown = `<g id="crown" ${line}>${art}</g>`
+  // A separate group measures the moving sign without including the stationary panel.
+  const drawing = p.style === 'Neon' ? '<g id="neon-frame">' + crown + '</g>' : crown
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-width / 2} ${-top} ${width} ${top + 130}" width="${width}" height="${top + 130}">${defs}${drawing}</svg>`
 }
 export function animateSVG(element, m, s, rig) {
   const { clock, breeze, loss, previousLoss, lifetime, impact, decay } = m
