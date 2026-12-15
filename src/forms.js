@@ -12,6 +12,7 @@ import { growStreetTree } from './street-trees.js'
 import { growScotsPine } from './scots-pine.js'
 import { growDouglasFir } from './douglas-fir.js'
 import { growAspen } from './aspen.js'
+import { mangoSite } from './mango.js'
 import { growConvallaria } from './convallaria.js'
 import { growLemon } from './lemon.js'
 import { growPricklyPear } from './prickly-pear.js'
@@ -96,6 +97,8 @@ export function growForm(ctx) {
 function canopy({
   sp,
   clusters,
+  ornaments,
+  fullness,
   p,
   w,
   v,
@@ -191,6 +194,24 @@ function canopy({
         bend,
       )
       const spray = crown(c, rx, ry, rx * rand(0.8, 1.05), angle, rand(0.76, 1.19), anchor)
+      if (f.fruit === 'mango') {
+        mangoSite({
+          c,
+          anchor,
+          angle,
+          rx,
+          ry,
+          limb,
+          stage: f.stages[p.season],
+          group: cluster(),
+          scale: Math.sqrt(p.size / 100) * d(0.81, 1.18),
+          ornaments,
+          fullness,
+          radial,
+          v,
+        })
+        continue
+      }
       // Remember the parent of each flower or fruit when training this crown.
       const attachments = clusters && (f.fruit || f.flower) ? [] : null
       if (attachments) clusters.set(c, attachments)

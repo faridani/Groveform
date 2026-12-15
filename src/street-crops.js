@@ -1,5 +1,6 @@
 import { Color, SphereGeometry, Vector3 } from 'three'
 import { leafTint } from './condition.js'
+import { drawMango, mangoMesh } from './mango.js'
 
 const tau = 2 * Math.PI
 // SphereGeometry duplicates the UV seam and leaves two unused pole
@@ -111,6 +112,22 @@ function cropParts(p, head, detail, emit) {
         for (let j = -1; j <= 1; j++) ray(a + 0.628 + j * 0.14, 0.53, 0.78, 0.056, 0.05, tint, 1.08)
     }
     oval(point(cup ? 0.52 : 0.29), 0.22, cup ? 0.46 : 0.21, '#edb338')
+  } else if (street === 'mangoBud' || street === 'mangoBloom') {
+    const bloom = street === 'mangoBloom'
+    const n = [6, 11, 17][detail]
+    oval(point(1), 0.055, 1.06, '#ae6436')
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) / n
+      const a = rank * tau + i * 2.4
+      const spread = 0.77 * (1 - t) + 0.068
+      const height = 0.64 + 1.44 * t
+      const end = ray(a, height, spread, 0.042, 0.041, '#ad5834', 1)
+      oval(end, 0.13, 0.16, tint, 0.87 + 0.24 * t)
+      if (bloom && detail) {
+        for (const sign of [-1, 1])
+          oval(point(height - 0.15, a + sign * 0.24, spread), 0.103, 0.105, tint, sign > 0 ? 1.13 : 0.78)
+      }
+    }
   } else if (street === 'catkin' || street === 'down') {
     // A flexible, hanging stalk carries overlapping flowers and later
     // the opening capsules. Each whole catkin has a single release rank.
@@ -187,6 +204,7 @@ function cropParts(p, head, detail, emit) {
 // One attachment and release rank for the entire inflorescence. Sample
 // the opaque middle of the leaf atlas, including on the lobed plane leaf.
 export function streetCropMesh(buf, p, head, poly, detailed) {
+  if (head.street === 'mango') return mangoMesh(buf, p, head, poly, detailed)
   const detail = poly ? 0 : detailed ? 2 : 1
   cropParts(p, head, detail, (center, x, y, z, color) => {
     const small = Math.max(x.length(), y.length()) < 0.21 * head.radii.x
@@ -210,6 +228,7 @@ export function streetCropMesh(buf, p, head, poly, detailed) {
 }
 
 export function drawStreetCrop(p, head) {
+  if (head.street === 'mango') return drawMango(p, head)
   const art = []
   cropParts(p, head, 1, (center, x, y, z, color) => {
     // Project the ellipsoid onto the XY plane. The eigenvectors of

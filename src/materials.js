@@ -381,7 +381,8 @@ export function plantMaterial(p, leaves, poly = false) {
     ),
     alphaTest: leaves && !poly ? 0.36 : 0,
   })
-  if ((texture === 'holly' || p.id === 'magnolia') && leaves && !poly) material.roughness = 0.38
+  if ((texture === 'holly' || p.id === 'magnolia' || p.id === 'mango') && leaves && !poly)
+    material.roughness = 0.38
   if (p.style === 'Wirework') material.roughness = 0.28
   if (p.style === 'Origami') material.roughness = 0.96
   if (p.style === 'Beadwork') material.roughness = 0.21

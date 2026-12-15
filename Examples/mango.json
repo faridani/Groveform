@@ -1,0 +1,14 @@
+{
+  "species": "mango",
+  "seed": 4281,
+  "season": "summer",
+  "style": "natural",
+  "animation": "shake",
+  "shed": 28,
+  "litter": true,
+  "drag": 48,
+  "bounce": 22,
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}

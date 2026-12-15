@@ -2,7 +2,7 @@
 
 [**Open Groveform in your browser**](https://faridani.github.io/Groveform/)
 
-Groveform is a procedural plant editor with [73 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [74 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -196,6 +196,10 @@ The [dandelion example](Examples/dandelion.json) exports a 30 cm plant with five
 **Douglas-fir** (`douglas-fir`) has a straight trunk with [drooping lower branches and rising upper branches](https://landscapeplants.oregonstate.edu/plants/pseudotsuga-menziesii). Compare its [upright spring conelets](https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/douglas-fir/) with the hanging cones in the [autumn example](Examples/douglas-fir.json). Increase **Cone size** and zoom in to find the three points on each bract.
 
 ![Douglas-fir showing a spring flush, green cones, tan autumn cones and a thinner winter crop](docs/gallery/douglas-fir-seasons.gif)
+
+**Mango Tree** (`mango`) has a broad crown and long, glossy leaves. Mangoes grow [throughout the tropics and subtropics](https://ask.ifas.ufl.edu/publication/mg216). This preset follows a [Florida flowering season](https://ask.ifas.ufl.edu/publication/ST404) with winter buds, spring flowers and summer fruit. Open the [summer example](Examples/mango.json) and use **Shake** at 28% to drop the ripe mangoes while most leaves stay attached.
+
+![Winter buds, spring flower clusters and hanging red-gold summer mangoes on an evergreen tree](docs/gallery/mango-seasons.gif)
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 

@@ -170,6 +170,10 @@ Run `node tools/cli.mjs generate --input Examples/lily-of-the-valley.json` for a
 
 Add `--season autumn --animation shake --shed 50 --litter true --detail high --target unreal --out generated/valley-autumn` to drop the berries and keep the leaves. Winter supports static and wind exports. The SVG marks each flower or fruit group with a `data-stage` value of `bud`, `bell`, `green` or `ripe`.
 
+## Mango Tree
+
+Run `node tools/cli.mjs generate --input Examples/mango.json` to export a [summer mango harvest](Examples/mango.json) with a Shake clip and ground litter. Switch to `--season spring --animation wind` for flowering branches or set `--bloom 0` to keep only the foliage. Use `--accent` to replace the red and gold fruit coloring.
+
 ## Douglas-fir
 
 Run `node tools/cli.mjs generate --input Examples/douglas-fir.json` for the [autumn Douglas-fir wind loop](Examples/douglas-fir.json). Use `--season spring` for upright conelets, `--branches 10` for fewer whorls, or `--bloomsize 155` for a closer look at the cone bracts.
