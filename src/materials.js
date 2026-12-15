@@ -259,6 +259,14 @@ function leafMap(id, relief = false) {
       finger(0.5, 0.75, 0.5 + side * 0.461, 0.248, 0.173)
     }
     finger(0.5, 0.75, 0.5, 0.015, 0.189)
+  } else if (id === 'red-maple') {
+    // The three principal lobes share a broad, shallowly cut base.
+    stroke(0.5, 1, 0.5, 0.64, 0.025, relief ? '#8080ff' : '#cc7042')
+    for (const side of [-1, 1]) {
+      finger(0.5, 0.733, 0.5 + 0.392 * side, 0.615, 0.118)
+      finger(0.5, 0.723, 0.5 + 0.477 * side, 0.255, 0.195)
+    }
+    finger(0.5, 0.744, 0.5, 0.012, 0.226)
   } else if (id === 'maple' || id === 'ginkgo') {
     stroke(0.5, 1, 0.5, 0.73, 0.013, relief ? '#8080ff' : '#e3c8a8')
     for (let i = -3; i <= 3; i++) {

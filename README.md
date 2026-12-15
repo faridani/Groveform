@@ -2,7 +2,7 @@
 
 [**Open Groveform in your browser**](https://faridani.github.io/Groveform/)
 
-Groveform is a procedural plant editor with [80 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [81 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -224,6 +224,10 @@ The [dandelion example](Examples/dandelion.json) exports a 30 cm plant with five
 **Norway Spruce** (`norway-spruce`) is [widely planted across Europe](https://www.euforgen.org/species/picea-abies/). As the tree matures, curtains of needles hang below the lower branches while the tips point up. The [red spring conelets](https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/norway-spruce) turn green and then brown. The [autumn example](Examples/norway-spruce.json) shows the long cones hanging from the upper branches.
 
 ![Norway Spruce with bright spring needles and red conelets, long green summer cones, brown autumn cones and dark winter foliage](docs/gallery/norway-spruce-seasons.gif)
+
+**Red Maple** (`red-maple`) is [one of the most widespread trees in eastern North America](https://research.fs.usda.gov/silvics/red-maple). Opposite leaf pairs turn a quarter turn at each new node. Red flowers give way to [paired winged seeds in late spring and early summer](https://www.muskegoncc.edu/wp-content/uploads/2024/04/Acer_rubrum.pdf). Try the [Shake example](Examples/red-maple.json) to see those seeds fall, or switch to autumn for a scarlet crown.
+
+![Red Maple with red flower clusters in spring, green summer leaves, scarlet fall color and bare winter branches](docs/gallery/red-maple-seasons.gif)
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 

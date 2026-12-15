@@ -1,0 +1,13 @@
+{
+  "species": "red-maple",
+  "seed": 4281,
+  "season": "summer",
+  "style": "natural",
+  "animation": "shake",
+  "litter": true,
+  "wind": 34,
+  "windon": true,
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}

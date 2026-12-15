@@ -413,7 +413,8 @@ export function grow(p, detail = 1) {
         finish = start.clone().add(radial(a, 0.025, -r(0.156, 0.483)))
         limb([start, finish], 0.0008, 0.00025, 'twig')
       }
-      const count = (conifer ? 7 : willow ? 19 : bush ? 5 : 11) + (detail === 2 ? 6 : 0)
+      const opposite = sp.form?.opposite
+      const count = (opposite ? 10 : conifer ? 7 : willow ? 19 : bush ? 5 : 11) + (detail === 2 ? 6 : 0)
       // Estimate shade from overlapping sprays above this shoot.
       let cover = 0
       if (!conifer)
@@ -425,11 +426,15 @@ export function grow(p, detail = 1) {
           cover += Math.max(0, 1 - x * x - z * z) * Math.min(1, 1 + dy / other.ry)
         }
       const ambient = 0.35 + 0.84 * Math.exp(-cover * fullness * 0.81)
+      let along, ang
       for (let k = 0; k < count; k++) {
-        const along = (k + r(0.3, 1)) / count
+        // Opposite pairs share a node, with the next pair rotated 90 degrees.
+        const mate = opposite && k % 2 === 1
+        if (!mate) along = opposite ? (k + r(0.6, 1.95)) / count : (k + r(0.3, 1)) / count
         const origin = mix(start, finish, along)
         const length = leafSize * (detail === 2 ? 0.715 : 1) * r(0.7, 1.35)
-        const ang = phi * k + a + r(-0.34, 0.34)
+        if (mate) ang += Math.PI
+        else ang = opposite ? a + (k * Math.PI) / 4 : phi * k + a + r(-0.34, 0.34)
         const pitch =
           willow || pendant || sp.form?.pendant
             ? r(-1.41, -0.88)

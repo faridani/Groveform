@@ -15,6 +15,7 @@ import { growDouglasFir } from './douglas-fir.js'
 import { growNorwaySpruce } from './norway-spruce.js'
 import { growAspen } from './aspen.js'
 import { growQuakingAspen } from './quaking-aspen.js'
+import { growRedMaple } from './red-maple.js'
 import { growBlackLocust } from './black-locust.js'
 import { growOilPalm } from './oil-palm.js'
 import { mangoSite } from './mango.js'
@@ -83,6 +84,7 @@ export function growForm(ctx) {
     case 'street':
       return growStreetTree(kit)
     case 'crown':
+      if (sp.id === 'red-maple') return growRedMaple(kit)
       if (sp.id === 'quaking-aspen') return growQuakingAspen(kit)
       if (sp.id === 'sweet-orange') return growSweetOrange(kit)
       if (sp.id === 'black-locust') return growBlackLocust(kit)

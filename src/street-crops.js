@@ -170,6 +170,35 @@ function cropParts(p, head, detail, emit) {
           oval(point(height - 0.15, a + sign * 0.24, spread), 0.103, 0.105, tint, sign > 0 ? 1.13 : 0.78)
       }
     }
+  } else if (street === 'redMapleBloom') {
+    const n = [5, 9, 14][detail]
+    for (let i = 0; i < n; i++) {
+      const a = i * 2.4 + rank * tau
+      const t = (i + 0.5) / n
+      const end = ray(a, 1.24 - 0.85 * t, Math.sqrt(t) * 0.73, 0.044, 0.044, '#b33429', 0.78)
+      oval(end, 0.238, 0.266, tint, 0.83 + 0.17 * (i % 4))
+      if (detail) oval(end.clone().addScaledVector(axis, 0.242 * r), 0.11, 0.09, '#ffb62d')
+    }
+  } else if (street === 'redMaplePair') {
+    // Two seeds and their flattened wings share a stalk and release rank.
+    oval(point(0.34), 0.049, 0.378, '#ad4f35')
+    const turn = rank * tau
+    for (const side of [-1, 1]) {
+      const a = turn + (side < 0 ? Math.PI : 0)
+      const seed = point(0.76, a, 0.158)
+      oval(seed, 0.195, 0.237, tint, 0.69)
+      const long = axis.clone().addScaledVector(radial(a), 0.61).normalize()
+      const normal = radial(a + Math.PI / 2)
+      const cross = normal.clone().cross(long)
+      const color = leafTint(new Color(tint).multiplyScalar(shade * (1.06 + 0.14 * side)), p, rank)
+      emit(
+        seed.clone().addScaledVector(long, 0.735 * r),
+        cross.multiplyScalar(r * 0.239),
+        normal.multiplyScalar(r * 0.039),
+        long.multiplyScalar(r * 0.8),
+        color,
+      )
+    }
   } else if (street === 'maleCatkin') {
     // Tiers of red stamens alternate with pale hairs along the catkin.
     oval(point(0.91), 0.071, 0.94, '#bda277')
