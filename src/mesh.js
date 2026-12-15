@@ -16,7 +16,9 @@ import { spatheRims, lotusPads } from './herbs.js'
 import { floweringHeart, heartMesh } from './hearts.js'
 import { brushMesh } from './bottlebrush.js'
 import { fuchsiaMesh } from './fuchsia.js'
+import { jadeVineMesh } from './jade-vine.js'
 import { frangipaniMesh } from './frangipani.js'
+import { walingMesh } from './waling-waling.js'
 import { lanternMesh } from './lantern.js'
 import { roseMesh } from './rose.js'
 import { paddleMesh, travelerMesh } from './traveler.js'
@@ -360,8 +362,16 @@ function foliageMesh(p, model, poly, detailed, craft) {
       frangipaniMesh(buf, p, ornament, poly, detailed)
       continue
     }
+    if (sp.kind === 'waling-waling') {
+      walingMesh(buf, p, ornament, poly, detailed)
+      continue
+    }
     if (sp.kind === 'fuchsia') {
       fuchsiaMesh(buf, p, ornament, poly, detailed)
+      continue
+    }
+    if (sp.kind === 'jade-vine') {
+      jadeVineMesh(buf, p, ornament, poly, detailed)
       continue
     }
     if (sp.kind === 'bottlebrush') {

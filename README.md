@@ -2,7 +2,7 @@
 
 [**Open Groveform in your browser**](https://faridani.github.io/Groveform/)
 
-Groveform is a procedural plant editor with [95 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [101 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -284,6 +284,30 @@ The [dandelion example](Examples/dandelion.json) exports a 30 cm plant with five
 **European Pear** (`european-pear`) models *Pyrus communis*, [grown in temperate regions around the world](https://www.rosaceae.org/organism/24590) and [the leading commercial pear in California](https://fruitsandnuts.ucdavis.edu/pear-california). Short fruiting spurs carry [clusters of white flowers, then green or yellow fruit](https://gardeningsolutions.ifas.ufl.edu/mastergardener/resources/plantid/fruits-and-nuts/pear/). Shake the [autumn example](Examples/european-pear.json) to drop golden pears from the amber crown, or switch to winter to see the bare spurs.
 
 ![European Pear with white spring blossom clusters, green summer pears, a golden autumn harvest and bare winter spurs](docs/gallery/european-pear-seasons.gif)
+
+**ʻŌhiʻa Lehua** (`ohia-lehua`) models the Hawaiian tree [*Metrosideros polymorpha*](https://nativeplants.hawaii.edu/plants/metrosideros-polymorpha/). The [spring example](Examples/ohia-lehua.json) puts red flower heads on the tips of its crooked branches. Switch to autumn for woody capsules or set the accent color to yellow for a different flower form.
+
+![ʻŌhiʻa lehua with red spring pompoms, a thinner summer bloom, woody autumn capsules and sparse winter flowers on an evergreen crown](docs/gallery/ohia-lehua-seasons.gif)
+
+**Koa** (`koa`) has a tall trunk and a spreading crown of [sickle-shaped phyllodes](https://nativeplants.hawaii.edu/plants/acacia-koa/). The [winter example](Examples/koa.json) carries pale round flower heads. In summer, green pods hang at the same sites and turn brown in autumn.
+
+![Koa retaining grey-green phyllodes as cream flower heads give way to flat green and brown seed pods](docs/gallery/koa-seasons.gif)
+
+**Hāpuʻu** (`hapuu`) is a [Hawaiian tree fern](https://nativeplants.leeward.hawaii.edu/plants/cibotium-glaucum/). Look inside the [spring crown](Examples/hapuu.json) for golden fiddleheads curling above the arching fronds. The Fiddlehead density control thins the curled shoots while leaving mature fronds in place.
+
+![Hāpuʻu turning in the wind with a spring flush of golden fiddleheads and an evergreen frond crown through summer, autumn and winter](docs/gallery/hapuu-seasons.gif)
+
+**Narra** (`narra`) grows a broad crown over a flared trunk. The [spring example](Examples/narra.json) shows yellow flower sprays among new leaves. Switch to summer for [winged disc-shaped pods](https://www.nparks.gov.sg/florafaunaweb/flora/3/0/3093), then shake the last pods from the bare winter branches.
+
+![Narra covered in yellow spring panicles, then green and tan winged disc pods into a bare winter crown](docs/gallery/narra-seasons.gif)
+
+**Jade Vine** (`jade-vine`) shows [*Strongylodon macrobotrys*](https://www.kew.org/plants/jade-vine) trained around a woody support. In the [spring example](Examples/jade-vine.json), long chains of turquoise flowers sway below the leaves. Adjust Cluster size to scale each chain from its attachment point. Look for pods in summer and autumn.
+
+![Jade vine with turquoise spring claw chains, a shorter summer flush with pods, and mint bud chains under evergreen autumn and winter leaves](docs/gallery/jade-vine-seasons.gif)
+
+**Waling-Waling** (`waling-waling`) models the [orchid *Vanda sanderiana* from Mindanao](https://philippines.fieldmuseum.org/natural-history/narrative/4145) on a short trunk mount. The [autumn example](Examples/waling-waling.json) shows the open flowers, veined lower sepals and silvery aerial roots. Switch to spring for unopened buds.
+
+![Waling-Waling turning in the wind through spring buds, summer blooms, an autumn peak and a few winter flowers above evergreen strap leaves](docs/gallery/waling-waling-seasons.gif)
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 

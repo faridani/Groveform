@@ -240,6 +240,130 @@ function cropParts(p, head, detail, emit) {
         )
       }
     }
+  } else if (street === 'lehua') {
+    // A terminal corymb of many flowers reads as one pompom: long
+    // stamens radiate in every direction from a small woody core,
+    // ending in pale anthers. Unlike the pōhutukawa brush, the head
+    // is a ball rather than a fan.
+    oval(point(0), 0.34, 0.34, tint, 0.62)
+    const count = [14, 28, 44][detail]
+    for (let i = 0; i < count; i++) {
+      const t = (i + 0.5) / count
+      const along = 1 - 1.72 * t
+      const spread = Math.sqrt(Math.max(0, 1 - along * along))
+      const tip = ray(
+        i * 2.4 + rank * tau,
+        along * 1.04,
+        spread * 1.04,
+        detail ? 0.058 : 0.12,
+        detail ? 0.054 : 0.09,
+        tint,
+        0.78 + 0.44 * t,
+      )
+      if (detail && i % 2 === 0) oval(tip, 0.052, 0.05, '#ffd166')
+    }
+  } else if (street === 'ohiaCapsule') {
+    // A small bell-shaped woody capsule with a lobed rim where the
+    // calyx remains, opening to release minute seeds.
+    oval(point(0.62), 0.52, 0.78, tint, 0.82)
+    oval(point(1.24), 0.4, 0.3, tint, 0.58)
+    const count = [3, 6, 9][detail]
+    for (let i = 0; i < count; i++) {
+      const a = rank * tau + (i * tau) / count
+      oval(point(1.42, a, 0.34), 0.17, 0.2, tint, 1.08)
+    }
+    if (detail) oval(point(1.5), 0.16, 0.14, '#5d3d22')
+  } else if (street === 'koaBloom') {
+    // A short raceme of pale puffballs: a main head and a smaller side
+    // head, each a sphere of stamen tips around a deeper core.
+    oval(point(0.62), 0.045, 0.68, '#7c7a45')
+    ray(rank * tau, 1.04, 0.94, 0.032, 0.032, '#7c7a45', 1)
+    const count = [10, 18, 28][detail]
+    for (const [along, angle, spread, scale] of [
+      [1.58, 0, 0, 1],
+      [1.04, rank * tau, 0.94, 0.58],
+    ]) {
+      const head = point(along, angle, spread)
+      const local = (length, a, out) =>
+        head
+          .clone()
+          .addScaledVector(axis, r * length * scale)
+          .addScaledVector(radial(a), r * out * scale)
+      oval(head, 0.6 * scale, 0.6 * scale, tint, 0.82)
+      for (let i = 0; i < count; i++) {
+        const y = (2 * (i + 0.5)) / count - 1
+        const out = 0.82 * Math.sqrt(1 - y * y)
+        const tip = local(0.82 * y, i * 2.4 + rank * tau, out)
+        oval(tip, 0.17 * scale, 0.17 * scale, tint, i % 2 ? 1.14 : 0.96)
+        if (detail && i % 3 === 0)
+          oval(local(0.97 * y, i * 2.4 + rank * tau, out * 1.16), 0.07 * scale, 0.07 * scale, '#e8c766')
+      }
+    }
+  } else if (street === 'koaPod') {
+    // A broad, flat pod hanging from its stalk, with the seed outlines
+    // showing along its face and a short point at the tip.
+    oval(point(0.2), 0.034, 0.22, '#6f6136')
+    const angle = rank * tau
+    const across = radial(angle)
+    const face = radial(angle + Math.PI / 2)
+    const color = leafTint(new Color(tint).multiplyScalar(shade), p, rank)
+    emit(
+      point(1.42),
+      across.clone().multiplyScalar(0.38 * r),
+      face.multiplyScalar(0.085 * r),
+      axis.clone().multiplyScalar(r * 1.18),
+      color,
+    )
+    for (let j = 0; j < 6; j++) {
+      oval(point(0.62 + j * 0.32), 0.15, 0.14, tint, 1.08)
+    }
+    oval(point(2.68), 0.07, 0.16, tint, 0.9)
+  } else if (street === 'narraBloom') {
+    // A branched panicle of bright yellow pea-flowers. Each flower
+    // shows a broad standard petal over a smaller keel, with an
+    // orange throat where the stamens emerge.
+    oval(point(0.95), 0.042, 1, '#7d8f3a')
+    const count = [9, 15, 21][detail]
+    for (let i = 0; i < count; i++) {
+      const t = i / count
+      const a = rank * tau + 2.4 * i
+      const h = 0.34 + 1.9 * t
+      const spread = 0.58 * (1 - 0.62 * t)
+      const scale = 1 - 0.34 * t
+      ray(a, h, spread * 0.92, 0.03, 0.03, '#8a9a42', 0.92)
+      oval(point(h, a, spread), 0.25 * scale, 0.29 * scale, tint, 1.02 + 0.13 * (i % 2))
+      oval(point(h + 0.2 * scale, a, spread + 0.13 * scale), 0.16 * scale, 0.17 * scale, tint, 0.84)
+      if (detail) oval(point(h + 0.06, a, spread + 0.24 * scale), 0.07 * scale, 0.08 * scale, '#f08c00')
+    }
+  } else if (street === 'narraPod') {
+    // A flat circular wing around a raised central seed case. The
+    // disc hangs in the plane of its stalk and never splits open.
+    oval(point(0.24), 0.032, 0.28, '#7a5c33')
+    const angle = rank * tau
+    const across = radial(angle)
+    const face = radial(angle + Math.PI / 2)
+    const wing = leafTint(new Color(tint).multiplyScalar(shade * 1.12), p, rank)
+    const seed = leafTint(new Color(tint).multiplyScalar(shade * 0.68), p, rank)
+    emit(
+      point(1.12),
+      across.clone().multiplyScalar(0.98 * r),
+      face.clone().multiplyScalar(0.075 * r),
+      axis.clone().multiplyScalar(0.98 * r),
+      wing,
+    )
+    emit(
+      point(1.12),
+      across.clone().multiplyScalar(0.46 * r),
+      face.multiplyScalar(0.21 * r),
+      axis.clone().multiplyScalar(0.46 * r),
+      seed,
+    )
+    if (detail) {
+      for (let j = 0; j < 8; j++) {
+        const a = (j * tau) / 8 + angle
+        oval(point(1.12 + 0.74 * Math.sin(a), angle, 0.74 * Math.cos(a)), 0.055, 0.055, tint, 0.88)
+      }
+    }
   } else if (street === 'pearBloom') {
     // A central flower opens above four surrounding blossoms on short stems.
     for (let k = 0; k < 5; k++) {

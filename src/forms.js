@@ -34,6 +34,12 @@ import { growAvocado } from './avocado.js'
 import { growWhiteMulberry } from './white-mulberry.js'
 import { growNeem } from './neem.js'
 import { growEuropeanPear } from './european-pear.js'
+import { growWalingWaling } from './waling-waling.js'
+import { growNarra } from './narra.js'
+import { growOhiaLehua } from './ohia-lehua.js'
+import { growKoa } from './koa.js'
+import { growHapuu } from './hapuu.js'
+import { growJadeVine } from './jade-vine.js'
 import { growEuropeanBeech } from './european-beech.js'
 import { growSweetOrange } from './sweet-orange.js'
 import { growPricklyPear } from './prickly-pear.js'
@@ -99,7 +105,16 @@ export function growForm(ctx) {
       return growBottlebrush(kit)
     case 'street':
       return growStreetTree(kit)
+    case 'hapuu':
+      return growHapuu(kit)
+    case 'waling-waling':
+      return growWalingWaling(kit)
+    case 'jade-vine':
+      return growJadeVine(kit)
     case 'crown':
+      if (sp.id === 'ohia-lehua') return growOhiaLehua(kit)
+      if (sp.id === 'koa') return growKoa(kit)
+      if (sp.id === 'narra') return growNarra(kit)
       if (sp.id === 'european-beech') return growEuropeanBeech(kit)
       if (sp.id === 'almond') return growAlmond(kit)
       if (sp.id === 'avocado') return growAvocado(kit)

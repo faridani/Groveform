@@ -76,6 +76,10 @@ function leafMap(id, relief = false) {
                     id === 'locust' ||
                     id === 'hevea' ||
                     id === 'avocado' ||
+                    id === 'ohia' ||
+                    id === 'hapuu' ||
+                    id === 'narra' ||
+                    id === 'jade-vine' ||
                     id === 'cacao' ||
                     id === 'sweet-orange'
                   ? 1
@@ -313,6 +317,100 @@ function leafMap(id, relief = false) {
       }
     }
     finger(0.5, 0.271, 0.488, 0.009, 0.079)
+  } else if (id === 'ohia') {
+    // A short stalk carries a small, rounded, leathery blade with an
+    // entire margin, crowded in opposite pairs on the living shoots.
+    stroke(0.5, 1, 0.5, 0.88, 0.026, relief ? '#8080ff' : '#a8a06a')
+    finger(0.5, 0.92, 0.5, 0.03, 0.47)
+  } else if (id === 'koa') {
+    // A sickle-shaped phyllode: a flattened leaf stalk curving to a
+    // pointed tip, with fine veins running along its length. The middle
+    // stays opaque so flower and pod UVs sample solid texture.
+    const center = (t) => 0.3 + 0.42 * t * t
+    const half = (t) => 0.16 * Math.sin(Math.PI * t ** 0.82) ** 0.65
+    const path = new Path2D()
+    for (const sign of [1, -1])
+      for (let j = 0; j <= 90; j++) {
+        const t = sign === 1 ? j / 90 : 1 - j / 90
+        path.lineTo(center(t) + sign * half(t), 0.99 - 0.97 * t)
+      }
+    path.closePath()
+    const grd = ctx.createLinearGradient(0.16, 0, 0.72, 0)
+    grd.addColorStop(0, relief ? '#8080fa' : '#e6eec9')
+    grd.addColorStop(0.52, relief ? '#7f94f9' : '#c3d2ae')
+    grd.addColorStop(1, relief ? '#8080fa' : '#dfe8c2')
+    ctx.fillStyle = grd
+    ctx.fill(path)
+    ctx.clip(path)
+    for (const f of [-0.68, -0.34, 0, 0.34, 0.68]) {
+      ctx.lineWidth = f === 0 ? 0.007 : 0.0032
+      ctx.strokeStyle = relief ? '#7593ed' : f === 0 ? '#fffbdab3' : '#fffbd879'
+      ctx.beginPath()
+      for (let j = 0; j <= 45; j++) {
+        const t = j / 45
+        const x = center(t) + f * half(t)
+        const y = 0.99 - 0.97 * t
+        if (j === 0) ctx.moveTo(x, y)
+        else ctx.lineTo(x, y)
+      }
+      ctx.stroke()
+    }
+  } else if (id === 'waling-waling') {
+    // A leathery strap with parallel veins and an unequally bilobed tip.
+    // The opaque middle also carries the flower UVs.
+    const strap = new Path2D()
+    strap.moveTo(0.08, 1)
+    strap.lineTo(0.08, 0.07)
+    strap.quadraticCurveTo(0.08, 0.005, 0.3, 0.012)
+    strap.quadraticCurveTo(0.44, 0.018, 0.5, 0.075)
+    strap.quadraticCurveTo(0.58, 0.01, 0.74, 0.004)
+    strap.quadraticCurveTo(0.92, 0.002, 0.92, 0.07)
+    strap.lineTo(0.92, 1)
+    strap.closePath()
+    ctx.fillStyle = relief ? '#8080ff' : '#eef6df'
+    ctx.fill(strap)
+    ctx.clip(strap)
+    for (let j = -9; j <= 9; j++) {
+      const x = 0.5 + j * 0.045
+      const w = j === 0 ? 0.02 : j % 3 === 0 ? 0.007 : 0.003
+      stroke(x - w * 0.5, 1, x - w * 0.5, 0, w, relief ? '#7381f9' : '#93a96b7d')
+      stroke(x + w * 0.5, 1, x + w * 0.5, 0, w, relief ? '#907ff6' : '#fffed8bf')
+    }
+  } else if (id === 'hapuu') {
+    // One pinna of the bipinnate frond: many small pinnules angled
+    // toward the tip along a golden-brown midrib.
+    const rib = relief ? '#8080ff' : '#c9a35e'
+    stroke(0.5, 1, 0.5, 0.04, 0.03, rib)
+    stroke(0.5, 0.551, 0.5, 0.448, 0.095, rib)
+    for (let i = 0; i < 15; i++) {
+      const y = 0.94 - 0.058 * i
+      const span = 0.13 + 0.33 * Math.sin((Math.PI * (i + 1.5)) / 17)
+      for (const side of [-1, 1]) {
+        finger(0.5, y, 0.5 + side * span, y - 0.1 - 0.004 * i, 0.034)
+      }
+    }
+    finger(0.5, 0.12, 0.5, 0.008, 0.07)
+  } else if (id === 'jade-vine') {
+    // Three glossy oblong leaflets share one petiole, the middle largest.
+    stroke(0.5, 1, 0.5, 0.6, 0.026, relief ? '#8080ff' : '#a9bd76')
+    finger(0.5, 0.64, 0.07, 0.3, 0.125)
+    finger(0.5, 0.64, 0.93, 0.3, 0.125)
+    finger(0.5, 0.68, 0.5, 0.012, 0.155)
+  } else if (id === 'narra') {
+    // Four pairs of large, glossy ovate leaflets alternate along the
+    // rachis below a terminal leaflet, each drawn out to a point.
+    const rib = relief ? '#8080ff' : '#cdd790'
+    stroke(0.5, 1, 0.5, 0.14, 0.026, rib)
+    stroke(0.5, 0.58, 0.5, 0.42, 0.085, rib)
+    for (let i = 0; i < 4; i++) {
+      const y = 0.88 - 0.165 * i
+      const span = 0.34 + 0.1 * Math.sin((i * Math.PI) / 3)
+      for (const side of [-1, 1]) {
+        const at = y + (side === 1 ? 0.028 : -0.028)
+        finger(0.5, at, 0.5 + side * span, at - 0.13 - 0.012 * i, 0.088)
+      }
+    }
+    finger(0.5, 0.26, 0.5, 0.008, 0.13)
   } else if (id === 'locust') {
     // A terminal leaflet and six pairs along a shared rachis. Broaden
     // the middle node to keep the seed and flower UVs on the stalk.
@@ -698,6 +796,8 @@ export function plantMaterial(p, leaves, poly = false) {
     (texture === 'holly' ||
       texture === 'hevea' ||
       texture === 'avocado' ||
+      texture === 'narra' ||
+      texture === 'waling-waling' ||
       texture === 'pear' ||
       adultTexture === 'mulberry' ||
       texture === 'arabica' ||

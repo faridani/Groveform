@@ -1083,6 +1083,12 @@ try {
     ['white-mulberry', 0.944],
     ['neem', 0.97],
     ['european-pear', 1.047],
+    ['koa', 0.98],
+    ['hapuu', 1.02],
+    ['ohia-lehua', 1.02],
+    ['jade-vine', 0.94],
+    ['waling-waling', 1.12],
+    ['narra', 0.882],
   ]) {
     for (const season of seasons) {
       await plant({ id, season, labels: seasons, active: season, zoom })

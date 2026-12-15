@@ -18,7 +18,7 @@ const mix = (a, b, t) => a.clone().lerp(b, t)
 export function hasShedParts(p) {
   if (
     (p.id === 'almond' && p.season === 'Spring') ||
-    (['lantern', 'rose', 'london-plane', 'black-locust', 'dahurian-larch'].includes(p.id) &&
+    (['lantern', 'rose', 'london-plane', 'black-locust', 'dahurian-larch', 'narra'].includes(p.id) &&
       p.season === 'Winter')
   )
     return grow(p, 0).ornaments.some((h) => Math.fround(h.rank) >= (p.loss ?? 0))
