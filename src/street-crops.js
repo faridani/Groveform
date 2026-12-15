@@ -316,6 +316,50 @@ function cropParts(p, head, detail, emit) {
     for (let j = 0; j < 5; j++) {
       oval(point(0.66 + j * 0.323), 0.114, 0.131, tint, 1.2)
     }
+  } else if (street === 'gumBud' || street === 'gumBlossom' || street === 'gumnut') {
+    // Six pedicels surround one central flower. The seven cups share an
+    // attachment and a release time from bud break to dry woody fruit.
+    const bud = street === 'gumBud',
+      bloom = street === 'gumBlossom'
+    for (let i = 0; i < 7; i++) {
+      const a = rank * tau + (i * tau) / 6
+      const h = i === 6 ? 1.085 : 0.61 + 0.094 * Math.sin(13 * a)
+      const d = i === 6 ? 0 : 0.664
+      const at = ray(a, h, d, 0.052, 0.052, '#958257', 0.89)
+      oval(at, 0.231, 0.197, bloom ? '#c9ae62' : tint, 0.89)
+      if (bud) {
+        oval(point(h + 0.187, a, d), 0.216, 0.149, tint, 1.12)
+        oval(point(h + 0.381, a, d), 0.076, 0.225, tint, 1.31)
+      } else if (bloom) {
+        oval(point(h + 0.141, a, d), 0.214, 0.142, tint, 1.05)
+        const n = [5, 10, 17][detail]
+        for (let j = 0; j < n; j++) {
+          const theta = a + 2.4 * j
+          const t = (j + 0.5) / n
+          const start = point(h + 0.066, a, d)
+          const half = radial(theta)
+            .multiplyScalar(0.182 * r * Math.sqrt(t))
+            .addScaledVector(axis, r * (0.306 - 0.14 * t))
+          const side = radial(theta + Math.PI / 2).multiplyScalar((detail ? 0.038 : 0.071) * r)
+          const face = half.clone().cross(side).setLength(side.length())
+          emit(
+            start.clone().add(half),
+            side,
+            face,
+            half,
+            leafTint(new Color(tint).multiplyScalar(shade * (0.94 + 0.085 * (j % 3))), p, rank),
+          )
+          if (detail === 2) oval(start.addScaledVector(half, 2), 0.045, 0.038, '#ffdc86')
+        }
+      } else {
+        oval(point(h + 0.12, a, d), 0.249, 0.078, tint, 1.18)
+        oval(point(h + 0.188, a, d), 0.176, 0.028, tint, 0.32)
+        for (let j = 0; j < 4; j++) {
+          const valve = point(h + 0.21, a, d).addScaledVector(radial(a + (j * tau) / 4), r * 0.122)
+          oval(valve, 0.056, 0.109, tint, 1.05)
+        }
+      }
+    }
   } else if (street === 'heveaBloom') {
     // Branched panicle with little yellow, bell-shaped flowers.
     oval(point(0.99), 0.052, 1.04, '#908643')

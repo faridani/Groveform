@@ -19,6 +19,7 @@ import { growQuakingAspen } from './quaking-aspen.js'
 import { growRedMaple } from './red-maple.js'
 import { growCacao } from './cacao.js'
 import { growRubberTree } from './rubber-tree.js'
+import { growRiverRedGum } from './river-red-gum.js'
 import { growBlackLocust } from './black-locust.js'
 import { growOilPalm } from './oil-palm.js'
 import { mangoSite } from './mango.js'
@@ -87,6 +88,7 @@ export function growForm(ctx) {
     case 'street':
       return growStreetTree(kit)
     case 'crown':
+      if (sp.id === 'river-red-gum') return growRiverRedGum(kit)
       if (sp.id === 'rubber-tree') return growRubberTree(kit)
       if (sp.id === 'cacao') return growCacao(kit)
       if (sp.id === 'red-maple') return growRedMaple(kit)

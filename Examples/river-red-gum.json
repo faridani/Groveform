@@ -1,0 +1,12 @@
+{
+  "species": "river-red-gum",
+  "seed": 4281,
+  "season": "summer",
+  "style": "natural",
+  "bloomsize": 118,
+  "wind": 37,
+  "animation": "wind",
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}

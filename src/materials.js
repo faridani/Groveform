@@ -232,6 +232,33 @@ function leafMap(id, relief = false) {
     stroke(0.5, 1, 0.5, 0.74, 0.024, relief ? '#8080ff' : '#aec16e')
     finger(0.5, 0.983, 0.5, 0.846, 0.074)
     finger(0.5, 0.854, 0.5, 0.011, 0.49)
+  } else if (id === 'river-gum') {
+    // Narrow asymmetric lance with a curved midrib and an off-centre tip.
+    const rib = relief ? '#7c93f4' : '#e1dcc2'
+    stroke(0.5, 1, 0.5, 0.865, 0.041, rib)
+    ctx.save()
+    const mask = new Path2D()
+    mask.moveTo(0.5, 0.916)
+    mask.bezierCurveTo(0.99, 0.831, 1.22, 0.442, 0.143, 0.008)
+    mask.bezierCurveTo(0.545, 0.375, -0.263, 0.739, 0.5, 0.916)
+    const grad = ctx.createLinearGradient(0.145, 0, 0.92, 0)
+    grad.addColorStop(0, relief ? '#847efa' : '#cedbc9')
+    grad.addColorStop(0.53, relief ? '#8d89fa' : '#f9fbeb')
+    grad.addColorStop(1, relief ? '#7685fe' : '#bec7b6')
+    ctx.fillStyle = grad
+    ctx.fill(mask)
+    ctx.clip(mask)
+    const mid = (t) => 0.5 + 0.108 * Math.sin(t * Math.PI) - 0.357 * t * t * t
+    for (let i = 0; i < 64; i++) {
+      const t = i / 64,
+        y = 0.916 - 0.908 * t
+      const x = mid(t)
+      stroke(x, y, mid(t + 1 / 64), y - 0.908 / 64, 0.019 - 0.013 * t, rib)
+      if (i % 3 === 0)
+        for (const side of [-1, 1])
+          stroke(x, y, x + side * 0.469, y - 0.148, 0.003, relief ? '#7187f7' : '#fff3c984')
+    }
+    ctx.restore()
   } else if (id === 'hevea') {
     // All three leaflets share one petiole, wind phase and abscission point.
     const rib = relief ? '#8080ff' : '#c8bd73'
@@ -412,16 +439,19 @@ function paleBarkMap(aspen) {
 }
 
 // Overlapping plates of exposed bark wrap around both texture seams.
-function planeMap() {
-  if (textures.has('plane')) return textures.get('plane')
+function mottledBarkMap(surface) {
+  if (textures.has(surface)) return textures.get(surface)
+  const gum = surface === 'river-gum'
   const canvas = document.createElement('canvas')
   const size = 512
   canvas.width = canvas.height = size
   const ctx = canvas.getContext('2d')
-  const r = rng(5978)
-  ctx.fillStyle = '#e5d8bd'
+  const r = rng(gum ? 7915 : 5978)
+  ctx.fillStyle = gum ? '#f5f3eb' : '#e5d8bd'
   ctx.fillRect(0, 0, size, size)
-  const patches = ['#998b76', '#afa889', '#817b61', '#c5bd95', '#fcf6dd']
+  const patches = gum
+    ? ['#a09080', '#d0d3cf', '#b36c4e', '#fffcf5', '#c0b7aa', '#f2d4ba']
+    : ['#998b76', '#afa889', '#817b61', '#c5bd95', '#fcf6dd']
   for (let i = 0; i < 134; i++) {
     const x = r(0, size),
       y = r(0, size),
@@ -430,7 +460,9 @@ function planeMap() {
     for (let j = 0; j < 30; j++) {
       const a = (j * Math.PI) / 15
       const d = radius * (1 + 0.19 * Math.sin(4 * a + i) + r(-0.14, 0.14))
-      edge.lineTo(Math.cos(a) * d, Math.sin(a) * d * 1.28)
+      // Freshly exposed strips run along the river gum's pale trunk.
+      const xScale = gum ? 0.767 : 1
+      edge.lineTo(Math.cos(a) * d * xScale, Math.sin(a) * d * (gum ? 2.67 : 1.28))
     }
     ctx.fillStyle = patches[i % patches.length]
     for (const dx of [0, x < size / 2 ? size : -size])
@@ -440,10 +472,10 @@ function planeMap() {
       }
   }
   const map = new T.CanvasTexture(canvas)
-  map.name = 'London_plane_bark'
+  map.name = gum ? 'River_red_gum_bark' : 'London_plane_bark'
   map.wrapS = map.wrapT = T.RepeatWrapping
   map.colorSpace = T.SRGBColorSpace
-  textures.set('plane', map)
+  textures.set(surface, map)
   return map
 }
 
@@ -531,8 +563,8 @@ export function plantMaterial(p, leaves, poly = false) {
         ? leafMap(texture)
         : surface === 'ponderosa'
           ? ponderosaMap()
-          : surface === 'plane'
-            ? planeMap()
+          : surface === 'plane' || surface === 'river-gum'
+            ? mottledBarkMap(surface)
             : surface === 'pale'
               ? paleBarkMap(texture === 'aspen' || texture === 'quaking')
               : bark
@@ -541,7 +573,7 @@ export function plantMaterial(p, leaves, poly = false) {
     normalMap: poly ? null : leaves ? leafMap(texture, true) : bark ? textures.get('nor_gl') : null,
     roughnessMap: bark ? textures.get('rough') : null,
     normalScale: new T.Vector2().setScalar(
-      leaves ? 0.5 : surface === 'pale' || surface === 'plane' ? 0.19 : 0.83,
+      leaves ? 0.5 : surface === 'pale' || surface === 'plane' || surface === 'river-gum' ? 0.19 : 0.83,
     ),
     alphaTest: leaves && !poly ? 0.36 : 0,
   })

@@ -32,6 +32,10 @@ export function grow(p, detail = 1) {
   const w = p.width,
     trunk = (sp.radius * p.girth) / 100,
     bush = type === 'shrub'
+  // Some broad juvenile leaves narrow as the tree matures.
+  const leafWidth = sp.form?.juvenileWidth
+    ? sp.form.leafWidth + (sp.form.juvenileWidth - sp.form.leafWidth) * (1 - p.maturity / 100)
+    : sp.form?.leafWidth
   const leafSize = (sp.leaf * p.size) / 100,
     fullness = leafAmount(p),
     kink = p.twist / 46
@@ -445,7 +449,7 @@ export function grow(p, detail = 1) {
         const side = dir.clone().cross(up).normalize().applyAxisAngle(dir, r(-1.28, 1.28))
         side.multiplyScalar(
           length *
-            (sp.form?.leafWidth ??
+            (leafWidth ??
               (type === 'maple'
                 ? 0.565
                 : conifer || type === 'pine'

@@ -2,7 +2,7 @@
 
 [**Open Groveform in your browser**](https://faridani.github.io/Groveform/)
 
-Groveform is a procedural plant editor with [84 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [85 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -240,6 +240,10 @@ The [dandelion example](Examples/dandelion.json) exports a 30 cm plant with five
 **Rubber Tree** (`rubber-tree`) is the Pará rubber tree (*Hevea brasiliensis*). [CIRAD reports 12 million hectares under cultivation](https://www.cirad.fr/en/our-activities-our-impact/tropical-value-chains/rubber/context-and-issues). A single leader carries [tiers of upright branches](https://academic.oup.com/jxb/article/55/399/1045/524928) with [three leaflets per stalk and three-lobed capsules](https://www.nparks.gov.sg/florafaunaweb/flora/2/9/2953). The four seasons represent [stages in the tropical leaf cycle](https://plantuse.plantnet.org/en/Hevea_brasiliensis_%28PROSEA%29), from drooping copper leaves through a green crown and golden leaf fall to a brief bare phase. [Generate the spring flush in wind](Examples/rubber-tree.json).
 
 ![Rubber Tree with copper new growth, green leaflets, golden foliage and bare winter branches](docs/gallery/rubber-tree-seasons.gif)
+
+**River Red Gum** (`river-red-gum`) models *Eucalyptus camaldulensis*, [widespread along Australian waterways](https://anbg.gov.au/cpbr/WfHC/Eucalyptus-camaldulensis/) and [planted across many tropical and subtropical countries](https://prosea.prota4u.org/view.aspx?id=3010). Raise Maturity to narrow the leaves and bring out the [leaning trunk and twisting limbs](https://hortflora.rbg.vic.gov.au/taxon/ad99bce8-5340-11e7-b82b-005056b0018f). Each cluster has seven sites for [beaked buds, flowers and woody fruit](https://plantnet.rbgsyd.nsw.gov.au/cgi-bin/NSWfl.pl?lvl=sp&name=Eucalyptus~camaldulensis&page=nswfl). [Generate cream summer flowers in wind](Examples/river-red-gum.json).
+
+![River Red Gum through four seasons with drooping leaves, beaked buds, cream flowers and gumnuts](docs/gallery/river-red-gum-seasons.gif)
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 
