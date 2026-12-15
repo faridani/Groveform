@@ -316,6 +316,34 @@ function cropParts(p, head, detail, emit) {
     for (let j = 0; j < 5; j++) {
       oval(point(0.66 + j * 0.323), 0.114, 0.131, tint, 1.2)
     }
+  } else if (street === 'pinePollen') {
+    oval(point(0.51), 0.117, 0.55, '#8a5c2b')
+    for (let i = 0; i < 10; i++) {
+      const a = rank * tau + 2.4 * i
+      const h = 0.12 + 0.087 * i
+      oval(point(h, a, 0.226), 0.148, 0.253, tint, 0.86 + 0.086 * (i % 4))
+    }
+  } else if (street === 'ponderosaCone') {
+    oval(point(1.041), 0.535, 1.061, tint, 0.58)
+    const n = [11, 23, 36][detail]
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) / n
+      const a = rank * tau + 2.4 * i
+      const width = (0.72 - 0.364 * t) * Math.sqrt(4 * t * (1 - t))
+      const at = point(0.077 + 1.896 * t, a, width)
+      oval(at, 0.199, 0.23, tint, 0.84 + 0.129 * (i % 4))
+      // A short prickle projects from the outer face of each scale.
+      if (detail) {
+        const dir = radial(a)
+        emit(
+          at.clone().addScaledVector(dir, 0.231 * r),
+          radial(a + Math.PI / 2).multiplyScalar(0.039 * r),
+          axis.clone().multiplyScalar(0.039 * r),
+          dir.multiplyScalar(0.109 * r),
+          leafTint(new Color(tint).multiplyScalar(shade * 1.49), p, rank),
+        )
+      }
+    }
   } else if (street === 'radiataCone') {
     // Oblique cones with a heavier shoulder on the outer side of the base.
     const direction = rank * tau

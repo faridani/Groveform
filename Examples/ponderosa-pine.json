@@ -1,0 +1,12 @@
+{
+  "species": "ponderosa-pine",
+  "seed": 4281,
+  "season": "autumn",
+  "style": "natural",
+  "bloomsize": 112,
+  "wind": 37,
+  "animation": "wind",
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}

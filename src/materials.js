@@ -437,6 +437,64 @@ function planeMap() {
   return map
 }
 
+// Warp a tile of irregular, vertically elongated plates. The gap between
+// the nearest two seeds narrows at the dark fissures in ponderosa bark.
+function ponderosaMap() {
+  if (textures.has('ponderosa')) return textures.get('ponderosa')
+  const canvas = document.createElement('canvas')
+  const n = 512
+  canvas.width = canvas.height = n
+  const ctx = canvas.getContext('2d')
+  const img = ctx.createImageData(n, n)
+  const r = rng(4082)
+  const nx = 6,
+    ny = 3
+  const cells = Array.from({ length: nx * ny }, () => [r(0.18, 0.82), r(0.18, 0.82), r(0.8, 1.05)])
+  const tau = 2 * Math.PI
+  for (let y = 0; y < n; y++) {
+    const v = y / n
+    const wave = 0.086 * Math.sin(tau * v * 3) + 0.039 * Math.cos(tau * v * 9)
+    for (let x = 0; x < n; x++) {
+      const u = x / n
+      const ax = u * nx + wave + 0.021 * Math.sin(tau * (v * 27 + u * 4)) + r(-0.011, 0.011)
+      const ay =
+        v * ny +
+        0.06 * Math.sin(tau * u * 5) +
+        0.037 * Math.cos(tau * (u * 14 + v * 3)) +
+        r(-0.012, 0.012)
+      const ix = Math.floor(ax),
+        iy = Math.floor(ay)
+      let near = Infinity,
+        next = Infinity,
+        light = 1
+      for (let j = iy - 1; j <= iy + 1; j++)
+        for (let i = ix - 1; i <= ix + 1; i++) {
+          const cell = cells[((j + ny) % ny) * nx + ((i + nx) % nx)]
+          const d = (ax - i - cell[0]) ** 2 + (ay - j - cell[1]) ** 2
+          if (d < near) {
+            next = near
+            near = d
+            light = cell[2]
+          } else if (d < next) next = d
+        }
+      const edge = Math.min(1, (next - near) * 6.5)
+      const shade = (0.27 + 0.73 * edge) * light * r(0.89, 1.11)
+      const k = 4 * (y * n + x)
+      img.data[k] = 255 * shade
+      img.data[k + 1] = 244 * shade
+      img.data[k + 2] = 223 * shade
+      img.data[k + 3] = 255
+    }
+  }
+  ctx.putImageData(img, 0, 0)
+  const map = new T.CanvasTexture(canvas)
+  map.name = 'Ponderosa_plates'
+  map.wrapS = map.wrapT = T.RepeatWrapping
+  map.colorSpace = T.SRGBColorSpace
+  textures.set('ponderosa', map)
+  return map
+}
+
 export function plantMaterial(p, leaves, poly = false) {
   const { surface, texture } = byID(p.id)
   const bark = !poly && !leaves && surface !== 'green'
@@ -461,13 +519,15 @@ export function plantMaterial(p, leaves, poly = false) {
       ? null
       : leaves
         ? leafMap(texture)
-        : surface === 'plane'
-          ? planeMap()
-          : surface === 'pale'
-            ? paleBarkMap(texture === 'aspen' || texture === 'quaking')
-            : bark
-              ? textures.get('diff')
-              : null,
+        : surface === 'ponderosa'
+          ? ponderosaMap()
+          : surface === 'plane'
+            ? planeMap()
+            : surface === 'pale'
+              ? paleBarkMap(texture === 'aspen' || texture === 'quaking')
+              : bark
+                ? textures.get('diff')
+                : null,
     normalMap: poly ? null : leaves ? leafMap(texture, true) : bark ? textures.get('nor_gl') : null,
     roughnessMap: bark ? textures.get('rough') : null,
     normalScale: new T.Vector2().setScalar(

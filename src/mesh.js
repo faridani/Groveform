@@ -26,6 +26,7 @@ import { valleyBloomMesh, valleyLeafMesh } from './convallaria.js'
 import { lemonMesh } from './lemon.js'
 import { streetCropMesh } from './street-crops.js'
 import { pineBark } from './scots-pine.js'
+import { ponderosaBark } from './ponderosa-pine.js'
 import { pearMesh } from './prickly-pear.js'
 
 class Buffer {
@@ -111,7 +112,12 @@ function woodMesh(p, limbs, poly, detailed, craft) {
       const axis = tangent.clone().cross(normal).normalize()
       normal = axis.clone().cross(tangent).normalize()
       if (i > 0) travel += line[sample - step].distanceTo(pos)
-      const ringTint = p.id === 'scots-pine' ? pineBark(pigment.clone(), pos.y) : pigment
+      const ringTint =
+        p.id === 'ponderosa-pine'
+          ? ponderosaBark(pigment.clone(), p.maturity, stem)
+          : p.id === 'scots-pine'
+            ? pineBark(pigment.clone(), pos.y)
+            : pigment
       const flare = stem ? 1 + 0.83 * Math.exp(-t * 22) : 1
       const palm = stem && (p.id === 'palm' || sp.kind === 'palmFan')
       const rad =
