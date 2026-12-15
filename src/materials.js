@@ -74,6 +74,7 @@ function leafMap(id, relief = false) {
                     id === 'smooth' ||
                     id === 'spoon' ||
                     id === 'locust' ||
+                    id === 'cacao' ||
                     id === 'sweet-orange'
                   ? 1
                   : j % 4 === 0
@@ -259,6 +260,11 @@ function leafMap(id, relief = false) {
       finger(0.5, 0.75, 0.5 + side * 0.461, 0.248, 0.173)
     }
     finger(0.5, 0.75, 0.5, 0.015, 0.189)
+  } else if (id === 'cacao') {
+    // A long smooth blade with an extended drip tip and narrow stalk.
+    stroke(0.5, 1, 0.5, 0.79, 0.038, relief ? '#8080ff' : '#b07c43')
+    finger(0.5, 0.905, 0.5, 0.107, 0.48)
+    finger(0.5, 0.234, 0.479, 0.006, 0.083)
   } else if (id === 'red-maple') {
     // The three principal lobes share a broad, shallowly cut base.
     stroke(0.5, 1, 0.5, 0.64, 0.025, relief ? '#8080ff' : '#cc7042')
@@ -469,7 +475,11 @@ export function plantMaterial(p, leaves, poly = false) {
     ),
     alphaTest: leaves && !poly ? 0.36 : 0,
   })
-  if ((texture === 'holly' || p.id === 'magnolia' || p.id === 'mango') && leaves && !poly)
+  if (
+    (texture === 'holly' || p.id === 'magnolia' || p.id === 'mango' || p.id === 'cacao') &&
+    leaves &&
+    !poly
+  )
     material.roughness = 0.38
   if (p.style === 'Wirework') material.roughness = 0.28
   if (p.style === 'Origami') material.roughness = 0.96

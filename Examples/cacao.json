@@ -1,0 +1,11 @@
+{
+  "species": "cacao",
+  "seed": 4281,
+  "season": "autumn",
+  "style": "natural",
+  "animation": "wind",
+  "wind": 28,
+  "vector": "illustration",
+  "sprites": "isometric",
+  "target": "both"
+}

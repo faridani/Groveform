@@ -170,6 +170,10 @@ Run `node tools/cli.mjs generate --input Examples/lily-of-the-valley.json` for a
 
 Add `--season autumn --animation shake --shed 50 --litter true --detail high --target unreal --out generated/valley-autumn` to drop the berries and keep the leaves. Winter supports static and wind exports. The SVG marks each flower or fruit group with a `data-stage` value of `bud`, `bell`, `green` or `ripe`.
 
+## Cacao Tree
+
+Run `node tools/cli.mjs generate --input Examples/cacao.json` for a [fruiting cacao tree in wind](Examples/cacao.json). Use `--season spring` to reveal the flower sites on the trunk, `--season summer` for green pods or `--season autumn` for ripe pods. `--bloomsize` scales the pods and `--accent` sets the rind color.
+
 ## Red Maple
 
 Run `node tools/cli.mjs generate --input Examples/red-maple.json` to [shake paired samaras](Examples/red-maple.json) from the summer canopy. Set `--season spring --animation wind` for clustered red flowers, or `--season autumn --animation wind` for scarlet foliage. The species ID `red-maple` selects *Acer rubrum*. The original `maple` preset selects Japanese Maple.

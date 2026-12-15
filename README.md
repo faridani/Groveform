@@ -2,7 +2,7 @@
 
 [**Open Groveform in your browser**](https://faridani.github.io/Groveform/)
 
-Groveform is a procedural plant editor with [81 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
+Groveform is a procedural plant editor with [82 tree and plant presets](Examples/Plant%20library.png) and 26 render styles. Grow a specimen from a seed, adjust its branches and foliage, and export an illustration, an isometric sprite sheet or a textured 3D model. Use the [command line](CLI.md) to generate batches for Unity and Unreal Engine.
 
 ![Groveform editing the Japanese maple](Examples/Groveform.png)
 
@@ -228,6 +228,10 @@ The [dandelion example](Examples/dandelion.json) exports a 30 cm plant with five
 **Red Maple** (`red-maple`) is [one of the most widespread trees in eastern North America](https://research.fs.usda.gov/silvics/red-maple). Opposite leaf pairs turn a quarter turn at each new node. Red flowers give way to [paired winged seeds in late spring and early summer](https://www.muskegoncc.edu/wp-content/uploads/2024/04/Acer_rubrum.pdf). Try the [Shake example](Examples/red-maple.json) to see those seeds fall, or switch to autumn for a scarlet crown.
 
 ![Red Maple with red flower clusters in spring, green summer leaves, scarlet fall color and bare winter branches](docs/gallery/red-maple-seasons.gif)
+
+**Cacao Tree** (`cacao`) is [grown throughout the humid tropics](https://www.icco.org/wp-content/uploads/B27407-Cocoa-Grower-Guide-English-CFW-v9-interactive.pdf). Look under the crown for [flowers and pods on the trunk and older branches](https://www.kew.org/plants/cacao-tree). Cacao can flower throughout the year. The four season settings illustrate a crop cycle, from pale flowers to ribbed yellow pods and a smaller late crop. Try the [fruiting tree in wind](Examples/cacao.json).
+
+![Cacao showing trunk flowers, green pods, yellow ripe pods and the remaining late crop](docs/gallery/cacao-seasons.gif)
 
 **Plant health** has three states. Healthy keeps the original canopy, Semi-healthy introduces thinning and discoloration, and Sick increases wilt and yellowing. These are editable visual states. Changing the health preserves the seed. On flowering or fruiting species, the extra section above Structure adjusts bloom, fruit or seed head density, size and accent color. Availability follows the selected season.
 

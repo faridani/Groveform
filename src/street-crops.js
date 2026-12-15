@@ -2,6 +2,7 @@ import { Color, SphereGeometry, Vector3 } from 'three'
 import { leafTint } from './condition.js'
 import { drawMango, mangoMesh } from './mango.js'
 import { drawOrange, orangeMesh } from './sweet-orange.js'
+import { drawCacaoPod, cacaoPodMesh } from './cacao.js'
 
 const tau = 2 * Math.PI
 // SphereGeometry duplicates the UV seam and leaves two unused pole
@@ -170,6 +171,15 @@ function cropParts(p, head, detail, emit) {
           oval(point(height - 0.15, a + sign * 0.24, spread), 0.103, 0.105, tint, sign > 0 ? 1.13 : 0.78)
       }
     }
+  } else if (street === 'cacaoFlower') {
+    for (let k = 0; k < 5; k++) {
+      const a = (k * tau) / 5 + rank * tau
+      ray(a, 0.029, 0.99, 0.139, 0.069, tint, 0.98)
+      const hood = ray(a + 0.628, 0.42, 0.48, 0.153, 0.132, '#ae3452', 0.96)
+      oval(hood, 0.171, 0.119, tint)
+      if (detail) ray(a, 0.68, 0.287, 0.044, 0.038, '#811532', 1)
+    }
+    oval(point(0.23), 0.135, 0.283, '#f4d054')
   } else if (street === 'redMapleBloom') {
     const n = [5, 9, 14][detail]
     for (let i = 0; i < n; i++) {
@@ -353,6 +363,7 @@ function cropParts(p, head, detail, emit) {
 export function streetCropMesh(buf, p, head, poly, detailed) {
   if (head.street === 'mango') return mangoMesh(buf, p, head, poly, detailed)
   if (head.street === 'orange') return orangeMesh(buf, p, head, poly, detailed)
+  if (head.street === 'cacaoPod') return cacaoPodMesh(buf, p, head, poly, detailed)
   const detail = poly ? 0 : detailed ? 2 : 1
   cropParts(p, head, detail, (center, x, y, z, color) => {
     const small = head.street !== 'palmBunch' && Math.max(x.length(), y.length()) < 0.21 * head.radii.x
@@ -378,6 +389,7 @@ export function streetCropMesh(buf, p, head, poly, detailed) {
 export function drawStreetCrop(p, head) {
   if (head.street === 'mango') return drawMango(p, head)
   if (head.street === 'orange') return drawOrange(p, head)
+  if (head.street === 'cacaoPod') return drawCacaoPod(p, head)
   const art = []
   cropParts(p, head, 1, (center, x, y, z, color) => {
     // Project the ellipsoid onto the XY plane. The eigenvectors of
